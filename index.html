@@ -83,7 +83,6 @@ This software is provided by the copyright holders and contributors “as is” 
   --shadow:0 12px 40px -12px #192e2740, 0 2px 6px #192e270d;
   --guide:#aab9ac; --bullet:#687b69; --selected:#badccd99; --ring:#398160;
   --field:#fafbf8; --input-border:#cbd6cc; --check-border:#7f9183; --code-bg:#f0f3ef;
-  --fence-bg:#f1f4f0;
   --hover:#25472f0c; --menu-selection:#e4f0e6; --suggest-selection:#d9e9de;
   --accent:#285b43; --accent-hover:#1d4934; --on-accent:#fff;
   --link:#2c684a; --link-active:#17482f; --warning:#925a16;
@@ -107,7 +106,6 @@ This software is provided by the copyright holders and contributors “as is” 
   --shadow:0 14px 40px #0006;
   --guide:#4a5c50; --bullet:#90aa97; --selected:#427251aa; --ring:#a7d495;
   --field:#18221c; --input-border:#46574a; --check-border:#879c8c; --code-bg:#28372d;
-  --fence-bg:#27342b;
   --hover:#cce9d410; --menu-selection:#304637; --suggest-selection:#3e5545;
   --accent:#b9dca4; --accent-hover:#c9e8b6; --on-accent:#1b3224;
   --link:#a7d9b1; --link-active:#ccebcf; --warning:#f0bf83;
@@ -240,27 +238,20 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .scroller, #node-inspector { background:var(--paper); border:1px solid var(--widget-border); border-radius:12px; }
 .scroller { flex: 1; min-height: 0; min-width:0; overflow: auto; }
 #inspector-toggle[aria-expanded="true"] { color:var(--link); background:var(--menu-selection); }
-#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(240px,var(--panel-width,45%),65%); min-width:0; min-height:0; overflow:hidden; }
-#panel-tabs {
-  display:grid; flex:none; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;
-  margin:10px; padding:4px; border-radius:10px; background:var(--code-bg);
-}
-#panel-tabs button {
-  display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; min-height:48px;
-  padding:7px 2px; border-radius:7px; color:var(--muted); font-size:.74rem; font-weight:550; line-height:1.2;
-}
-#panel-tabs button:hover { background:var(--menu-selection); color:var(--link); }
-#panel-tabs button[aria-selected="true"] { background:var(--accent); color:var(--on-accent); box-shadow:0 1px 3px #162a1a26; }
-#panel-tabs button svg { width:16px; height:16px; }
-#panel-tabs button:focus-visible { outline-offset:1px; }
-@media (forced-colors:active) {
-  #panel-tabs button[aria-selected="true"] { box-shadow:none; border-bottom:3px solid Highlight; }
-}
+#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(285px,24vw,330px); min-width:0; min-height:0; overflow:hidden; }
+#node-inspector[data-editor] { flex-basis:clamp(240px,var(--panel-width,45%),65%); }
+#panel-tabs { display:flex; flex:none; border-bottom:1px solid var(--widget-border); }
+#panel-tabs button { flex:1; padding:10px 2px; font-size:.77rem; white-space:nowrap; border-radius:0; color:var(--muted); }
+#panel-tabs button[aria-selected="true"] { box-shadow:inset 0 -2px var(--accent); color:var(--ink); font-weight:600; }
+#panel-tabs button:focus-visible { outline-offset:-3px; }
 #node-inspector [role="tabpanel"] { overflow:auto; padding:14px 17px; min-height:0; flex:1; }
 #properties-empty { color:var(--muted); font-size:.86rem; }
 #panel-divider { position:relative; flex:0 0 var(--panel-gap); cursor:col-resize; touch-action:none; }
 #panel-divider::after { content:''; position:absolute; left:calc(50% - 1px); top:calc(50% - 13px); width:2px; height:26px; background:var(--guide); border-radius:2px; }
 #panel-divider:is(:hover,:focus-visible)::after { background:var(--accent); }
+@media (width > 600px) {
+  #panel-divider[hidden] + #node-inspector { margin-inline-start:var(--panel-gap); }
+}
 #node-inspector .panel-outline { padding:0; overflow:hidden; }
 .pane-frame { display:flex; flex-direction:column; height:100%; min-width:0; min-height:0; container-type:size; }
 .pane-frame .bar-inner { flex:none; }
@@ -269,42 +260,27 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .panel-pick { display:flex; align-items:center; gap:8px; width:100%; padding:6px; text-align:left; overflow-wrap:anywhere; }
 .panel-pick svg { width:1em; height:1em; flex:none; }
 .writing, .tag-input { outline:none; border:0; background:transparent; resize:none; padding:0; }
-#inspector-fields label > span:first-child { display:flex; align-items:center; gap:8px; color:var(--muted); }
+#inspector-fields label > span { display:flex; align-items:center; gap:7px; color:var(--muted); }
 #node-inspector svg { width:14px; height:14px; }
-#properties-detail header { padding-bottom:15px; margin-bottom:8px; border-bottom:1px solid var(--line); }
-#inspector-path { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:.74rem; }
-#inspector-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin:6px 0 0; font:normal 1.7rem/1.12 var(--display); letter-spacing:-.045em; overflow-wrap:anywhere; }
+#inspector-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin:7px 0 16px; font-size:1.18rem; line-height:1.3; letter-spacing:-.025em; overflow-wrap:anywhere; }
 #inspector-fields { min-width:0; border:0; padding:0; margin:0; }
-#panel-properties { --property-columns:minmax(0,.92fr) minmax(min(7rem,60%),1fr); }
-#inspector-fields label { display:grid; grid-template-columns:var(--property-columns); align-items:center; gap:5px; min-height:36px; font-size:.77rem; }
+#inspector-fields label { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; gap:6px; min-height:38px; font-size:.79rem; }
 #inspector-fields :is(input,select) { width:100%; min-width:0; padding:4px 5px; border:1px solid transparent; border-radius:5px; font:inherit; color:var(--ink); background-color:transparent; }
-#inspector-fields select { width:auto; max-width:100%; justify-self:start; }
 #inspector-fields option { color:var(--ink); background:var(--field); }
-#inspector-fields label > :is(input,select):enabled:is(:hover,:focus) { border-color:var(--widget-border); background-color:var(--field); }
-.property-chip { position:relative; display:inline-flex; align-items:center; justify-self:start; max-width:100%; border-radius:5px; }
-.status-chip { background:light-dark(#e8efe4,#304936); color:light-dark(#315e42,#c4e4b8); }
-.priority-chip { background:light-dark(#f7eddf,#423328); color:light-dark(#875322,#e6b583); }
-.property-chip::before { content:""; position:absolute; left:7px; width:6px; height:6px; box-sizing:border-box; border:1px solid currentColor; border-radius:50%; pointer-events:none; }
-.priority-chip::before, .status-chip:has(option[value="done"]:checked)::before { background:currentColor; }
-.status-chip:has(option[value="progress"]:checked)::before { background:linear-gradient(90deg,currentColor 50%,transparent 50%); }
-#inspector-fields .property-chip select { appearance:none; margin:0; padding:3px 23px 3px 19px; border:0; color:inherit; background:transparent; font-size:.75rem; line-height:1.45; }
-.property-chip select:enabled { cursor:pointer; }
-.property-chip:has(select:enabled:hover) { box-shadow:0 0 0 1px var(--widget-border); }
-.property-chip > i { position:absolute; right:6px; pointer-events:none; }
-#inspector-fields .property-chip svg { width:11px; height:11px; }
-@media (forced-colors:active) {
-  .property-chip { outline:1px solid ButtonText; }
-}
-.inspector-metadata { margin-top:10px; padding-top:12px; border-top:1px solid var(--line); font-size:.77rem; }
-.inspector-metadata summary { cursor:pointer; width:fit-content; font-weight:600; }
-.inspector-metadata summary:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
-.inspector-metadata dl { display:grid; grid-template-columns:var(--property-columns); gap:5px; margin:9px 0 0; }
+#inspector-fields :is(input,select):enabled:is(:hover,:focus) { border-color:var(--widget-border); background-color:var(--field); }
+#inspector-fields select[data-tone="progress"] { background-color:var(--menu-selection); color:var(--link); }
+#inspector-fields select[data-tone="high"], #inspector-fields select[data-tone="done"] { background-color:color-mix(in srgb,var(--tone) 12%,var(--side-paper)); color:color-mix(in srgb,var(--tone) 64%,var(--ink)); }
+#inspector-fields select[data-tone="high"] { --tone:var(--chart-orange); }
+#inspector-fields select[data-tone="done"] { --tone:var(--chart-green); }
+.inspector-metadata { margin-top:17px; padding-top:17px; border-top:1px solid var(--widget-border); font-size:.77rem; }
+.inspector-metadata h3 { margin:0 0 10px; font-size:inherit; font-weight:650; }
+.inspector-metadata dl { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:9px 6px; margin:0; }
 .inspector-metadata dt { color:var(--muted); }
 .inspector-metadata dd { margin:0; overflow-wrap:anywhere; }
-.inspector-metadata code { user-select:all; padding:1px 4px; border-radius:3px; color:var(--muted); background:var(--code-bg); font:.72rem/1.45 var(--mono); }
+.inspector-metadata code { user-select:all; font: .72rem/1.45 var(--mono); }
 @media (max-width:600px) {
   .editor-workbench { --panel-gap:8px; flex-direction:column; gap:var(--panel-gap); }
-  #node-inspector { flex:0 1 auto; max-height:46%; }
+  #node-inspector,#node-inspector[data-editor] { flex:0 1 auto; max-height:46%; }
   #node-inspector[data-editor] { flex-basis:43%; }
   #panel-divider { display:none; }
 }
@@ -379,18 +355,8 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .tag-3, .tint-3, .cover-3 { --tone:var(--chart-purple); }
 .tag, .stat-tile { --tint-ink:color-mix(in srgb,var(--tone) 60%,var(--ink)); --tint-bg:color-mix(in srgb,var(--tone) 12%,var(--paper)); color:var(--tint-ink); background:var(--tint-bg); }
 .tag-directory { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
-.outline > :is(.tag-directory,.attachment-directory) { margin:2px 0 8px calc(var(--indent) + var(--marker)); }
-.outline > .zoom-root + :is(.tag-directory,.attachment-directory) { margin-left:0; }
-.attachment-directory summary { width:fit-content; max-width:100%; padding:3px 5px; border-radius:4px; cursor:pointer; overflow-wrap:anywhere; }
-.attachment-directory summary::marker, .attachment-directory summary small { color:var(--muted); }
-.attachment-directory summary:hover { background:var(--hover); }
-.attachment-directory summary:focus-visible { outline:2px solid var(--ring); }
-.attachment-directory .tag-count { margin-left:4px; white-space:nowrap; }
-.attachment-directory .ref-sources { margin-left:var(--marker); }
-.attachment-thumbnail { width:32px; height:22px; object-fit:contain; vertical-align:middle; border-radius:3px; }
-.attachment-preview { position:fixed; inset:auto; margin:0; padding:0; border:0; border-radius:5px; background:var(--paper); box-shadow:0 0 0 1px var(--widget-border),var(--shadow); }
-.attachment-result .tag-count { margin-left:auto; white-space:nowrap; }
-.attachment-result > svg { width:32px; }
+.outline > .tag-directory { margin:2px 0 8px calc(var(--indent) + var(--marker)); }
+.zoom-root + .tag-directory { margin-left:0; }
 .tag-link { display:inline-flex; align-items:center; gap:5px; max-width:100%; min-height:28px; padding:2px; }
 .tag-link .tag { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .tag-count { flex:none; min-width:2ch; padding:0 .35em; border:1px solid color-mix(in srgb,currentColor 45%,transparent); border-radius:5px; background:transparent; color:var(--muted); font:500 .75rem/1.4 var(--sans); font-variant-numeric:tabular-nums; }
@@ -445,8 +411,8 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .markdown-blocks li > :is(ul,ol), .markdown-blocks li + li { margin-block-start:.12em; }
 .markdown-blocks hr { border:0; border-block-start:1px solid var(--widget-border); margin-block:.7em; }
 .markdown-blocks blockquote, .row .row-inner .markdown-quote { padding-inline-start:10px; border-inline-start:2px solid var(--ring); color:var(--muted); }
-.markdown pre { max-width:100%; overflow-x:auto; margin-inline:0; padding:13px 15px; background:var(--fence-bg); border-radius:6px; white-space:pre; tab-size:2; font:.875rem/1.62 var(--mono); }
-.markdown pre code { padding:0; background:transparent; font:inherit; }
+.markdown pre { max-width:100%; overflow-x:auto; margin-inline:0; padding:8px 10px; background:var(--code-bg); border-radius:6px; white-space:pre; tab-size:2; }
+.markdown pre code { padding:0; background:transparent; font:.88rem/1.5 var(--mono); }
 .markdown-table { max-width:100%; overflow-x:auto; }
 .block-table { min-width:0; margin-block:3px; }
 .table-scroll { overflow-x:auto; border:1px solid var(--widget-border); border-radius:6px; }
@@ -482,28 +448,14 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 #block-picker [aria-selected="true"] { background:var(--suggest-selection); }
 .no-ref-results { padding:7px; color:var(--muted); font-size:.85rem; }
 .inline-image { display: inline-block; max-width: min(100%, 380px); max-height: 220px; vertical-align: middle; border-radius: 4px; }
-.code-block { margin:4px 0 6px; padding:13px 15px 5px; border-radius:6px; background:var(--fence-bg); }
-.row-inner > :not(.document-title) + .code-block { margin-top:9px; }
-.code-block:has(.code-editor:focus-visible) { outline:1px solid var(--ring); outline-offset:-1px; }
-.code-body { position:relative; }
-.code-editor,.code-preview { display:block; width:100%; margin:0; padding:0; border:0; background:transparent; color:var(--ink); font:.875rem/1.62 var(--mono); tab-size:2; white-space:pre; }
-.code-editor { position:relative; min-height:1lh; resize:vertical; outline:none; }
-.code-editor:not(:hover,:focus)::-webkit-resizer { background:transparent; }
-.code-preview { display:none; position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-.code-preview code { display:block; width:max-content; font:inherit; }
-.sql-keyword { color:var(--accent); }
-.sql-literal { color:color-mix(in srgb, var(--chart-orange) 60%, var(--ink)); }
-.sql-comment { color:var(--muted); }
-@media (forced-colors:none) {
-  .code-preview:has(code:not(:empty)):not(:has(+ .code-editor:focus)) { display:block; }
-  .code-preview:has(code:not(:empty)) + .code-editor:not(:focus) { color:transparent; }
-}
-.code-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); }
-.code-language { width:15ch; min-width:0; padding:1px 0; border:0; border-radius:2px; background:transparent; font:.75rem/1.4 var(--mono); }
-.code-language::placeholder { color:var(--muted); }
-.code-footer .icon-btn { width:28px; height:26px; flex:none; }
-.code-footer .icon-btn svg { width:15px; height:15px; }
-.code-actions { position:fixed; inset:auto; bottom:anchor(top); right:anchor(right); margin:0 0 4px; width:168px; position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline; }
+.code-block { margin: 2px 0 4px; border: 1px solid var(--widget-border); border-radius: 7px; background: var(--code-bg); overflow: hidden; }
+.code-block:focus-within { border-color: var(--ring); }
+.code-bar { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-bottom: 1px solid var(--widget-border); background:var(--side-paper); color: var(--muted); }
+.code-bar svg { width: 15px; height: 15px; }
+.code-bar .icon-btn { width: 26px; height: 26px; }
+.code-language { min-width: 2em; width: 5em; flex: 1; border: 0; background: transparent; font: .8rem var(--mono); }
+.code-bar .quiet { padding: 3px 5px; font-size: .73rem; }
+.code-editor { display: block; width: 100%; padding: 6px 10px; border: 0; outline: none; background: transparent; resize: vertical; tab-size: 2; font: .9rem/1.45 var(--mono); }
 .row .row-inner .quote-line { padding-left: 10px; border-left: 2px solid var(--ring); color: var(--muted); }
 .quote-block { display: flex; align-items: flex-start; }
 .quote-block .quote-line { flex: 1; min-width: 0; }
@@ -666,10 +618,6 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
   .icon-btn { min-width: 34px; min-height: 34px; }
   .row-extra { min-height: var(--row-height); }
 }
-@media (pointer: coarse) {
-  .code-footer .icon-btn,.code-language,.code-actions button { min-height:44px; }
-  .code-footer .icon-btn { min-width:44px; }
-}
 @media (max-width: 600px) {
   :root { --indent: 19px; --gutter: 19px; }
   .bar-inner { min-height: 49px; gap: 0; }
@@ -678,6 +626,8 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
   .row-extra { width: 20px; }
   .top-actions { gap: 0; }
   #breadcrumbs button, #breadcrumbs span { max-width: min(11em, 48vw); }
+  .code-bar { flex-wrap: wrap; }
+  .code-bar .quiet { font-size: .68rem; }
   .toast { width: max-content; max-width: 92vw; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -729,7 +679,6 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
           <button data-action="today"><i data-icon="calendar"></i>Today’s note</button>
           <button id="tasks-link" data-action="tasks" title="Tasks · Right-click for options"><i data-icon="checkSquare"></i>Tasks</button>
           <button id="tags-link" data-action="tags"><i data-icon="tag"></i>Tags</button>
-          <button id="attachments-link" data-action="attachments"><i data-icon="paperclip"></i>Attachments</button>
           <button id="scratch-link" data-action="scratch"><i data-icon="pen"></i>Scratch</button></nav>
         <section aria-labelledby="favorites-label"><h2 id="favorites-label">Favorites</h2><div id="favorite-list"></div></section>
         <section hidden><h2>Tags</h2><div id="tag-list" class="tag-directory"></div></section>
@@ -776,27 +725,25 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
         <div id="panel-divider" role="separator" tabindex="0" aria-label="Resize right panel" aria-orientation="vertical" aria-controls="node-inspector" aria-valuemin="25" aria-valuemax="65" aria-valuenow="45" hidden></div>
         <aside id="node-inspector" aria-label="Right panel" hidden>
           <div id="panel-tabs" role="tablist" aria-label="Right panel">
-            <button id="tab-properties" role="tab" aria-controls="panel-properties" aria-selected="true"><i data-icon="sliders" aria-hidden="true"></i>Properties</button>
-            <button id="tab-outline" role="tab" aria-controls="panel-outline" aria-selected="false" tabindex="-1"><i data-icon="tree" aria-hidden="true"></i>Side Outline</button>
-            <button id="tab-scratch" role="tab" aria-controls="panel-scratch" aria-selected="false" tabindex="-1"><i data-icon="pen" aria-hidden="true"></i>Scratch Notes</button>
+            <button id="tab-properties" role="tab" aria-controls="panel-properties" aria-selected="true">Properties</button>
+            <button id="tab-outline" role="tab" aria-controls="panel-outline" aria-selected="false" tabindex="-1">Side Outline</button>
+            <button id="tab-scratch" role="tab" aria-controls="panel-scratch" aria-selected="false" tabindex="-1">Scratch Notes</button>
           </div>
           <div id="panel-properties" role="tabpanel" aria-labelledby="tab-properties">
           <p id="properties-empty" hidden>Zoom into a bullet to see its properties.</p>
           <div id="properties-detail">
-          <header><p id="inspector-path"></p><h2 id="inspector-title"></h2></header>
+          <header><h2 id="inspector-title"></h2></header>
           <fieldset id="inspector-fields" aria-label="Properties">
-            <label><span><i data-icon="checkSquare"></i>Task status</span>
-              <span class="property-chip status-chip"><select name="status"></select><i data-icon="down" aria-hidden="true"></i></span></label>
-            <label><span><i data-icon="flag"></i>Priority</span>
-              <span class="property-chip priority-chip"><select name="priority"></select><i data-icon="down" aria-hidden="true"></i></span></label>
+            <label><span><i data-icon="checkSquare"></i>Task status</span><select name="status"></select></label>
+            <label><span><i data-icon="flag"></i>Priority</span><select name="priority"></select></label>
             <label><span><i data-icon="calendar"></i>Due date</span><input name="due" type="date" min="1000-01-01" max="9999-12-31"></label>
             <label><span><i data-icon="file"></i>Node type</span><select name="type"><option value="text">Text</option><option value="quote">Quote</option><option value="code">Fenced code</option><option value="table">Table</option></select></label>
             <label hidden><span><i data-icon="text"></i>Language</span><input name="language" placeholder="Plain text" spellcheck="false" autocomplete="off"></label>
           </fieldset>
-          <details class="inspector-metadata" open><summary>Metadata</summary>
+          <section class="inspector-metadata" aria-labelledby="metadata-title"><h3 id="metadata-title">Metadata</h3>
             <dl><dt>Parent</dt><dd id="inspector-parent"></dd><dt>Outline level</dt><dd id="inspector-level"></dd>
               <dt>Direct children</dt><dd id="inspector-children"></dd><dt>Block ID</dt><dd><code id="inspector-id"></code></dd></dl>
-          </details>
+          </section>
           </div>
           </div>
           <div id="panel-outline" class="panel-outline" role="tabpanel" aria-labelledby="tab-outline" hidden></div>
@@ -1891,10 +1838,10 @@ function tokensFor(value, block) {
   return blockTokens.get(block);
 }
 
-function workspaceParts(value, block, types = ['tag','ref','wiki']) {
+function workspaceParts(value, block) {
   const parts = [];
   const collect = token => {
-    if (types.includes(token.type)) parts.push(token);
+    if (token.type === 'tag' || token.type === 'ref' || token.type === 'wiki') parts.push(token);
   };
   const table = block?.type === 'table' && markdownTable(value,block);
   if (table) {
@@ -1935,30 +1882,6 @@ function markdownLabel(value, block) {
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-}
-
-// Match quoted identifiers as well, so keywords inside their names stay plain.
-const sqlTokens = new RegExp([
-  /(--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))/.source,
-  /('(?:''|[^'])*(?:'|$)|\b(?:true|false|null)\b)/.source,
-  /"(?:""|[^"])*(?:"|$)/.source,
-  /\b(?:select|from|where|order|by|group|having|as|and|or|not|is|in|like|join|on|left|right|inner|outer|limit|offset|distinct|asc|desc|with|union|all|insert|into|values|update|set|delete|case|when|then|else|end)\b/.source
-].join('|'), 'gi');
-
-function renderSql(text, language) {
-  if (language.trim().toLowerCase() !== 'sql') return '';
-  let html = '', end = 0;
-  for (const match of text.matchAll(sqlTokens)) {
-    const token = match[0];
-    html += escapeHtml(text.slice(end, match.index));
-    if (token[0] === '"') html += escapeHtml(token);
-    else {
-      const kind = match[1] ? 'comment' : match[2] ? 'literal' : 'keyword';
-      html += '<span class="sql-' + kind + '">' + escapeHtml(token) + '</span>';
-    }
-    end = match.index + token.length;
-  }
-  return html + escapeHtml(text.slice(end));
 }
 
 // Only the app's link resolver can turn destinations into interactive HTML.
@@ -2074,7 +1997,7 @@ function tagsOf(block) {
   return tags;
 }
 
-module.exports = { renderMarkdown, renderEditingMarkdown, renderSql, markdownTable, decodeCellText, markdownLabel, workspaceParts, wikiLabel, isEscaped, tagKey, tagsOf, escapeHtml };
+module.exports = { renderMarkdown, renderEditingMarkdown, markdownTable, decodeCellText, markdownLabel, workspaceParts, wikiLabel, isEscaped, tagKey, tagsOf, escapeHtml };
 
 },
 "web/table": function(module, require, exports) {
@@ -2249,7 +2172,6 @@ module.exports = {createMarkdownField};
 'use strict';
 
 const shapes = {
-  paperclip: '<path d="m8 13 6.8-6.8a2.2 2.2 0 0 1 3.1 3.1l-8.3 8.3a4 4 0 1 1-5.7-5.7l9.2-9.2a5.5 5.5 0 0 1 7.8 7.8l-9.5 9.5"/>',
   grid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>',
   folder: '<path d="M3 7V5a1.5 1.5 0 0 1 1.5-1.5h5l2 3H20A1.5 1.5 0 0 1 21.5 8v10.5A1.5 1.5 0 0 1 20 20H4.5A1.5 1.5 0 0 1 3 18.5V7Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
@@ -3619,11 +3541,10 @@ function joinWorkspace(docs) {
   // in the editable tree, so indexing and saving still visit each task once.
   const tasks = heading('tasks', '', 'Tasks', 0);
   const tags = heading('tags', '', 'Tags', 0);
-  const attachments = heading('attachments', '', 'Attachments', 0);
   const scratchNode = heading('scratch', '', 'Scratch', 0, scratchSection[0]);
   appendEntries(scratchSection, '  ');
   return {...flat, blocks, origins, flat, systems, days, diaryId:diary.id, tasksId:tasks.id, tagsId:tags.id,
-    attachmentsId:attachments.id, scratchId:scratchNode.id, scratch, hasScratch:docs.includes(scratch), ordinaryCount};
+    scratchId:scratchNode.id, scratch, hasScratch:docs.includes(scratch), ordinaryCount};
 }
 
 // Validate the complete proposed edit before writing any section. This also
@@ -4064,13 +3985,6 @@ module.exports = {SharedStore};
 'use strict';
 
 const {assetRef,replaceLinks} = require("web/disk-store");
-const {workspaceParts} = require("web/inline");
-
-function switchWorkspace(name) {
-  const hash = '#' + (name ? new URLSearchParams({workspace:name}) : 'choose-folder');
-  if (location.hash !== hash) window.history.pushState(null, '', hash);
-  location.reload();
-}
 
 async function readCopy(file) {
   const text = await file.text();
@@ -4083,39 +3997,10 @@ async function readCopy(file) {
   return JSON.parse(text.replace(/^\uFEFF/,''));
 }
 
-function imageType(name) {
-  const ext = /\.(png|jpe?g|webp|gif)$/i.exec(name)?.[1].toLowerCase();
-  return ext ? 'image/' + (ext === 'jpg' ? 'jpeg' : ext) : '';
-}
-
-function attachmentMarkdown(name,ref) {
-  const label = name.replace(/[\\[\]]/g, '\\$&');
-  return (imageType(name) ? '!' : '') + '[' + label + '](' + ref + ')';
-}
-
 async function attach(store,name,file) {
-  return attachmentMarkdown(file.name,await store.attach(name,file));
-}
-
-function indexAttachments(outline) {
-  const files = new Map();
-  for (const [line,block] of outline.starts) {
-    if (!['text','quote','table'].includes(block.type) || !block.text.includes('assets/')) continue;
-    const owner = outline.tree.byLine.get(line);
-    if (!owner) continue;
-    const source = outline.starts.get(owner.line).id;
-    for (const {href} of workspaceParts(block.text,block,['link','image'])) {
-      const match = assetRef.exec(href);
-      if (!match) continue;
-      if (!files.has(href)) {
-        let name;
-        try { name = decodeURIComponent(match[2]); } catch { continue; }
-        files.set(href,{name,sources:new Set()});
-      }
-      files.get(href).sources.add(source);
-    }
-  }
-  return new Map([...files].sort(([pathA,a],[pathB,b]) => a.name.localeCompare(b.name) || pathA.localeCompare(pathB)));
+  const ref = await store.attach(name,file);
+  const label = file.name.replace(/[\\[\]]/g, '\\$&');
+  return (/\.(png|jpe?g|webp|gif)$/i.test(file.name) ? '!' : '') + '[' + label + '](' + ref + ')';
 }
 
 // Resolve sidecars exclusively from files in the folder the user selected.
@@ -4137,79 +4022,38 @@ function folderAttachments(store,name,files) {
   });
 }
 
-function watchAssets(store,name,...containers) {
+function watchAssets(store,name,container) {
   const urls = new Map();
-  const preview = document.createElement('img');
-  preview.className = 'attachment-preview';
-  preview.popover = 'hint';
-  preview.alt = '';
-
-  function enablePreview(image, row) {
-    function show() {
-      if (!image.naturalWidth || !row.isConnected) return;
-      const rect = row.getBoundingClientRect(), below = innerHeight - rect.bottom;
-      const ratio = image.naturalWidth / image.naturalHeight;
-      const height = Math.min(360, Math.max(below,rect.top) - 8, (innerWidth - 16) / ratio, 480 / ratio);
-      if (height <= 0) return;
-      const width = height * ratio;
-      preview.style.width = width + 'px';
-      preview.style.height = height + 'px';
-      preview.style.left = Math.max(8,Math.min(image.getBoundingClientRect().left,innerWidth - width - 8)) + 'px';
-      preview.style.top = (below >= height + 8 ? rect.bottom : rect.top - height) + 'px';
-      preview.src = image.src;
-      if (preview.parentNode !== row) row.append(preview);
-      preview.showPopover();
-    }
-    function hide() { if (preview.parentNode === row) preview.remove(); }
-    row.onpointerenter = e => { if (e.pointerType !== 'touch') show(); };
-    row.onpointerleave = hide;
-    row.onfocus = () => { if (row.matches(':focus-visible')) show(); };
-    row.onblur = hide;
-    row.addEventListener('click',hide);
-    image.onload = () => {
-      if (row.matches(':focus-visible') || matchMedia('(any-hover: hover)').matches && row.matches(':hover')) show();
-    };
-  }
-  async function resolve(element) {
-    const ref = element.dataset.asset;
-    const link = element.matches('a') ? element : null;
-    const image = link ? link.querySelector('img') : element;
+  async function resolve(link) {
+    const ref = link.dataset.asset;
     try {
       if (!urls.has(ref)) urls.set(ref,store.asset(name,ref).then(file => {
-        return {url:URL.createObjectURL(file.slice(0,file.size,imageType(file.name) || 'application/octet-stream')),name:file.name};
+        const ext = file.name.split('.').at(-1).toLowerCase();
+        const image = ['png','jpeg','jpg','gif','webp'].includes(ext);
+        return {url:URL.createObjectURL(file.slice(0,file.size,image ? 'image/' + ext.replace('jpg','jpeg') : 'application/octet-stream')),name:file.name};
       }));
       const {url,name:filename} = await urls.get(ref);
-      if (link) { link.href = url; link.download = filename; }
-      if (element.matches('.attachment-thumbnail') && element.closest('summary')) enablePreview(element,element.closest('summary'));
+      link.href = url;
+      link.download = filename;
+      const image = link.querySelector('img');
       if (image) image.src = url;
     } catch {
       urls.delete(ref);
-      element.title = 'Attachment missing or unavailable in the workspace folder.';
-      if (link && image) image.replaceWith(image.alt);
-      else if (image) image.hidden = true;
+      link.title = 'Attachment missing or unavailable in the workspace folder.';
+      const image = link.querySelector('img');
+      if (image) image.replaceWith(image.alt);
     }
   }
   const observer = new MutationObserver(records => {
     for (const record of records) for (const node of record.addedNodes) {
       if (node.nodeType !== 1) continue;
-      if (node.matches('[data-asset]')) resolve(node);
-      for (const asset of node.querySelectorAll('[data-asset]')) resolve(asset);
+      if (node.matches('a[data-asset]')) resolve(node);
+      for (const link of node.querySelectorAll('a[data-asset]')) resolve(link);
     }
   });
-  for (const container of containers) {
-    observer.observe(container,{childList:true,subtree:true});
-    container.addEventListener('scroll',() => preview.remove(),{passive:true});
-  }
-  document.addEventListener('keydown',e => {
-    if (e.key === 'Escape' && preview.matches(':popover-open')) {
-      preview.remove();
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  },true);
-  window.addEventListener('resize',() => preview.remove());
+  observer.observe(container,{childList:true,subtree:true});
 }
-module.exports = {switchWorkspace,readCopy,assetRef,imageType,attachmentMarkdown,attach,indexAttachments,folderAttachments,watchAssets};
+module.exports = {readCopy,assetRef,attach,folderAttachments,watchAssets};
 
 },
 "web/launcher": function(module, require, exports) {
@@ -4271,16 +4115,15 @@ async function start() {
     if (!name) { name = 'Default'; await store.create(name); }
     const {workspace,revision} = await store.read(name);
     if (!browserCopy) await bookmark({root,name,snapshot:seed.key}).catch(() => {});
-    if (chooseAgain || params.get('workspace') !== name) {
-      window.history.replaceState(null,'','#' + new URLSearchParams({workspace:name}));
-    }
+    window.history.replaceState(null,'','#' + new URLSearchParams({workspace:name}));
     const sharedBranch = shared && workspace.docs.some(doc => doc.id === seed.workspace.active) ? seed.branch : null;
     profile.session = {template,store,workspace,sharedBranch,disk:{name,revision,
       browserCopy:browserCopy ? seed.key : null,folder:(browserCopy ? 'This browser' : root.name) + ' / ' + name}};
     if (browserCopy) profile.session.copyToFolder = async (folder,snapshot) => {
       const copyName = await importSnapshot(new DiskStore(folder),name,await store.backup(name,snapshot));
       await bookmark({root:folder,name:copyName,snapshot:seed.key});
-      profile.switchWorkspace(copyName);
+      location.hash = new URLSearchParams({workspace:copyName});
+      location.reload();
     };
     document.querySelector('.shell').hidden = false;
     require("web/app");
@@ -4379,7 +4222,7 @@ const { searchOutline } = require("src/search-model");
 const { preparePaste } = require("src/paste");
 const { readList, placeList } = require("web/list-paste");
 const { createTaskReminders } = require("src/reminder-engine");
-const { renderMarkdown, renderSql, markdownLabel, wikiLabel, tagKey, tagsOf, escapeHtml:escape } = require("web/inline");
+const { renderMarkdown, markdownLabel, wikiLabel, tagKey, tagsOf, escapeHtml:escape } = require("web/inline");
 const { referenceDraft, buildReferenceIndex, bindWorkspaceEdit, completeReference, remapReferenceTargets, spelling } = require("web/block-references");
 const { groupTasks } = require("src/tasks");
 const { readFence, replaceCode, setLanguage, indentCode } = require("web/fenced-code");
@@ -4581,8 +4424,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   let inspectorOpen = true, panelPinned = false, panelTab = 'properties', sideTarget = null, panelWidth = 45;
   if (!panel) {
     inspectorFields.elements.status.add(new Option('No task', ''));
-    const inspectorStates = {...taskStateLabels, todo:'To do', progress:'In progress'};
-    for (const [value, label] of Object.entries(inspectorStates)) inspectorFields.elements.status.add(new Option(label, value));
+    for (const [value, label] of Object.entries(taskStateLabels)) inspectorFields.elements.status.add(new Option(label, value));
     inspectorFields.elements.priority.add(new Option('None', ''));
     for (const value of planning.priorities) inspectorFields.elements.priority.add(new Option(value[0].toUpperCase() + value.slice(1), value));
     try {
@@ -4609,7 +4451,6 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
   const foldedTaskGroups = new Set();
   const foldedTaskRows = new Set();
-  const expandedAttachments = new Set();
   const taskNodeSelector = '[data-system="tasks"], #tasks-title, #tasks-link';
   const revealed = new Set();
   let activeTag = null, previousTagView = 'outline', previousTagScroll = 0;
@@ -4689,7 +4530,6 @@ function createEditor(scope, kind = 'main', initial = null) {
     scheduleSave();
     renderedRoot = rootDoc();
     renderedOutline = parsed();
-    refreshAttachmentDirectory();
     for (const peer of editors) if (peer !== editor) peer.refresh();
   }
   function rememberProjection() {
@@ -4823,11 +4663,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       $('#word-count').textContent = count + (count === 1 ? ' task' : ' tasks');
       return;
     }
-    if (view === 'outline' && systemAt(branch)?.kind === 'attachments') {
-      const count = workspaceAttachments().size;
-      $('#word-count').textContent = count + (count === 1 ? ' attachment' : ' attachments');
-      return;
-    }
     const words = wordCount(doc());
     $('#word-count').textContent = words + (words === 1 ? ' word' : ' words');
   }
@@ -4848,44 +4683,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       }
     }
     return rootCache.tags = new Map([...index].sort(([a],[b]) => a.localeCompare(b)));
-  }
-
-  function workspaceAttachments() {
-    const root = rootDoc();
-    return rootCache.attachments ??= profile.indexAttachments(parsed(root));
-  }
-
-  function attachmentLabel(entries, i) {
-    const [path,{name}] = entries[i];
-    const sameName = entries[i-1]?.[1].name === name || entries[i+1]?.[1].name === name;
-    const suffix = sameName ? ' <small>' + escape(path.split('/')[1].slice(0,8)) + '</small>' : '';
-    const thumbnail = profile.imageType(name) ? '<img class="attachment-thumbnail" data-asset="' + escape(path) +
-      '" alt="" loading="lazy" decoding="async"> ' : '';
-    return thumbnail + '<span>' + escape(name) + suffix + '</span>';
-  }
-
-  function rememberAttachmentRows(list) {
-    if (!list?.fileIndex) return;
-    expandedAttachments.clear();
-    for (const row of list.querySelectorAll('details[open]')) expandedAttachments.add(row.dataset.attachment);
-  }
-
-  function refreshAttachmentDirectory() {
-    const list = page.querySelector('.attachment-directory');
-    if (!list) return;
-    const files = workspaceAttachments();
-    if (list.fileIndex === files) return;
-    rememberAttachmentRows(list);
-    list.fileIndex = files;
-    const entries = [...files];
-    list.innerHTML = entries.map(([path, {sources}], i) => {
-      const count = sources.size + (sources.size === 1 ? ' note' : ' notes');
-      const buttons = [...sources].map(id => '<button class="result" data-jump-block="' + escape(id) + '">' +
-        referenceCaption(referenceIndex().targets.get(id)) + '</button>').join('');
-      return '<details data-attachment="' + escape(path) + '"' + (expandedAttachments.has(path) ? ' open' : '') +
-        '><summary>' + attachmentLabel(entries,i) + ' <span class="tag-count">' + count + '</span></summary>' +
-        '<div class="ref-sources">' + buttons + '</div></details>';
-    }).join('') || '<p class="tag-empty">Attach a file or paste an image into a bullet to see it here.</p>';
   }
 
   function tagButtons() {
@@ -4916,9 +4713,8 @@ function createEditor(scope, kind = 'main', initial = null) {
       if (view === destination) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     }
     const current = view === 'outline' && atRoot ? parsed(root).starts.get(branch)?.id : undefined;
-    for (const [id, link] of [[root.tagsId, $('#tags-link')],[root.attachmentsId, $('#attachments-link')]]) {
-      if (current === id) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
-    }
+    if (current === root.tagsId) $('#tags-link').setAttribute('aria-current','page');
+    else $('#tags-link').removeAttribute('aria-current');
     if (view === 'outline' && atRoot && branch === null) $('#root-link').setAttribute('aria-current','page');
     else $('#root-link').removeAttribute('aria-current');
     const positions = parsed(root).positions;
@@ -4954,7 +4750,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       link({type, href, raw, text, title}, caption) {
         const image = type === 'image', destination = escape(href);
         if (profile.assetRef.test(href)) {
-          const content = image && profile.imageType(href) ? '<img class="inline-image" alt="' + escape(text) + '">' : caption;
+          const content = image && /\.(png|jpe?g|webp|gif)$/i.test(href) ? '<img class="inline-image" alt="' + escape(text) + '">' : caption;
           return '<a data-asset="' + destination + '" download>' + content + '</a>';
         }
         if (image && /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(href)) return '<img class="inline-image" alt="' + escape(text) + '" src="' + destination + '">';
@@ -5186,20 +4982,13 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function codeBlock(lines, fence) {
     const { value, language, margin } = readFence(lines, fence);
-    const menuId = 'code-actions-' + escape(parsed().starts.get(fence.start).id);
-    return '<div class="code-block" data-fence="' + fence.start + '"><div class="code-body">' +
-      '<pre class="code-preview" aria-hidden="true" inert><code>' + renderSql(value, language) + '</code></pre>' +
-      '<textarea class="code-editor" rows="' + Math.min(18, value.split('\n').length) + '" data-margin="' + escape(margin) +
-      '" aria-label="Code block" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off">\n' + escape(value) + '</textarea></div>' +
-      '<div class="code-footer"><input class="code-language" aria-label="Code language" placeholder="Language" spellcheck="false" value="' + escape(language) + '">' +
-      '<button type="button" class="icon-btn" popovertarget="' + menuId + '" aria-label="Code block actions" title="Code block actions">' + icon('more') + '</button>' +
-      '<div id="' + menuId + '" class="popover code-actions" popover="auto" role="group" aria-label="Code block actions">' +
-      button('continue-code','Continue outline') + button('code-language','Change language') +
-      button('properties','Block properties…') + button('remove-code','Remove code block') + '</div></div></div>';
-  }
-
-  function refreshCodePreview(block) {
-    block.querySelector('.code-preview code').innerHTML = renderSql(block.querySelector('.code-editor').value, block.querySelector('.code-language').value);
+    return '<div class="code-block" data-fence="' + fence.start + '"><div class="code-bar">' + icon('text') +
+      '<input class="code-language" aria-label="Code language" placeholder="Language" spellcheck="false" value="' + escape(language) + '">' +
+      '<button class="quiet" data-action="continue-code" title="Continue with a sibling item (' + modName + '+Enter)">Continue outline</button>' +
+      '<button class="icon-btn" data-action="properties" aria-label="Code block properties" title="Block properties">' + icon('more') + '</button>' +
+      '<button class="icon-btn" data-action="remove-code" aria-label="Remove code block" title="Remove code block">' + icon('close') + '</button></div>' +
+      '<textarea class="code-editor" rows="' + Math.max(2, Math.min(18, value.split('\n').length)) + '" data-margin="' + escape(margin) +
+      '" aria-label="Code block" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off">\n' + escape(value) + '</textarea></div>';
   }
 
   function branchLabel(n) {
@@ -5262,7 +5051,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     inspectorToggle.hidden = document.body.classList.contains('focus-mode');
     inspector.hidden = inspectorToggle.hidden || !inspectorOpen || !panelPinned && !block;
     inspector.toggleAttribute('data-editor',panelTab !== 'properties');
-    divider.hidden = inspector.hidden;
+    divider.hidden = inspector.hidden || panelTab === 'properties';
     inspectorToggle.setAttribute('aria-expanded', String(!inspector.hidden));
     inspectorToggle.title = inspector.hidden ? 'Show right panel' : 'Hide right panel';
     inspectorToggle.setAttribute('aria-label', inspectorToggle.title);
@@ -5291,21 +5080,18 @@ function createEditor(scope, kind = 'main', initial = null) {
       if (field.value !== (value || '')) field.value = value || '';
       field.closest('label').hidden = name === 'language' ? block.type !== 'code' : !!system && name !== 'type';
     }
+    inspectorFields.elements.status.dataset.tone = task?.state || '';
+    inspectorFields.elements.priority.dataset.tone = task?.priority || '';
     const title = inspectorLabel(block);
     $('#inspector-title').textContent = title;
     $('#inspector-title').title = title;
-    const ancestors = [];
-    for (let parent = node.parent; parent; parent = parent.parent) ancestors.push(branchLabel(parent));
-    $('#inspector-parent').textContent = ancestors[0] ?? doc().name;
-    $('#inspector-level').textContent = ancestors.length + (atRoot ? 1 : 2);
-    if (!atRoot || !ancestors.length) ancestors.push(doc().name);
-    const path = ancestors.reverse().join(' › ');
-    $('#inspector-path').textContent = path;
-    $('#inspector-path').title = path;
+    $('#inspector-parent').textContent = node.parent ? inspectorLabel(outline.starts.get(node.parent.line)) : doc().name;
+    let level = atRoot ? 1 : 2;
+    for (let parent = node.parent; parent; parent = parent.parent) level++;
+    $('#inspector-level').textContent = level;
     let children = node.children.length;
     if (system?.kind === 'tasks') children = page.querySelectorAll('.task-results [data-task-group]').length;
     if (system?.kind === 'tags') children = workspaceTags().size;
-    if (system?.kind === 'attachments') children = workspaceAttachments().size;
     $('#inspector-children').textContent = children;
     $('#inspector-id').textContent = doc().origins?.get(block.id)?.block?.id || block.id;
   }
@@ -5342,10 +5128,9 @@ function createEditor(scope, kind = 'main', initial = null) {
         if (next !== block && storeBlocks(file, file.blocks.map(item => item === block ? next : item), {line:branch, col:0})) {
           if (field.name !== 'language') return render();
           // A language edit commits on blur. Keep the row the user is clicking
-          // alive while updating its language and navigation label.
+          // alive while updating the code header and its navigation label.
           const row = page.querySelector('.zoom-root');
           row.querySelector('.code-language').value = next.properties.language;
-          refreshCodePreview(row.querySelector('.code-block'));
           row.querySelector('.document-title').textContent = inspectorLabel(next);
           updateBreadcrumbs();
         }
@@ -5370,7 +5155,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       else if (system.key === dayKey(offsetDay(now, 1))) badge = 'Tomorrow';
       else if (system.key === dayKey(offsetDay(now, -1))) badge = 'Yesterday';
     } else if (system.kind === 'week' && system.key === diaryWeek(now).key) badge = 'This week';
-    const glyph = {scratch:'pen', tasks:'checkSquare', tags:'tag', attachments:'paperclip'}[system.kind] || 'calendar';
+    const glyph = {scratch:'pen', tasks:'checkSquare', tags:'tag'}[system.kind] || 'calendar';
     const marker = badge ? '<span class="diary-badge">' + (badge === 'Today' ? icon('sun') : '') + badge + '</span>' :
       system.kind === 'day' ? '' : icon(glyph);
     const label = escape(system.block.text);
@@ -5430,7 +5215,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function hasOutlineChildren(node, system = systemAt(node.line)) {
-    return node.children.length > 0 || ['tasks','tags','attachments'].includes(system?.kind);
+    return node.children.length > 0 || system?.kind === 'tasks' || system?.kind === 'tags';
   }
 
   function rowHTML(n, depth) {
@@ -5444,8 +5229,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       '<div class="row-inner">' + rowContents(n) + '</div>' +
       (system ? '' : '<button class="icon-btn row-extra" data-action="row-menu" title="Item actions" aria-label="Item actions">' + icon('more') + '</button>') + '</div>' +
       (system?.kind === 'tasks' && !closed ? '<section class="inline-tasks" aria-label="Workspace tasks">' + taskPage(true) + '</section>' : '') +
-      (system?.kind === 'tags' && !closed ? tagDirectory() : '') +
-      (system?.kind === 'attachments' && !closed ? '<section class="attachment-directory" aria-label="Workspace attachments"></section>' : '');
+      (system?.kind === 'tags' && !closed ? tagDirectory() : '');
   }
 
   function outlineBody() {
@@ -5526,50 +5310,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (view === 'home' || view === 'outline' && atRoot) midnightTimer = setTimeout(refreshDateLabels, tomorrow - now + 50);
   }
 
-  function rememberPage(navigating, spot) {
-    const destination = {view};
-    if (view !== 'home') {
-      destination.file = doc().id;
-      destination.branch = parsed().starts.get(branch)?.id ?? null;
-      if (activeTag) destination.tag = activeTag;
-      if (view === 'tag') destination.previousView = previousTagView;
-    }
-    const current = window.history.state;
-    const samePage = current?.workspace === storageKey && JSON.stringify(current.page) === JSON.stringify(destination);
-    // A search hit or reference can land on a specific row of the same page.
-    const target = view === 'outline' ? parsed().starts.get(spot?.line)?.id : undefined;
-    if (samePage && (!navigating || current.target === target)) return;
-    const entry = {workspace:storageKey, page:destination, target};
-    if (view === 'tag') entry.previousScroll = previousTagScroll;
-    if (navigating && !samePage) window.history.pushState(entry, '');
-    else window.history.replaceState(entry, '');
-  }
-
-  function restorePage(entry) {
-    const destination = entry.page, file = fileById(destination.file);
-    view = destination.view;
-    atRoot = !file || file.id === ROOT;
-    if (!atRoot && state.active !== file.id) {
-      state.active = file.id;
-      scheduleSave();
-    }
-    branch = file ? parsed(file).positions.get(destination.branch) ?? null : null;
-    activeTag = destination.tag ?? null;
-    previousTagView = destination.previousView ?? 'outline';
-    previousTagScroll = entry.previousScroll ?? 0;
-    revealed.clear();
-    blankLine = null;
-    if (view === 'home' || view === 'tasks') setFocusMode(false);
-    const line = view === 'outline' && file ? parsed(file).positions.get(entry.target) : undefined;
-    if (line !== undefined) {
-      revealLocation(line);
-      return {line, col:0};
-    }
-  }
-
-  function render(spot, navigating = false) {
-    rememberAttachmentRows(page.querySelector('.attachment-directory'));
-    if (!panel) rememberPage(navigating, spot);
+  function render(spot) {
     if (statusTrigger) statusMenu.hidePopover();
     const tagged = view === 'tag' && spot?.filter === tagKey(activeTag) ? spot.tagged : null;
     if (spot?.task && view !== 'tag') {
@@ -5613,10 +5354,8 @@ function createEditor(scope, kind = 'main', initial = null) {
       foldButton.disabled = !parents.length;
       foldButton.querySelector('span').textContent = parents.some(n => isFolded(n.line)) ? 'Expand all' : 'Collapse all';
     }
-    const outlineOptions = view === 'outline' && systemAt(branch)?.kind !== 'attachments';
-    $('.outline-options').hidden = !outlineOptions;
-    $('[data-action="export-outline"]').hidden = !outlineOptions;
-    refreshAttachmentDirectory();
+    $('.outline-options').hidden = view !== 'outline';
+    $('[data-action="export-outline"]').hidden = view !== 'outline';
     refreshInspector();
     stats(); saveLabel();
     refreshBacklinks();
@@ -5673,7 +5412,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const first = parsed().tree.byLine.get(line)?.children[0];
       if (first && !parsed().starts.get(first.line).text) line = first.line;
     }
-    render(typeof line === 'number' ? { line, col: 0 } : null, true);
+    render(typeof line === 'number' ? { line, col: 0 } : null);
     if (line === undefined || zoom || within) {
       if (line === undefined || systemAt(line)) page.focus({preventScroll:true});
       scroller.scrollTop = 0;
@@ -5974,7 +5713,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const spot = caret();
     if (kind === 'scratch' && rootDoc().origins.get(parsed().starts.get(node.line).id)?.file.system !== 'scratch') return;
     branch = node.line; revealed.clear();
-    render(spot && parsed().tree.byLine.get(spot.fence ?? spot.line) === node ? spot : { line:branch, col:0 }, true);
+    render(spot && parsed().tree.byLine.get(spot.fence ?? spot.line) === node ? spot : { line:branch, col:0 });
     scroller.scrollTop = 0;
   }
 
@@ -5987,7 +5726,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const root = parsed().tree.byLine.get(branch), spot = caret() || {line:branch, col:0};
     branch = root?.parent?.line ?? null;
     revealed.clear();
-    render(spot, true);
+    render(spot);
   }
 
   function foldableRows() {
@@ -6044,8 +5783,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const origins = spliceOrigins(lines.length, fence.start, fence.end - fence.start + 1, fence.end - fence.start + 1 + next.length - lines.length, true);
       change(doc(), next, { fence: start, language, offset }, (language ? 'language-' : 'code-') + start, origins);
       shiftEditorLines(fence.end, next.length - lines.length);
-      if (language) refreshCodePreview(block);
-      else field.rows = Math.min(18, field.value.split('\n').length);
+      if (!language) field.rows = Math.max(2, Math.min(18, field.value.split('\n').length));
     } else if (field.classList.contains('writing')) {
       const file = doc(), previous = parsed(file), task = field.dataset.task;
       const line = task ? previous.positions.get(task) : +field.dataset.line;
@@ -6097,7 +5835,6 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
   });
   page.addEventListener('focusout', e => {
-    if (e.target.matches('.code-editor')) refreshCodePreview(e.target.closest('.code-block'));
     const tagged = e.target.closest('.tagged-item');
     if (e.target.matches('.cell-editor')) finishCell(e.target);
     if (tagged) {
@@ -6116,12 +5853,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       if (previous.isConnected && activeElement() !== previous) endEditing();
     }, 0);
   });
-
-  page.addEventListener('scroll', e => {
-    if (!e.target.matches?.('.code-editor')) return;
-    const preview = e.target.previousElementSibling.firstElementChild;
-    preview.style.transform = 'translate(' + -e.target.scrollLeft + 'px,' + -e.target.scrollTop + 'px)';
-  }, {capture:true, passive:true});
 
   page.addEventListener('pointerdown', e => {
     const selected = $('.selection-input'), row = e.target.closest('[data-row]');
@@ -6679,10 +6410,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       }
       $('#results').innerHTML = hits.length ? hits.join('') : '<p>No matching items.</p>';
     };
-    bindResultSearch(q,refresh);
-  }
-
-  function bindResultSearch(q,refresh) {
     q.oninput = refresh;
     q.onkeydown = e => {
       if (e.key === 'Enter' || e.key === 'ArrowDown') {
@@ -6702,7 +6429,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
     activeTag = workspaceTags().get(tagKey(name))?.name ?? name;
     view = 'tag';
-    render(null, true);
+    render();
     page.focus({preventScroll:true});
     scroller.scrollTop = 0;
   }
@@ -7279,7 +7006,6 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function showShareMenu(id) {
-    if (id === rootDoc().attachmentsId) return;
     if (id === rootDoc().tasksId) return showTaskOptions();
     showDialog('Item actions',shareButton(id));
     dialog.querySelector('[data-action="share-branch"]').focus();
@@ -7342,7 +7068,6 @@ function createEditor(scope, kind = 'main', initial = null) {
   function exportOutline() {
     let file = doc(), name = file.name, lines = parsed(file).lines;
     const system = systemAt(branch);
-    if (system?.kind === 'attachments') return;
     if (system?.kind === 'day') {
       file = file.origins.get(system.block.id).file;
       name = file.name;
@@ -7399,7 +7124,8 @@ function createEditor(scope, kind = 'main', initial = null) {
       async function open(name) {
         await save();
         if (dirty || storageFailed) throw new Error('Save the current workspace before switching.');
-        profile.switchWorkspace(name);
+        location.hash = name ? new URLSearchParams({workspace:name}).toString() : 'choose-folder';
+        location.reload();
       }
       const changeFolder = $('#change-folder');
       if (disk.browserCopy) {
@@ -7441,45 +7167,20 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function chooseAttachment(fileId, blockId) {
-    function insert(markdown) {
-      const file = fileById(fileId), block = file?.blocks.find(item => item.id === blockId);
-      if (!block) return notify('The destination bullet moved or was deleted.');
-      const next = {...block, text:block.text ? block.text + ' ' + markdown : markdown};
-      if (storeBlocks(file, file.blocks.map(item => item === block ? next : item), caret())) render();
-    }
-
-    showDialog('Attach file','<input class="field" id="query" type="search" aria-label="Search workspace attachments" placeholder="Search workspace attachments">' +
-      '<div class="result-list" id="results"></div>' + button('upload-attachment','Choose a file from disk…','upload'));
-    const query = $('#query'), results = $('#results');
-    bindResultSearch(query,() => {
-      const entries = [...workspaceAttachments()], term = query.value.trim().normalize().toLowerCase();
-      results.innerHTML = entries.map(([path,{name,sources}],i) => {
-        if (!name.normalize().toLowerCase().includes(term)) return '';
-        const count = sources.size + (sources.size === 1 ? ' note' : ' notes');
-        return '<button class="result attachment-result" data-attachment="' + escape(path) + '">' +
-          (profile.imageType(name) ? '' : icon('file')) + attachmentLabel(entries,i) +
-          '<span class="tag-count">' + count + '</span></button>';
-      }).join('') || '<p>' + (entries.length ? 'No matching attachments.' : 'No attachments in this workspace yet.') + '</p>';
-    });
-    results.onclick = e => {
-      const path = e.target.closest('button')?.dataset.attachment;
-      if (!path) return;
-      const attachment = workspaceAttachments().get(path);
-      if (!attachment) { query.oninput(); notify('This attachment is no longer in the workspace.'); return; }
-      closeDialog();
-      insert(profile.attachmentMarkdown(attachment.name,path));
+    closeDialog();
+    const input = $('#asset-input');
+    input.value = '';
+    input.onchange = async () => {
+      if (!input.files[0]) return;
+      try {
+        const markdown = await profile.attach(store,disk.name, input.files[0]);
+        const file = fileById(fileId), block = file?.blocks.find(item => item.id === blockId);
+        if (!block) throw new Error('The item moved or was deleted. The file is in the workspace assets folder.');
+        const next = {...block, text:block.text ? block.text + ' ' + markdown : markdown};
+        if (storeBlocks(file, file.blocks.map(item => item === block ? next : item), caret())) render();
+      } catch (error) { notify(error.message); }
     };
-    dialog.querySelector('[data-action="upload-attachment"]').onclick = () => {
-      const input = $('#asset-input');
-      input.value = '';
-      input.onchange = async () => {
-        if (!input.files[0]) return;
-        closeDialog();
-        try { insert(await profile.attach(store,disk.name,input.files[0])); }
-        catch (error) { notify(error.message); }
-      };
-      input.click();
-    };
+    input.click();
   }
 
   async function importFiles(files, attachSidecars) {
@@ -7641,7 +7342,6 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function handleAction(action, el) {
-    el.closest('.code-actions')?.hidePopover();
     if (action === 'make-table') {
       const file = fileById(el.dataset.file), block = file?.blocks.find(item => item.id === el.dataset.block);
       if (!block) return closeDialog();
@@ -7698,16 +7398,15 @@ function createEditor(scope, kind = 'main', initial = null) {
       case 'home':
         if (panel) return openDoc(ROOT);
         save(); view = 'home'; activeTag = null; setFocusMode(false);
-        render(null, true); page.focus({preventScroll:true}); scroller.scrollTop = 0; return;
+        render(); page.focus({preventScroll:true}); scroller.scrollTop = 0; return;
       case 'diary': return openDiary();
       case 'tags': return openDoc(ROOT, undefined, {blockId:rootDoc().tagsId, zoom:true});
-      case 'attachments': return openDoc(ROOT, undefined, {blockId:rootDoc().attachmentsId, zoom:true});
       case 'scratch': return openDoc(ROOT, undefined, {blockId:rootDoc().scratchId, zoom:true});
       case 'today': return openDay(dayKey(new Date()));
       case 'diary-day': return openDay(el.dataset.date);
       case 'back-to-tag': return openTag(activeTag);
       case 'leave-tag':
-        view = previousTagView; activeTag = null; render(null, true);
+        view = previousTagView; activeTag = null; render();
         page.focus({preventScroll:true}); scroller.scrollTop = previousTagScroll; return;
       case 'edit-tagged': return beginTagEditing(el.closest('.tagged-item'));
       case 'zoom-tagged': return openDoc(ROOT, undefined, {fromTag:activeTag, blockId:el.closest('.tagged-item').dataset.tagSource, zoom:true});
@@ -7753,13 +7452,9 @@ function createEditor(scope, kind = 'main', initial = null) {
         setFolds(parents, !expand);
         return render();
       }
-      case 'full': if (kind === 'scratch') return openDoc(ROOT); branch = null; revealed.clear(); render(null, true); scroller.scrollTop = 0; return;
+      case 'full': if (kind === 'scratch') return openDoc(ROOT); branch = null; revealed.clear(); render(); scroller.scrollTop = 0; return;
       case 'branch': case 'branch-item': closeDialog(); return focusBranch(line);
       case 'task-status': return showTaskStatus(el);
-      case 'code-language': {
-        const field = el.closest('.code-block').querySelector('.code-language');
-        field.focus(); field.select(); return;
-      }
       case 'continue-code': return continueCode(+el.closest('.code-block').dataset.fence);
       case 'remove-code': return removeCode(+el.closest('.code-block').dataset.fence);
       case 'syntax': closeDialog(); return beginEditing(line, 0, true);
@@ -7929,7 +7624,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     target:mainOutlineTarget, scroller, openDoc, workspaceTasks,
     refreshVisits() { if (view === 'home') render(); }};
   editors.add(editor);
-  profile.watchAssets(store,disk.name,scroller,dialog);
+  profile.watchAssets(store,disk.name,scroller);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDateLabels(); });
   for (const placeholder of scope.querySelectorAll('[data-icon]')) placeholder.innerHTML = icon(placeholder.dataset.icon);
   if (panel) {
@@ -7957,22 +7652,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       const line = parsed(rootDoc()).positions.get(profile.session.sharedBranch);
       if (line !== undefined) { atRoot = true; view = 'outline'; branch = line; }
     }
-    if (window.history.state?.workspace === storageKey) restorePage(window.history.state);
-    window.addEventListener('popstate', event => {
-      if (event.state?.workspace !== storageKey) {
-        if (new URLSearchParams(location.hash.slice(1)).get('workspace') !== disk.name) location.reload();
-        return;
-      }
-      closeDialog();
-      closeDrawer();
-      if (!$('#export-menu').hidden) toggleExport(false);
-      activeElement().blur();
-      save();
-      const spot = restorePage(event.state);
-      scroller.scrollTop = 0;
-      render(spot);
-      if (!page.contains(activeElement())) page.focus({preventScroll:true});
-    });
   }
   render();
   return editor;
