@@ -93,7 +93,7 @@ This software is provided by the copyright holders and contributors “as is” 
   --sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --column: 724px; --gutter: 28px; --indent: 24px; --marker: 24px;
-  font: 16px/1.5 var(--sans); background: var(--paper); color: var(--ink);
+  font: 16px/1.5 var(--sans); background: var(--side-paper); color: var(--ink);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -120,7 +120,7 @@ svg { width: 18px; height: 18px; display: block; flex: none; }
 #folder-setup { max-width: 34rem; margin: 12vh auto; padding: 1.5rem; }
 #folder-setup p { line-height: 1.6; overflow-wrap: anywhere; }
 main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-width: 0; }
-.topbar { background: var(--side-paper); color: var(--ui-ink); border-bottom: 1px solid var(--line); position: relative; z-index: 3; }
+.topbar { background: var(--side-paper); color: var(--ui-ink); position: relative; z-index: 3; }
 .bar-inner, article, .statusbar { width: min(calc(100% - 2 * var(--gutter)), var(--column)); margin-inline: auto; }
 .bar-inner { min-height: 55px; display: flex; align-items: center; gap: 5px; }
 .menu-anchor { position: relative; }
@@ -135,7 +135,7 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .top-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .popover, dialog { color: var(--ui-ink); background: var(--surface); border: 1px solid var(--widget-border); border-radius: 10px; box-shadow: var(--shadow); }
 .popover { position: absolute; top: calc(100% + 8px); z-index: 5; padding: 5px; width: 245px; max-width: calc(100vw - 2 * var(--gutter)); max-height: calc(100dvh - 76px); overflow: auto; }
-#sidebar { display: flex; flex: 0 0 clamp(205px, 17vw, 250px); flex-direction: column; height: 100vh; height: 100dvh; border-right: 1px solid var(--line); color: var(--ui-ink); background: var(--side-paper); }
+#sidebar { display: flex; flex: 0 0 clamp(205px, 17vw, 250px); flex-direction: column; height: 100vh; height: 100dvh; color: var(--ui-ink); background: var(--side-paper); }
 .side-brand { display:flex; justify-content:space-between; align-items:center; min-height:66px; padding:0 14px 0 18px; }
 .side-brand > .icon-btn { color:var(--faint); }
 .brand-symbol { display:grid; place-items:center; width:29px; height:29px; border-radius:8px; background:var(--accent); color:var(--on-accent); }
@@ -166,29 +166,32 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .brand { display:flex; align-items:center; gap:8px; padding:4px 2px; font-weight:650; font-size:1.04rem; letter-spacing:-.035em; }
 .doc-link[aria-current="page"], .tag-link[aria-current="page"] { background: var(--hover); font-weight: 550; }
 .tag-link::before { content: '#'; width: 15px; text-align: center; color: var(--muted); }
-.editor-workbench { display:flex; flex:1; min-height:0; }
+.editor-workbench { --panel-gap:12px; display:flex; flex:1; min-height:0; margin:var(--panel-gap); }
+.scroller, #node-inspector { background:var(--paper); border:1px solid var(--widget-border); border-radius:12px; }
 .scroller { flex: 1; min-height: 0; min-width:0; overflow: auto; }
 #inspector-toggle[aria-expanded="true"] { color:var(--link); background:var(--menu-selection); }
-#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(285px,24vw,330px); min-width:0; min-height:0; background:var(--side-paper); border-inline-start:1px solid var(--widget-border); }
+#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(285px,24vw,330px); min-width:0; min-height:0; overflow:hidden; }
 #node-inspector[data-editor] { flex-basis:clamp(240px,var(--panel-width,45%),65%); }
 #panel-tabs { display:flex; flex:none; border-bottom:1px solid var(--widget-border); }
 #panel-tabs button { flex:1; padding:10px 2px; font-size:.77rem; white-space:nowrap; border-radius:0; color:var(--muted); }
 #panel-tabs button[aria-selected="true"] { box-shadow:inset 0 -2px var(--accent); color:var(--ink); font-weight:600; }
+#panel-tabs button:focus-visible { outline-offset:-3px; }
 #node-inspector [role="tabpanel"] { overflow:auto; padding:14px 17px; min-height:0; flex:1; }
 #properties-empty { color:var(--muted); font-size:.86rem; }
-#panel-divider { position:relative; flex:0 0 6px; cursor:col-resize; touch-action:none; }
-#panel-divider::after { content:''; position:absolute; left:2px; top:calc(50% - 13px); width:2px; height:26px; background:var(--guide); border-radius:2px; }
-#panel-divider:is(:hover,:focus-visible) { background:var(--menu-selection); }
+#panel-divider { position:relative; flex:0 0 var(--panel-gap); cursor:col-resize; touch-action:none; }
+#panel-divider::after { content:''; position:absolute; left:calc(50% - 1px); top:calc(50% - 13px); width:2px; height:26px; background:var(--guide); border-radius:2px; }
+#panel-divider:is(:hover,:focus-visible)::after { background:var(--accent); }
+@media (width > 600px) {
+  #panel-divider[hidden] + #node-inspector { margin-inline-start:var(--panel-gap); }
+}
 .panel-tools,.panel-path { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
 .panel-tools { justify-content:space-between; margin-bottom:12px; }
 .panel-swap { color:var(--muted); padding:4px; font-size:.78rem; }
 .panel-path { flex:1; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere; }
 .panel-path button { color:var(--link); padding:3px; }
 .panel-heading { font-size:1.2rem; letter-spacing:-.025em; margin:0 0 12px; overflow-wrap:anywhere; }
-.panel-row { position:relative; display:flex; align-items:flex-start; gap:3px; padding:2px 0; --offset:calc(min(var(--depth),10) * 16px); margin-left:calc(12px + var(--offset)); }
-.panel-row::before { content:''; position:absolute; pointer-events:none; top:0; bottom:0; right:calc(100% + 5px); width:var(--offset); background:repeating-linear-gradient(to left,transparent 0 15px,var(--guide) 15px 16px); }
-.panel-row .panel-fold { position:absolute; inset-inline-end:100%; }
-.panel-row .panel-fold,.panel-row .panel-dot { flex:0 0 18px; width:18px; min-height:24px; display:grid; place-items:center; color:var(--muted); }
+.panel-row { --indent:16px; --marker:18px; --offset:calc(min(var(--depth),10) * var(--indent)); position:relative; display:flex; align-items:flex-start; gap:3px; padding:2px 0; margin-left:calc(12px + var(--offset)); }
+.panel-row .panel-fold,.panel-row .panel-dot { flex:0 0 var(--marker); width:var(--marker); min-height:24px; display:grid; place-items:center; color:var(--muted); }
 .panel-fold[aria-expanded="false"] svg { transform:rotate(-90deg); }
 .panel-dot .bullet { width:6px; height:6px; }
 .panel-row .panel-value,.panel-input { flex:1; min-width:0; overflow-wrap:anywhere; }
@@ -197,7 +200,9 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .panel-root { margin:0 0 12px; }
 .panel-root :is(.panel-value,.panel-input) { font-size:1.2rem; font-weight:600; letter-spacing:-.025em; }
 .panel-value .inline-image { max-width:100%; }
-.panel-input { field-sizing:content; resize:none; width:100%; background:var(--field); color:var(--ink); border:0; border-radius:3px; font:inherit; font-size:.91rem; line-height:1.5; padding:0; }
+.writing, .panel-input { outline:none; border:0; background:transparent; resize:none; padding:0; }
+.panel-input { field-sizing:content; width:100%; color:var(--ink); font:inherit; font-size:.91rem; line-height:1.5; }
+.panel-row:focus-within > .panel-dot { color:var(--ink); }
 .panel-row[data-kind="code"] :is(.panel-value,.panel-input) { font-family:var(--mono); white-space:pre-wrap; }
 .panel-row[data-kind="quote"] :is(.panel-value,.panel-input) { border-left:2px solid var(--ring); padding-left:7px; }
 .panel-add,.panel-pick { display:flex; align-items:center; gap:6px; padding:5px; font-size:.83rem; }
@@ -223,8 +228,8 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .inspector-metadata dd { margin:0; overflow-wrap:anywhere; }
 .inspector-metadata code { user-select:all; font: .72rem/1.45 var(--mono); }
 @media (max-width:600px) {
-  .editor-workbench { flex-direction:column; }
-  #node-inspector,#node-inspector[data-editor] { flex:0 1 auto; max-height:46%; border-inline-start:0; border-top:1px solid var(--widget-border); }
+  .editor-workbench { --panel-gap:8px; flex-direction:column; gap:var(--panel-gap); }
+  #node-inspector,#node-inspector[data-editor] { flex:0 1 auto; max-height:46%; }
   #node-inspector[data-editor] { flex-basis:43%; }
   #panel-divider { display:none; }
 }
@@ -233,26 +238,32 @@ article { padding: 39px 0 64px; outline: none; }
 .document-title, .view-heading { margin: 0 0 22px; padding-left: 3px; font-size: clamp(1.65rem, 3vw, 2rem); font-weight: 620; line-height: 1.24; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .outline { position: relative; --text-line: 1.4375rem; --row-height: 1.625rem; }
 .row { --offset: calc(min(var(--depth), 12) * var(--indent)); display: flex; align-items: flex-start; gap: 2px; position: relative; margin-left: var(--offset); min-height: var(--row-height); border-radius: 3px; }
-.row::before { content: ''; position: absolute; pointer-events: none; top: 0; bottom: 0; right: calc(100% - var(--marker) / 2); width: var(--offset); background: repeating-linear-gradient(to left, transparent 0 calc(var(--indent) - 1px), var(--guide) calc(var(--indent) - 1px) var(--indent)); }
+.row::before, .panel-row::before { content: ''; position: absolute; pointer-events: none; top: 0; bottom: 0; right: calc(100% - var(--marker) / 2); width: var(--offset); background: repeating-linear-gradient(to left, transparent 0 calc(var(--indent) - 1px), var(--guide) calc(var(--indent) - 1px) var(--indent)); }
 .marker { width: var(--marker); height: var(--row-height); flex: none; display: grid; place-items: center; color: var(--bullet); }
-.zoom-marker { border-radius: 50%; }
-.zoom-marker:hover { background: none; }
+.zoom-marker, .panel-dot { border-radius: 50%; }
+.zoom-marker:hover, .panel-dot:hover { background: none; }
 .bullet { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 #page:has(.row:focus-within) .row:not(:focus-within) > .zoom-marker .bullet,
 .outline:has(> .selection-input:focus) > .row:not(.selection-head) > .zoom-marker .bullet { opacity: .68; }
 .row:focus-within > .zoom-marker,
 .outline:has(> .selection-input:focus) > .selection-head > .zoom-marker { color: var(--ink); }
-.folded .bullet, .zoom-marker:hover .bullet, .zoom-marker:focus-visible .bullet { box-shadow: 0 0 0 4px var(--line); }
-.disclose { position: absolute; width: 18px; left: calc(var(--marker) / 2 - var(--indent)); top: 0; transform: translateX(-50%); opacity: 0; z-index: 1; }
-.disclose:hover { background-color: transparent; }
-.disclose svg { width: 14px; height: 14px; padding: 1px; border-radius: 3px; background-color: var(--paper); }
+[aria-expanded="false"] + :is(.zoom-marker, .panel-dot) > .bullet,
+.task-outline details:not([open]) > .task-group .bullet,
+:is(.zoom-marker, .panel-dot):is(:hover, :focus-visible) > .bullet { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bullet) 34%, var(--paper)); }
+.disclose, .panel-fold { position: absolute; left: calc(var(--marker) / 2 - var(--indent)); transform: translateX(-50%); opacity: 0; }
+.disclose { width: 18px; top: 0; z-index: 1; }
+.panel-fold { transition: opacity 0s 200ms; }
+.disclose:hover, .panel-fold:hover { background-color: transparent; }
+.disclose svg, .panel-fold svg { border-radius: 3px; background-color: var(--paper); }
+.disclose svg { width: 14px; height: 14px; padding: 1px; }
 .folded .disclose svg { transform: rotate(-90deg); }
-.row:hover > .disclose, .row:focus-within > .disclose { opacity: 1; }
+.row:is(:hover, :focus-within) > .disclose,
+.panel-row:is(:hover, :focus-within) > .panel-fold { opacity: 1; transition-delay: 0s; }
 .row-inner { flex: 1; min-width: 0; padding-block: calc((var(--row-height) - var(--text-line)) / 2); }
 .read-line, .writing { margin: 0; width: 100%; min-height: var(--text-line); display: block; font: 400 1rem/var(--text-line) var(--sans); color: var(--ink); letter-spacing: -.008em; }
 .read-line { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; border-radius: 2px; }
 .read-line:empty::before { content: 'Write an item…'; color: var(--faint); }
-.writing { outline: none; padding: 0; border: 0; background: transparent; resize: none; overflow: hidden; }
+.writing { overflow: hidden; }
 .zoom-root { margin-bottom: 16px; }
 .branch-title { margin: 0; }
 .system-label, .system-title { display:flex; align-items:center; gap:8px; text-align:left; }
@@ -359,7 +370,7 @@ article { padding: 39px 0 64px; outline: none; }
 .quote-block .quote-line { flex: 1; min-width: 0; }
 .add-item { width: var(--marker); height: 27px; margin-top: 5px; color: var(--muted); }
 .add-item svg { width: 16px; height: 16px; }
-.statusbar { min-height: 36px; display: flex; align-items: center; gap: 8px; width:100%; padding-inline:max(var(--gutter),calc((100% - var(--column)) / 2)); background:var(--side-paper); border-top:1px solid var(--line); font-size: .72rem; color: var(--faint); }
+.statusbar { min-height: 36px; display: flex; align-items: center; gap: 8px; width:100%; padding-inline:max(var(--gutter),calc((100% - var(--column)) / 2)); background:var(--side-paper); font-size: .72rem; color: var(--faint); }
 .statusbar #word-count::before { content: '·'; padding-right: 8px; }
 .statusbar #word-count:empty { display:none; }
 .save-status.warn { color:var(--warning); }
@@ -392,19 +403,19 @@ kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); bord
 .tasks-heading button svg { width:15px; height:15px; }
 .task-results { --group-depth:0; }
 .inline-tasks .task-results { --group-depth:1; }
+.task-empty { --depth:var(--group-depth); color:var(--muted); line-height:var(--text-line); }
+.task-empty .bullet { background:transparent; border:1px solid currentColor; }
 .task-group { --depth:var(--group-depth); cursor:pointer; list-style:none; }
 .task-group::-webkit-details-marker { display:none; }
 .task-group:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
 .task-group .row-inner { line-height:var(--text-line); overflow-wrap:anywhere; }
 .task-outline details:not([open]) > .task-group .disclose svg { transform:rotate(-90deg); }
-.task-outline details:not([open]) > .task-group .bullet { box-shadow:0 0 0 4px var(--line); }
 .task-results [data-task-source] { --depth:calc(var(--group-depth) + var(--task-depth)); }
 .task-label { cursor:text; }
 .task-source { flex:0 1 auto; max-width:30%; padding:0 4px; line-height:var(--row-height); font-size:.75rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .tag-group > h2 { font-size: .95rem; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin: 16px 0 5px; }
 .tag-group + .tag-group { margin-top: 22px; }
 .tag-note { cursor: pointer; }
-.home-view main { background:var(--paper); }
 .home-view article, .home-view .statusbar, .home-view .bar-inner { --column:960px; --gutter:clamp(24px, 4vw, 62px); }
 .home-view article { padding-top:clamp(24px, 3vw, 46px); }
 .home-view .statusbar { min-height:26px; }
@@ -492,7 +503,7 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
 .skip:focus { left: 10px; top: 8px; padding: 6px; background: var(--surface); color: var(--ink); }
 @media (hover: none) {
   .outline { --row-height: 1.875rem; }
-  .disclose, .row-extra { opacity: .7; }
+  .disclose, .panel-fold, .row-extra { opacity: .7; }
   .icon-btn { min-width: 34px; min-height: 34px; }
   .row-extra { min-height: var(--row-height); }
 }
@@ -2570,7 +2581,10 @@ module.exports = { renderHome, wordCount };
 'use strict';
 
 const palette = ['#63805a', '#a0814d', '#70879c', '#96798d'];
-const { uid, identifier, validBlock, blocksFromLines, decodeOutline } = require("web/blocks");
+const { uid, identifier, validBlock, blocksFromLines, decodeOutline, reindentBlock } = require("web/blocks");
+const { splitRoot } = require("web/root-outline");
+const { indentWidth } = require("src/model");
+const refs = require("src/references");
 const { validActivity, mergeActivity } = require("web/activity");
 const { organizeSystemFiles } = require("web/diary");
 const { remapReferenceTargets } = require("web/block-references");
@@ -2654,6 +2668,48 @@ function uniqueName(name, docs) {
   let candidate = base;
   for (let i = 2; used.has(candidate.toLowerCase()); i++) candidate = base + ' (' + i + ')';
   return candidate;
+}
+
+// Select the branch before collecting attachments or serializing the workspace.
+function branchWorkspace(root, outline, id, name, collapsed, referenceFile) {
+  const first = outline.positions.get(id), node = outline.tree.byLine.get(first);
+  if (!node || node.line !== first || id === root.tasksId) throw new Error('This bullet is no longer available to share.');
+  const entries = [];
+  for (const [line,block] of outline.starts) {
+    if (line > node.end) break;
+    if (line >= first) entries.push(block);
+  }
+  const included = new Set(entries.map(block => block.id));
+  const rebase = ws => {
+    const width = Math.max(0,indentWidth(ws) - node.indent);
+    const trimmed = ws.startsWith(node.whitespace) ? ws.slice(node.whitespace.length) : null;
+    return trimmed !== null && indentWidth(trimmed) === width ? trimmed : ' '.repeat(width);
+  };
+  const anchors = new Set();
+  for (const n of outline.tree.nodes) {
+    if (!n.id || n.line < first || n.line > node.end) continue;
+    const origin = root.origins.get(outline.starts.get(n.line).id);
+    anchors.add(origin.file.id + '/' + n.id);
+  }
+  const blocks = entries.map(original => {
+    const block = reindentBlock(original,rebase);
+    if (block.type === 'text' || block.type === 'quote') {
+      for (const ref of refs.occurrences(block.text).reverse()) {
+        if (!ref.destination) continue;
+        const dest = referenceFile(root.origins.get(block.id).file,ref.destination);
+        if (!dest || !anchors.has(dest.id + '/' + ref.id)) continue;
+        // Keep the caption and anchor, removing only the original file path.
+        const hash = ref.end - ref.id.length - 2;
+        block.text = block.text.slice(0,hash-ref.destination.length) + block.text.slice(hash);
+      }
+    }
+    return block;
+  });
+  // Treat the selected bullet as a new section heading. Its descendants retain
+  // their public addresses, including the targets of wiki links and folds.
+  const [file] = splitRoot({origins:new Map()},blocks);
+  file.name = name;
+  return {version:3,active:file.id,docs:[file],collapsed:[...collapsed].filter(key => included.has(key))};
 }
 
 // A second copy of a section owns new workspace addresses. Its file-local
@@ -2745,7 +2801,7 @@ function mergeWorkspace(base, current, external) {
   return {state, conflicts:copies.length};
 }
 
-module.exports = { palette, uid, makeDoc, starter, validWorkspace, loadWorkspace, migrateWorkspace, uniqueName, copySection, mergeWorkspace };
+module.exports = { palette, uid, makeDoc, starter, validWorkspace, loadWorkspace, migrateWorkspace, uniqueName, branchWorkspace, copySection, mergeWorkspace };
 
 },
 "web/root-outline": function(module, require, exports) {
@@ -3158,6 +3214,7 @@ async function digest(blob) {
   const hash = await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
   return Array.from(new Uint8Array(hash),b => b.toString(16).padStart(2,'0')).join('');
 }
+const assetPath = (hash,name) => 'assets/' + hash + '/' + encodeName(filename(name));
 async function write(handle, contents) {
   const stream = await handle.createWritable();
   try { await stream.write(contents); await stream.close(); }
@@ -3192,7 +3249,7 @@ async function assetHandle(dir, ref) {
   return bucket.getFileHandle(name);
 }
 async function storeAsset(dir, name, blob, created = []) {
-  const hash = await digest(blob), ref = 'assets/' + hash + '/' + encodeName(filename(name));
+  const hash = await digest(blob), ref = assetPath(hash,name);
   const existing = await optional(assetHandle(dir,ref));
   if (existing) {
     if (await digest(await existing.getFile()) !== hash) throw new Error('The attachment on disk was modified. It was kept intact.');
@@ -3234,7 +3291,7 @@ function base64(file) {
     reader.readAsDataURL(file);
   });
 }
-async function prepareImport(dir, input, created = []) {
+async function prepareWorkspace(input, writeAsset, checkAsset) {
   const workspace = migrateWorkspace(structuredClone(input));
   const files = workspace.files ?? {};
   delete workspace.files;
@@ -3246,8 +3303,8 @@ async function prepareImport(dir, input, created = []) {
       if (Object.hasOwn(files,ref)) {
         const blob = decoded(files[ref]);
         if (await digest(blob) !== ref.split('/')[1]) throw new Error('Attachment data does not match its path.');
-        await storeAsset(dir,decodeURIComponent(ref.split('/')[2]),blob,created);
-      } else await assetHandle(dir,ref);
+        await writeAsset(decodeURIComponent(ref.split('/')[2]),blob);
+      } else await checkAsset(ref);
     } else {
       const data = alt !== undefined && /^data:image\/(png|jpeg|gif|webp);base64,([a-z0-9+/=]+)$/i.exec(ref);
       if (!data) return;
@@ -3255,12 +3312,30 @@ async function prepareImport(dir, input, created = []) {
       let name = (alt || 'Pasted image').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').trim().slice(0,130);
       if (!name.toLowerCase().endsWith('.' + ext) && !(ext === 'jpg' && /\.jpeg$/i.test(name))) name += '.' + ext;
       try { filename(name); } catch { name = 'Image.' + ext; }
-      ref = await storeAsset(dir,name,decoded(data[2]),created);
+      ref = await writeAsset(name,decoded(data[2]));
     }
     restored.set(destination,ref);
     return ref;
   });
   return workspace;
+}
+
+function prepareImport(dir,input,created = []) {
+  return prepareWorkspace(input,(name,blob) => storeAsset(dir,name,blob,created),ref => assetHandle(dir,ref));
+}
+
+async function backupWorkspace(state,readAsset) {
+  const workspace = structuredClone(state), files = Object.create(null), paths = new Map();
+  for (const doc of workspace.docs) await replaceLinks(doc,async ({destination}) => {
+    if (!assetRef.test(destination)) return;
+    if (paths.has(destination)) return paths.get(destination);
+    const file = await readAsset(destination);
+    const ref = assetPath(await digest(file),file.name);
+    files[ref] = await base64(file);
+    paths.set(destination,ref);
+    return ref;
+  });
+  return {...workspace,files};
 }
 
 class DiskStore {
@@ -3321,21 +3396,113 @@ class DiskStore {
   async attach(name,file) { return storeAsset(await this.folder(name),file.name,file); }
   async asset(name,ref) { return (await assetHandle(await this.folder(name),ref)).getFile(); }
   async prepare(name,input) { return prepareImport(await this.folder(name),input); }
-  async backup(name, state) {
-    const workspace = structuredClone(state), files = Object.create(null), paths = new Map();
-    for (const doc of workspace.docs) await replaceLinks(doc,async ({destination}) => {
-      if (!assetRef.test(destination)) return;
-      if (paths.has(destination)) return paths.get(destination);
-      const file = await this.asset(name,destination);
-      const ref = 'assets/' + await digest(file) + '/' + encodeName(file.name);
-      files[ref] = await base64(file);
-      paths.set(destination,ref);
-      return ref;
-    });
-    return {...workspace,files};
+  backup(name,state) {
+    return backupWorkspace(state,ref => this.asset(name,ref));
   }
 }
-module.exports = {DiskStore,assetRef,replaceLinks};
+module.exports = {DiskStore,assetRef,replaceLinks,filename,assetPath,digest,prepareWorkspace,backupWorkspace};
+
+},
+"web/shared-store": function(module, require, exports) {
+'use strict';
+
+const {uid,makeDoc,validWorkspace} = require("web/workspace");
+const {filename,assetPath,digest,prepareWorkspace,backupWorkspace} = require("web/disk-store");
+
+// A downloaded HTML file can use IndexedDB without a directory permission.
+// Separate databases isolate different handoffs, even when their titles match.
+class SharedStore {
+  constructor(db) { this.db = db; }
+  static open(key) {
+    return new Promise((resolve,reject) => {
+      const request = indexedDB.open('nestline-share-' + key,1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('workspaces');
+        request.result.createObjectStore('assets');
+      };
+      request.onsuccess = () => resolve(new SharedStore(request.result));
+      request.onerror = () => reject(request.error);
+    });
+  }
+  transaction(stores,mode,operation) {
+    return new Promise((resolve,reject) => {
+      const tx = this.db.transaction(stores,mode);
+      let result;
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(tx.error || new Error('Could not save the shared workspace.'));
+      try { operation(tx,value => { result = value; }); }
+      catch (error) { tx.abort(); reject(error); }
+    });
+  }
+  get(store,key) {
+    return this.transaction([store],'readonly',(tx,done) => {
+      const request = tx.objectStore(store).get(key);
+      request.onsuccess = () => done(request.result);
+    });
+  }
+  list() {
+    return this.transaction(['workspaces'],'readonly',(tx,done) => {
+      const request = tx.objectStore('workspaces').getAllKeys();
+      request.onsuccess = () => done(request.result);
+    });
+  }
+  async read(name) {
+    const entry = await this.get('workspaces',name);
+    if (!entry) throw new Error('Shared workspace is missing.');
+    return entry;
+  }
+  async asset(name,ref) {
+    const file = await this.get('assets',[name,ref]);
+    if (!file) throw new Error('Attachment missing from the shared workspace.');
+    return file;
+  }
+  async attach(name,file) {
+    const ref = assetPath(await digest(file),file.name);
+    await this.transaction(['assets'],'readwrite',tx => tx.objectStore('assets').put(file,[name,ref]));
+    return ref;
+  }
+  async import(name,input,create) {
+    const files = new Map();
+    const workspace = await prepareWorkspace(input,async (assetName,blob) => {
+      const ref = assetPath(await digest(blob),assetName);
+      files.set(ref,new File([blob],assetName));
+      return ref;
+    },ref => this.asset(name,ref));
+    await this.transaction(['workspaces','assets'],'readwrite',tx => {
+      if (create) tx.objectStore('workspaces').add({workspace,revision:uid()},name);
+      for (const [ref,file] of files) tx.objectStore('assets').put(file,[name,ref]);
+    });
+    return workspace;
+  }
+  create(name,input) {
+    filename(name);
+    if (input === undefined) {
+      const file = makeDoc('Untitled','- ');
+      input = {version:3,active:file.id,docs:[file]};
+    }
+    return this.import(name,input,true);
+  }
+  prepare(name,input) { return this.import(name,input,false); }
+  backup(name,state) { return backupWorkspace(state,ref => this.asset(name,ref)); }
+  save(name,workspace,expected) {
+    if (!validWorkspace(workspace)) throw new Error('Invalid workspace.');
+    // Compare and replace in the same transaction. The editor can merge a
+    // concurrent change using the same revision contract as its folder store.
+    return this.transaction(['workspaces'],'readwrite',(tx,done) => {
+      const entries = tx.objectStore('workspaces'), request = entries.get(name);
+      request.onsuccess = () => {
+        const current = request.result;
+        if (!current) { tx.abort(); return; }
+        if (current.revision !== expected) { done({...current,conflict:true}); return; }
+        const revision = uid();
+        entries.put({workspace,revision},name);
+        done({revision});
+      };
+    });
+  }
+}
+
+module.exports = {SharedStore};
 
 },
 "web/profile": function(module, require, exports) {
@@ -3416,6 +3583,8 @@ module.exports = {readCopy,assetRef,attach,folderAttachments,watchAssets};
 "web/launcher": function(module, require, exports) {
 'use strict';
 const {DiskStore} = require("web/disk-store");
+const {SharedStore} = require("web/shared-store");
+const {identifier} = require("web/blocks");
 const profile = require("web/profile");
 
 // Remember only the permission-bearing directory handle and last workspace.
@@ -3438,46 +3607,77 @@ async function bookmark(value) {
   } finally { db.close(); }
 }
 
+async function importSnapshot(store,original,workspace) {
+  const used = new Set((await store.list()).map(name => name.toLowerCase()));
+  let name = original;
+  for (let n = 2; used.has(name.toLowerCase()); n++) name = original + ' (' + n + ')';
+  await store.create(name,workspace);
+  return name;
+}
+
 async function start() {
   const template = document.documentElement.cloneNode(true);
   const seed = JSON.parse(document.querySelector('#workspace-seed').textContent);
   const setup = document.querySelector('#folder-setup'), status = setup.querySelector('[role="status"]');
   const choose = setup.querySelector('#choose-folder'), reopen = setup.querySelector('#reopen-folder');
   const params = new URLSearchParams(location.hash.slice(1)), chooseAgain = params.has('choose-folder');
-  if (!window.showDirectoryPicker) {
-    choose.hidden = true;
-    status.textContent = 'Open this HTML file in desktop Chrome or Edge to save notes and attachments to a folder.';
-    return;
-  }
   const saved = await bookmark().catch(() => null);
   const importSeed = seed.workspace && saved?.snapshot !== seed.key;
-  if (importSeed) status.textContent = 'This HTML file includes a workspace snapshot. Choose a folder to import a copy.';
-  async function open(root,remembered) {
-    const store = new DiskStore(root), names = await store.list();
+  const shared = identifier(seed.branch) && identifier(seed.key) && seed.workspace;
+  if (importSeed) status.textContent = shared && !chooseAgain ? 'Opening your editable branch…' :
+    'This HTML file includes a workspace snapshot. Choose a folder to import a copy.';
+  async function open(store,root,remembered) {
+    const browserCopy = !root, names = await store.list();
     const desired = chooseAgain ? null : params.get('workspace');
     let name = names.includes(desired) ? desired : names.includes(remembered) ? remembered : names[0];
-    if (importSeed) {
-      const original = seed.name || 'Imported workspace';
-      name = original;
-      const used = new Set(names.map(item => item.toLowerCase()));
-      for (let n = 2; used.has(name.toLowerCase()); n++) name = original + ' (' + n + ')';
-      await store.create(name,seed.workspace);
+    if (importSeed && !browserCopy) {
+      name = await importSnapshot(store,seed.name || 'Imported workspace',seed.workspace);
     }
     if (!name) { name = 'Default'; await store.create(name); }
     const {workspace,revision} = await store.read(name);
-    await bookmark({root,name,snapshot:seed.key}).catch(() => {});
+    if (!browserCopy) await bookmark({root,name,snapshot:seed.key}).catch(() => {});
     window.history.replaceState(null,'','#' + new URLSearchParams({workspace:name}));
-    profile.session = {template,store,workspace,disk:{name,revision,folder:root.name + ' / ' + name}};
+    const sharedBranch = shared && workspace.docs.some(doc => doc.id === seed.workspace.active) ? seed.branch : null;
+    profile.session = {template,store,workspace,sharedBranch,disk:{name,revision,
+      browserCopy:browserCopy ? seed.key : null,folder:(browserCopy ? 'This browser' : root.name) + ' / ' + name}};
+    if (browserCopy) profile.session.copyToFolder = async (folder,snapshot) => {
+      const copyName = await importSnapshot(new DiskStore(folder),name,await store.backup(name,snapshot));
+      await bookmark({root:folder,name:copyName,snapshot:seed.key});
+      location.hash = new URLSearchParams({workspace:copyName});
+      location.reload();
+    };
     document.querySelector('.shell').hidden = false;
     require("web/app");
     setup.remove();
   }
   async function connect(getRoot,remembered) {
     choose.disabled = reopen.disabled = true;
-    try { await open(await getRoot(),remembered); }
+    try {
+      const root = await getRoot();
+      await open(new DiskStore(root),root,remembered);
+    }
     catch (error) {
       status.textContent = error.name === 'AbortError' ? 'Choose a folder to open your workspaces.' : error.message;
     } finally { choose.disabled = reopen.disabled = false; }
+  }
+  if (shared && importSeed && !chooseAgain) {
+    try {
+      // Each exported snapshot gets an independent editable copy. Two tabs
+      // opening the same download must seed it once and share subsequent edits.
+      const store = await SharedStore.open(seed.key);
+      await navigator.locks.request('nestline-share-' + seed.key,async () => {
+        if (!(await store.list()).includes(seed.name)) await store.create(seed.name,seed.workspace);
+      });
+      await open(store,null,seed.name);
+      return;
+    } catch (error) {
+      status.textContent = 'Choose a folder to keep an editable copy of this shared branch. ' + error.message;
+    }
+  }
+  if (!window.showDirectoryPicker) {
+    choose.hidden = true;
+    status.textContent = 'Open this HTML file in desktop Chrome or Edge to save notes and attachments to a folder.';
+    return;
   }
   choose.onclick = () => connect(() => window.showDirectoryPicker({id:'nestline-workspaces',mode:'readwrite'}));
   if (saved?.root && !chooseAgain) {
@@ -3756,7 +3956,7 @@ const { renderHome, wordCount } = require("web/home");
 const { ROOT, joinRoot } = require("web/root-outline");
 const { localDate, offsetDay, diaryWeek, longDate, organizeSystemFiles } = require("web/diary");
 const { joinWorkspace, splitWorkspace } = require("web/system-nodes");
-const { uid, makeDoc, uniqueName, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
+const { uid, makeDoc, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
 const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, copyBlocks, moveBranch } = require("web/blocks");
 const taskStateLabels = {todo:'Todo', progress:'In-Progress', cancelled:'Canceled', done:'Done'};
 
@@ -3773,7 +3973,7 @@ let statusTrigger = null;
 const modName = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 const {disk,store,workspace} = profile.session;
 profile.watchAssets(store,disk.name,$('.editor-workbench'));
-const storageKey = 'nestline.profile.' + disk.name;
+const storageKey = disk.browserCopy ? 'nestline.shared.' + disk.browserCopy + '.' + disk.name : 'nestline.profile.' + disk.name;
 $('#workspace-name').textContent = 'Workspaces · ' + disk.name;
 const themeKey = 'nestline.theme';
 const deviceTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -3933,7 +4133,7 @@ function notify(message) {
 
 function saveLabel() {
   const el = $('#save-status');
-  const message = storageFailed ? 'Could not save to workspace' : dirty || diskSaving ? 'Saving…' : 'Saved to workspace';
+  const message = storageFailed ? 'Could not save to workspace' : dirty || diskSaving ? 'Saving…' : disk.browserCopy ? 'Saved in this browser' : 'Saved to workspace';
   if (el.textContent !== message) el.textContent = message;
   el.classList.toggle('warn', storageFailed);
 }
@@ -4465,7 +4665,7 @@ function refreshInspector() {
   let level = atRoot ? 1 : 2;
   for (let parent = node.parent; parent; parent = parent.parent) level++;
   $('#inspector-level').textContent = level;
-  $('#inspector-children').textContent = system?.kind === 'tasks' ? page.querySelectorAll('.task-outline > li').length : node.children.length;
+  $('#inspector-children').textContent = system?.kind === 'tasks' ? page.querySelectorAll('.task-results [data-task-group]').length : node.children.length;
   $('#inspector-id').textContent = doc().origins?.get(block.id)?.block?.id || block.id;
 }
 
@@ -5783,7 +5983,12 @@ function taskResults() {
       groups.push({key, label, tasks:group.children.map(child => child.node)});
     }
   }
-  if (!groups.length) return displayedTasks.length ? '<p>No tasks match this filter.</p>' : '<p>No tasks yet.</p>';
+  if (!groups.length) {
+    if (displayedTasks.length) return '<p>No tasks match this filter.</p>';
+    return '<ul class="task-outline"><li class="row task-empty">' +
+      '<span class="marker" aria-hidden="true"><i class="bullet"></i></span>' +
+      '<span class="row-inner">No tasks yet</span></li></ul>';
+  }
   return '<ul class="task-outline">' + groups.map(group => {
     const entries = group.tasks.map(n => {
       const trail = taskGrouping === 'outline' ? n.parent && refs.label(n.parent.label) : n.section.name;
@@ -6145,7 +6350,8 @@ function editProperties(line) {
 function itemMenu(line, task) {
   rowMenuLine = line;
   const block = parsed().starts.get(line);
-  if (!block || systemAt(line)) return;
+  if (!block) return;
+  if (systemAt(line)) return showShareMenu(block.id);
   const actions = [
     ['row-checkbox','Add or remove checkbox','checkSquare'],
     ['cycle','Cycle task state','checkSquare'],['plan','Plan task…','clock'],
@@ -6172,12 +6378,22 @@ function removeTaskAttachment(line) {
   }
 }
 
+function shareButton(id) {
+  return '<button class="option" data-action="share-branch" data-block="' + escape(id) + '">' + icon('download') + 'Share branch…</button>';
+}
+
+function showShareMenu(id) {
+  if (id === rootDoc().tasksId) return showTaskOptions();
+  showDialog('Item actions',shareButton(id));
+  dialog.querySelector('[data-action="share-branch"]').focus();
+}
+
 function showItemActions(file, block, actions) {
   if (['text','quote'].includes(block.type)) actions = [['attach-file','Attach file…','upload'], ...actions];
   const sideId = file.id === ROOT ? block.id : referenceIndex().addresses.get(block);
   const outline = parsed(rootDoc()), sideLine = outline.positions.get(sideId);
   const sideAction = sideLine !== undefined && outline.tree.byLine.get(sideLine)?.line === sideLine
-    ? '<button class="option" data-action="open-side-outline" data-block="' + sideId + '">' + icon('panelRight') + 'Open in Side Outline</button>' : '';
+    ? '<button class="option" data-action="open-side-outline" data-block="' + sideId + '">' + icon('panelRight') + 'Open in Side Outline</button>' + shareButton(sideId) : '';
   showDialog('Item actions', sideAction + button('favorite', block.properties.favorite === true ? 'Remove from favorites' : 'Add to favorites', 'star') +
     actions.map(args => button(...args)).join(''));
   const favorite = dialog.querySelector('[data-action="favorite"]');
@@ -6188,24 +6404,34 @@ function showItemActions(file, block, actions) {
   favorite.focus();
 }
 
-document.addEventListener('contextmenu', e => {
+function openItemContextMenu(e) {
   if (e.target.closest(taskNodeSelector)) {
     e.preventDefault();
     return showTaskOptions();
   }
   const taskRow = e.target.closest('[data-task-source]');
-  if (taskRow && e.target.closest('.zoom-marker')) {
+  if (taskRow) {
     e.preventDefault();
     return itemMenu(parsed().positions.get(taskRow.dataset.taskSource), taskRow.dataset.taskSource);
   }
-  const marker = e.target.closest('[data-row] .zoom-marker, .tagged-item .zoom-marker');
-  if (!marker) return;
-  e.preventDefault();
-  const tagged = marker.closest('.tagged-item');
-  if (!tagged) return itemMenu(+marker.closest('[data-row]').dataset.row);
-  const file = fileById(tagged.dataset.file);
-  const block = file?.blocks.find(item => item.id === tagged.dataset.block);
-  if (block) showItemActions(file, block, []);
+  const tagged = e.target.closest('.tagged-item');
+  if (tagged) {
+    const file = fileById(tagged.dataset.file), block = file?.blocks.find(item => item.id === tagged.dataset.block);
+    if (block) { e.preventDefault(); showItemActions(file, block, []); }
+    return;
+  }
+  const panelRow = e.target.closest('[data-panel-block]');
+  if (panelRow) {
+    const id = panelRow.dataset.panelBlock, outline = parsed(rootDoc()), line = outline.positions.get(id);
+    if (line !== undefined && outline.tree.byLine.get(line)?.line === line) { e.preventDefault(); showShareMenu(id); }
+    return;
+  }
+  const row = e.target.closest('[data-row]');
+  if (view === 'outline' && row) { e.preventDefault(); itemMenu(+row.dataset.row); }
+}
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('textarea,input,a')) return;
+  openItemContextMenu(e);
 });
 
 function download(name, blob) {
@@ -6215,7 +6441,7 @@ function download(name, blob) {
 }
 
 function safeFilename(name) {
-  return name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/, '') || 'Untitled';
+  return name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[.\s]+$/, '') || 'Untitled';
 }
 
 function exportOutline() {
@@ -6235,13 +6461,32 @@ function exportOutline() {
   download(safeFilename(name.split('/').at(-1)) + '.outline', new Blob([file.bom ? '\ufeff' : '', text], { type: 'text/plain;charset=utf-8' }));
 }
 
+function downloadPortable(filename,seed) {
+  const html = profile.session.template.cloneNode(true);
+  html.querySelector('#workspace-seed').textContent = JSON.stringify({key:uid(),...seed}).replace(/</g,'\\u003c');
+  download(filename,new Blob(['<!doctype html>\n',html.outerHTML],{type:'text/html;charset=utf-8'}));
+}
+
+async function shareBranch(id) {
+  closeDialog();
+  try {
+    const root = rootDoc(), item = root.origins.get(id)?.item;
+    if (!item) throw new Error('This bullet is no longer available to share.');
+    const title = inspectorLabel(item);
+    const workspace = branchWorkspace(root,parsed(root),id,title,folded,referenceFile);
+    let name = safeFilename(Array.from(title.trim()).slice(0,60).join('')).trimStart() || 'Untitled';
+    if (/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(name)) name = '_' + name;
+    const backup = await store.backup(disk.name,workspace);
+    downloadPortable(name + '.html',{name,branch:id,workspace:backup});
+    notify('Downloaded an editable copy of this branch.');
+  } catch (error) { notify(error.message); }
+}
+
 async function exportWorkspace(portable = false) {
   try {
     const backup = await store.backup(disk.name,workspaceSnapshot());
     if (portable) {
-      const html = profile.session.template.cloneNode(true);
-      html.querySelector('#workspace-seed').textContent = JSON.stringify({key:uid(),name:disk.name,workspace:backup}).replace(/</g,'\\u003c');
-      download('Nestline workspace.html',new Blob(['<!doctype html>\n',html.outerHTML],{type:'text/html;charset=utf-8'}));
+      downloadPortable('Nestline workspace.html',{name:disk.name,workspace:backup});
     } else download('Nestline workspace.json', new Blob([JSON.stringify(backup,null,2)], {type:'application/json'}));
   } catch (error) { notify(error.message); }
 }
@@ -6261,7 +6506,21 @@ async function chooseWorkspace() {
       location.hash = name ? new URLSearchParams({workspace:name}).toString() : 'choose-folder';
       location.reload();
     }
-    $('#change-folder').onclick = () => open().catch(error => notify(error.message));
+    const changeFolder = $('#change-folder');
+    if (disk.browserCopy) {
+      changeFolder.textContent = 'Save this workspace to a folder…';
+      changeFolder.hidden = !window.showDirectoryPicker;
+      changeFolder.onclick = async () => {
+        changeFolder.disabled = true;
+        try {
+          const folder = await window.showDirectoryPicker({id:'nestline-workspaces',mode:'readwrite'});
+          await save();
+          if (dirty || storageFailed) throw new Error('Save the current workspace before copying it.');
+          await profile.session.copyToFolder(folder,workspaceSnapshot());
+        } catch (error) { if (error.name !== 'AbortError') notify(error.message); }
+        finally { changeFolder.disabled = false; }
+      };
+    } else changeFolder.onclick = () => open().catch(error => notify(error.message));
     for (const name of names) {
       const item = document.createElement('button');
       item.className = 'option'; item.textContent = name; item.disabled = name === disk.name;
@@ -6459,6 +6718,7 @@ function openDay(key) {
 }
 
 function handleAction(action, el) {
+  if (action === 'share-branch') return shareBranch(el.dataset.block);
   const task = el.closest('[data-task-source]')?.dataset.taskSource;
   if (task && action === 'row-menu') return itemMenu(parsed().positions.get(task), task);
   if (el.dataset.taskItem) {
@@ -6653,11 +6913,8 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'ContextMenu' || e.shiftKey && e.key === 'F10') {
-    if (e.target.closest(taskNodeSelector)) { e.preventDefault(); return showTaskOptions(); }
-    const result = e.target.closest('[data-task-source]');
-    if (result) { e.preventDefault(); return itemMenu(parsed().positions.get(result.dataset.taskSource), result.dataset.taskSource); }
-    const row = e.target.closest('[data-row]');
-    if (view === 'outline' && row) { e.preventDefault(); return itemMenu(+row.dataset.row); }
+    openItemContextMenu(e);
+    if (e.defaultPrevented) return;
   }
   if (mod && (key === 'k' || e.shiftKey && key === 'o')) { e.preventDefault(); return searchBox(); }
   if (mod && key === 's') { e.preventDefault(); save(); if (view === 'outline' && !e.target.dataset.task) exportOutline(); return; }
@@ -6765,6 +7022,10 @@ if (view === 'outline' && !atRoot && (localDate(doc().dailyDate) || doc().system
   const file = doc(), entry = parsed().starts.get(branch);
   atRoot = true;
   branch = parsed().positions.get(referenceIndex().addresses.get(entry) || rootDoc().sections.get(file.id));
+}
+if (view === 'home' && profile.session.sharedBranch) {
+  const line = parsed(rootDoc()).positions.get(profile.session.sharedBranch);
+  if (line !== undefined) { atRoot = true; view = 'outline'; branch = line; }
 }
 render();
 
