@@ -169,9 +169,42 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .editor-workbench { display:flex; flex:1; min-height:0; }
 .scroller { flex: 1; min-height: 0; min-width:0; overflow: auto; }
 #inspector-toggle[aria-expanded="true"] { color:var(--link); background:var(--menu-selection); }
-#node-inspector { flex:0 0 clamp(258px,22vw,310px); min-width:0; overflow:auto; padding:25px 19px; background:var(--side-paper); border-inline-start:1px solid var(--widget-border); }
-.inspector-caption, #inspector-fields label > span { display:flex; align-items:center; gap:7px; color:var(--muted); }
-.inspector-caption { text-transform:uppercase; letter-spacing:.1em; font-size:.69rem; font-weight:650; }
+#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(285px,24vw,330px); min-width:0; min-height:0; background:var(--side-paper); border-inline-start:1px solid var(--widget-border); }
+#node-inspector[data-editor] { flex-basis:clamp(240px,var(--panel-width,45%),65%); }
+#panel-tabs { display:flex; flex:none; border-bottom:1px solid var(--widget-border); }
+#panel-tabs button { flex:1; padding:10px 2px; font-size:.77rem; white-space:nowrap; border-radius:0; color:var(--muted); }
+#panel-tabs button[aria-selected="true"] { box-shadow:inset 0 -2px var(--accent); color:var(--ink); font-weight:600; }
+#node-inspector [role="tabpanel"] { overflow:auto; padding:14px 17px; min-height:0; flex:1; }
+#properties-empty { color:var(--muted); font-size:.86rem; }
+#panel-divider { position:relative; flex:0 0 6px; cursor:col-resize; touch-action:none; }
+#panel-divider::after { content:''; position:absolute; left:2px; top:calc(50% - 13px); width:2px; height:26px; background:var(--guide); border-radius:2px; }
+#panel-divider:is(:hover,:focus-visible) { background:var(--menu-selection); }
+.panel-tools,.panel-path { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.panel-tools { justify-content:space-between; margin-bottom:12px; }
+.panel-swap { color:var(--muted); padding:4px; font-size:.78rem; }
+.panel-path { flex:1; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere; }
+.panel-path button { color:var(--link); padding:3px; }
+.panel-heading { font-size:1.2rem; letter-spacing:-.025em; margin:0 0 12px; overflow-wrap:anywhere; }
+.panel-row { position:relative; display:flex; align-items:flex-start; gap:3px; padding:2px 0; --offset:calc(min(var(--depth),10) * 16px); margin-left:calc(12px + var(--offset)); }
+.panel-row::before { content:''; position:absolute; pointer-events:none; top:0; bottom:0; right:calc(100% + 5px); width:var(--offset); background:repeating-linear-gradient(to left,transparent 0 15px,var(--guide) 15px 16px); }
+.panel-row .panel-fold { position:absolute; inset-inline-end:100%; }
+.panel-row .panel-fold,.panel-row .panel-dot { flex:0 0 18px; width:18px; min-height:24px; display:grid; place-items:center; color:var(--muted); }
+.panel-fold[aria-expanded="false"] svg { transform:rotate(-90deg); }
+.panel-dot .bullet { width:6px; height:6px; }
+.panel-row .panel-value,.panel-input { flex:1; min-width:0; overflow-wrap:anywhere; }
+.panel-value { cursor:text; font-size:.91rem; }
+.panel-value:empty::before { content:'Empty item'; color:var(--faint); }
+.panel-root { margin:0 0 12px; }
+.panel-root :is(.panel-value,.panel-input) { font-size:1.2rem; font-weight:600; letter-spacing:-.025em; }
+.panel-value .inline-image { max-width:100%; }
+.panel-input { field-sizing:content; resize:none; width:100%; background:var(--field); color:var(--ink); border:0; border-radius:3px; font:inherit; font-size:.91rem; line-height:1.5; padding:0; }
+.panel-row[data-kind="code"] :is(.panel-value,.panel-input) { font-family:var(--mono); white-space:pre-wrap; }
+.panel-row[data-kind="quote"] :is(.panel-value,.panel-input) { border-left:2px solid var(--ring); padding-left:7px; }
+.panel-add,.panel-pick { display:flex; align-items:center; gap:6px; padding:5px; font-size:.83rem; }
+.panel-add { margin-top:10px; color:var(--muted); }
+.panel-pick { width:100%; text-align:left; overflow-wrap:anywhere; }
+.panel-row input[type="checkbox"] { margin:5px 2px; accent-color:var(--accent); }
+#inspector-fields label > span { display:flex; align-items:center; gap:7px; color:var(--muted); }
 #node-inspector svg { width:14px; height:14px; }
 #inspector-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin:7px 0 16px; font-size:1.18rem; line-height:1.3; letter-spacing:-.025em; overflow-wrap:anywhere; }
 #inspector-fields { min-width:0; border:0; padding:0; margin:0; }
@@ -191,7 +224,9 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .inspector-metadata code { user-select:all; font: .72rem/1.45 var(--mono); }
 @media (max-width:600px) {
   .editor-workbench { flex-direction:column; }
-  #node-inspector { flex:0 1 auto; max-height:46%; border-inline-start:0; border-top:1px solid var(--widget-border); padding:14px var(--gutter); }
+  #node-inspector,#node-inspector[data-editor] { flex:0 1 auto; max-height:46%; border-inline-start:0; border-top:1px solid var(--widget-border); }
+  #node-inspector[data-editor] { flex-basis:43%; }
+  #panel-divider { display:none; }
 }
 article { padding: 39px 0 64px; outline: none; }
 #page:focus { outline:none; }
@@ -497,7 +532,8 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
           <button id="root-link" data-action="root"><i data-icon="tree"></i>All notes</button>
           <button id="diary-link" data-action="diary"><i data-icon="book"></i>Diary</button>
           <button data-action="today"><i data-icon="calendar"></i>Today’s note</button>
-          <button id="tasks-link" data-action="tasks" title="Tasks · Right-click for options"><i data-icon="checkSquare"></i>Tasks</button></nav>
+          <button id="tasks-link" data-action="tasks" title="Tasks · Right-click for options"><i data-icon="checkSquare"></i>Tasks</button>
+          <button id="scratch-link" data-action="scratch"><i data-icon="pen"></i>Scratch</button></nav>
         <section aria-labelledby="favorites-label"><h2 id="favorites-label">Favorites</h2><div id="favorite-list"></div></section>
         <section hidden><h2>Tags</h2><div id="tag-list"></div></section>
       </div>
@@ -510,7 +546,7 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
           <button id="workspace-button" class="icon-btn" data-action="sidebar" aria-label="Open navigation" title="Open navigation" aria-controls="sidebar"><i data-icon="panel"></i></button>
           <nav id="breadcrumbs" aria-label="Breadcrumb"></nav>
           <div class="top-actions">
-            <button id="inspector-toggle" class="icon-btn" data-action="inspector" aria-label="Show node properties" title="Show node properties" aria-controls="node-inspector" aria-expanded="false" hidden><i data-icon="panelRight"></i></button>
+            <button id="inspector-toggle" class="icon-btn" data-action="inspector" aria-label="Show right panel" title="Show right panel" aria-controls="node-inspector" aria-expanded="false"><i data-icon="panelRight"></i></button>
             <button class="icon-btn" data-action="tasks" aria-label="Workspace tasks" title="Workspace tasks"><i data-icon="checkSquare"></i></button>
             <button class="icon-btn" data-action="search" aria-label="Find in workspace" title="Find in workspace"><i data-icon="search"></i></button>
             <button class="icon-btn" data-action="theme" type="button" aria-label="Switch theme"></button>
@@ -539,8 +575,17 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
       </header>
       <div class="editor-workbench">
         <div class="scroller" id="scroller"><article id="page" tabindex="-1"></article></div>
-        <aside id="node-inspector" aria-label="Node properties" hidden>
-          <header><span class="inspector-caption"><i data-icon="sliders"></i>Properties</span><h2 id="inspector-title"></h2></header>
+        <div id="panel-divider" role="separator" tabindex="0" aria-label="Resize right panel" aria-orientation="vertical" aria-controls="node-inspector" aria-valuemin="25" aria-valuemax="65" aria-valuenow="45" hidden></div>
+        <aside id="node-inspector" aria-label="Right panel" hidden>
+          <div id="panel-tabs" role="tablist" aria-label="Right panel">
+            <button id="tab-properties" role="tab" aria-controls="panel-properties" aria-selected="true">Properties</button>
+            <button id="tab-outline" role="tab" aria-controls="panel-outline" aria-selected="false" tabindex="-1">Side Outline</button>
+            <button id="tab-scratch" role="tab" aria-controls="panel-scratch" aria-selected="false" tabindex="-1">Scratch Notes</button>
+          </div>
+          <div id="panel-properties" role="tabpanel" aria-labelledby="tab-properties">
+          <p id="properties-empty" hidden>Zoom into a bullet to see its properties.</p>
+          <div id="properties-detail">
+          <header><h2 id="inspector-title"></h2></header>
           <fieldset id="inspector-fields" aria-label="Properties">
             <label><span><i data-icon="checkSquare"></i>Task status</span><select name="status"></select></label>
             <label><span><i data-icon="flag"></i>Priority</span><select name="priority"></select></label>
@@ -552,6 +597,10 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
             <dl><dt>Parent</dt><dd id="inspector-parent"></dd><dt>Outline level</dt><dd id="inspector-level"></dd>
               <dt>Direct children</dt><dd id="inspector-children"></dd><dt>Block ID</dt><dd><code id="inspector-id"></code></dd></dl>
           </section>
+          </div>
+          </div>
+          <div id="panel-outline" class="panel-outline" role="tabpanel" aria-labelledby="tab-outline" hidden></div>
+          <div id="panel-scratch" class="panel-outline" role="tabpanel" aria-labelledby="tab-scratch" hidden></div>
         </aside>
       </div>
       <footer class="statusbar"><span class="save-status" id="save-status" role="status"></span><span id="word-count"></span></footer>
@@ -1578,6 +1627,8 @@ function isEscaped(value, at) {
   return (at - i) % 2 === 1;
 }
 
+const wikiLabel = value => value.replace(/\\([\\\[\]])/g,'$1');
+
 // Workspace links and tags are Markdown inline tokens. Code, escapes and link
 // captions therefore have the same boundaries in previews and in the index.
 const markdown = new Marked({
@@ -1597,7 +1648,7 @@ const markdown = new Marked({
     tokenizer(src) {
       if (this.lexer.state.inLink || this.lexer.state.inRawBlock) return;
       const m = /^\[\[((?:\\.|[^\[\]\\\r\n])+)\]\]/.exec(src);
-      if (m) return {type:'wiki', raw:m[0], text:m[0], label:m[1].replace(/\\([\\\[\]])/g,'$1')};
+      if (m) return {type:'wiki', raw:m[0], text:m[0], label:wikiLabel(m[1])};
     }
   }, {
     name:'ref', level:'inline',
@@ -1712,7 +1763,7 @@ function tagsOf(block) {
   return tags;
 }
 
-module.exports = { renderMarkdown, markdownLabel, workspaceParts, isEscaped, tagKey, tagsOf, escapeHtml };
+module.exports = { renderMarkdown, markdownLabel, workspaceParts, wikiLabel, isEscaped, tagKey, tagsOf, escapeHtml };
 
 },
 "web/icons": function(module, require, exports) {
@@ -1727,6 +1778,7 @@ const shapes = {
   home: '<path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1H15v-8H9v8H4.5a1 1 0 0 1-1-1z"/>',
   layers: '<path d="m3 7 9-4 9 4-9 4-9-4Zm0 5.2 9 4 9-4M3 17.4l9 4 9-4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  swap: '<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
   search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',
   checkSquare: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m7.5 12 3 3 6.5-7"/>',
   file: '<path d="M5 3.5h8.5L19 9v11.5H5zM13.5 3.5V9H19M8.5 13h7M8.5 16.5h5"/>',
@@ -2218,6 +2270,8 @@ module.exports = { readList, placeList };
 const refs = require("src/references");
 const {workspaceParts, markdownLabel, isEscaped} = require("web/inline");
 const {markdownLinks, imageLinks} = require("src/markdown-links");
+const {project, uid} = require("web/blocks");
+const {joinWorkspace} = require("web/system-nodes");
 
 const key = label => label.normalize('NFC').trim().toLowerCase();
 const bindings = block => Array.isArray(block?.properties.blockReferences) ? block.properties.blockReferences : [];
@@ -2236,6 +2290,7 @@ function referenceDraft(value, caret) {
 function buildReferenceIndex(root, view, referenceFile) {
   const targets = new Map(), titles = new Map(), addresses = new WeakMap(), incoming = new Map();
   const anchors = new Map(), originalTitles = new Map();
+  const record = (map, title, item) => map.set(title, map.has(title) ? null : item);
   for (const node of view.tree.nodes) {
     const block = view.starts.get(node.line), origin = root.origins.get(block.id), section = origin.file;
     const originalLabel = block.type === 'code' ? (block.properties.language ? block.properties.language + ' code block' : 'Code block') :
@@ -2247,19 +2302,27 @@ function buildReferenceIndex(root, view, referenceFile) {
     targets.set(block.id, item);
     addresses.set(origin.block || block, block.id);
     const title = key(label);
-    titles.set(title, titles.has(title) ? null : item);
+    // A bullet consisting of [[Topic]] displays "Topic" but is a source
+    // of that reference. Its preview must not become its own target.
+    if (!block.text.includes('[[') || !workspaceParts(block.text, block).some(part => part.type === 'wiki' && key(part.label) === title)) {
+      record(titles, title, item);
+    }
     const original = key(originalLabel);
-    originalTitles.set(original, originalTitles.has(original) ? null : item);
+    record(originalTitles, original, item);
+    const literal = key(block.text.split('\n',1)[0]);
+    if (block.type !== 'code' && literal !== original) record(originalTitles, literal, item);
     if (node.id) {
       const address = section.id + '/' + node.id;
       anchors.set(address, anchors.has(address) ? null : item);
     }
   }
-  function resolve(block, label) {
-    const pinned = bindings(block).find(link => link?.label === label);
-    if (pinned) return targets.get(pinned.target);
+  function lookupTitle(label) {
     const name = key(label);
     return originalTitles.has(name) ? originalTitles.get(name) : titles.get(name);
+  }
+  function resolve(block, label) {
+    const pinned = bindings(block).find(link => link?.label === label);
+    return pinned ? targets.get(pinned.target) : lookupTitle(label);
   }
   for (const [line, block] of view.starts) {
     if (!['text','quote'].includes(block.type) || !block.text.includes('[')) continue;
@@ -2282,18 +2345,23 @@ function buildReferenceIndex(root, view, referenceFile) {
       }
     }
   }
-  return {targets, addresses, incoming, resolve};
+  return {targets, addresses, incoming, resolve, lookupTitle};
 }
 
 // Keep bindings only for tokens still present in prose. A pinned link with
 // a deleted target must never silently jump to a different same-named bullet.
-function bindReferences(block, index, chosen) {
+function bindReferences(block, index, chosen, createMissing) {
   if (!block.text.includes('[[') && !bindings(block).length) return block;
   const links = new Map();
   for (const part of workspaceParts(block.text, block)) {
     if (part.type !== 'wiki' || links.has(part.label)) continue;
     const saved = bindings(block).find(link => link?.label === part.label);
-    const target = chosen?.label === part.label ? chosen.target : saved?.target || index.resolve(block, part.label)?.id;
+    let target = chosen?.label === part.label ? chosen.target : saved?.target;
+    if (!target) {
+      const match = index.resolve(block, part.label);
+      target = match?.id;
+      if (match === undefined && part.label.trim()) target = createMissing?.(part.label.trim());
+    }
     if (target) links.set(part.label, {label:part.label, target});
   }
   const next = [...links.values()];
@@ -2302,6 +2370,55 @@ function bindReferences(block, index, chosen) {
   if (next.length) properties.blockReferences = next;
   else delete properties.blockReferences;
   return {...block, properties};
+}
+
+// Resolve against the proposed workspace so a target pasted in the same edit
+// can be used immediately. Only edited prose participates in target creation.
+function bindWorkspaceEdit(before, docs, referenceFile) {
+  const prior = new Map(before.map(file => [file.id, file]));
+  let root, index;
+  const created = new Map();
+  function create(label) {
+    const name = key(label);
+    if (!created.has(name)) {
+      const id = 'scratch-ref-' + uid();
+      created.set(name, {id, rootId:id, type:'text', text:label, indent:'', properties:{}, format:{bullet:'- '}});
+    }
+    return created.get(name).id;
+  }
+  const linked = docs.map(file => {
+    const old = prior.get(file.id);
+    if (old === file) return file;
+    let priorBlocks;
+    function bind(block, heading = false) {
+      if (!block || !['text','quote'].includes(block.type) ||
+          !(block.text.includes('[[') && block.text.includes(']]') || bindings(block).length)) return block;
+      if (!heading && !priorBlocks) priorBlocks = new Map(old?.blocks.map(b => [b.id,b]));
+      const previous = heading ? old?.heading : priorBlocks.get(block.id);
+      if (previous?.type === block.type && previous.text === block.text) return block;
+      if (!index) {
+        root = joinWorkspace(docs);
+        index = buildReferenceIndex(root, project(root.blocks), referenceFile);
+      }
+      return bindReferences(block, index, undefined, create);
+    }
+    const heading = bind(file.heading, true), blocks = file.blocks.map(block => bind(block));
+    if (heading === file.heading && blocks.every((block,i) => block === file.blocks[i])) return file;
+    return {...file, blocks, ...(heading && {heading})};
+  });
+  if (created.size) {
+    const scratch = linked.find(file => file.system === 'scratch') || root.scratch;
+    const updated = {...scratch, blocks:scratch.blocks.concat([...created.values()])};
+    return linked.filter(file => file !== scratch).concat(updated);
+  }
+  return linked;
+}
+
+function remapReferenceTargets(block, ids) {
+  const links = bindings(block);
+  if (!links.some(link => ids.has(link?.target) && ids.get(link.target) !== link.target)) return block;
+  return {...block, properties:{...block.properties, blockReferences:links.map(link =>
+    ids.has(link?.target) ? {...link, target:ids.get(link.target)} : link)}};
 }
 
 function completeReference(block, draft, item, index) {
@@ -2320,7 +2437,7 @@ function completeReference(block, draft, item, index) {
   return {block:bindReferences({...block, text}, index, {label, target:item.id}), caret:draft.start + token.length};
 }
 
-module.exports = {referenceDraft, buildReferenceIndex, bindReferences, completeReference};
+module.exports = {referenceDraft, buildReferenceIndex, bindReferences, bindWorkspaceEdit, completeReference, remapReferenceTargets, spelling};
 
 },
 "web/activity": function(module, require, exports) {
@@ -2455,7 +2572,8 @@ module.exports = { renderHome, wordCount };
 const palette = ['#63805a', '#a0814d', '#70879c', '#96798d'];
 const { uid, identifier, validBlock, blocksFromLines, decodeOutline } = require("web/blocks");
 const { validActivity, mergeActivity } = require("web/activity");
-const { organizeDiary } = require("web/diary");
+const { organizeSystemFiles } = require("web/diary");
+const { remapReferenceTargets } = require("web/block-references");
 
 function makeDoc(name, text, color = 0) {
   return { id: uid(), name, blocks: blocksFromLines(decodeOutline(text)), eol: '\n', bom: false, color };
@@ -2500,18 +2618,19 @@ function validWorkspace(state) {
     new Set(doc.blocks.map(b => b.id)).size === doc.blocks.length);
 }
 
-function withDiary(state) {
-  const docs = organizeDiary(state.docs);
+function withSystemFiles(state) {
+  const docs = organizeSystemFiles(state.docs);
   if (docs === state.docs) return state;
-  const activeDay = state.docs.find(file => file.id === state.active)?.dailyDate;
+  const previous = state.docs.find(file => file.id === state.active);
   const active = docs.some(file => file.id === state.active) ? state.active :
-    docs.find(file => activeDay && file.dailyDate === activeDay)?.id || docs[0].id;
+    docs.find(file => previous?.dailyDate && file.dailyDate === previous.dailyDate ||
+      previous?.system === 'scratch' && file.system === 'scratch')?.id || docs[0].id;
   return {...state, docs, active};
 }
 
 function loadWorkspace(state) {
   if (!validWorkspace(state)) throw new Error('Unrecognized or damaged Nestline workspace.');
-  return withDiary(state);
+  return withSystemFiles(state);
 }
 
 function migrateWorkspace(state) {
@@ -2558,6 +2677,31 @@ function mergeWorkspace(base, current, external) {
   const old = lookup(base), local = lookup(current), remote = lookup(external);
   const docs = [], copies = [];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const aliases = new Map();
+  // Scratch targets are appended with public IDs already used by their
+  // sources. Keep those IDs when a different tab saves in the same section.
+  function mergeScratchAppend(before, edited, appended) {
+    if (edited?.system !== 'scratch' || appended?.system !== 'scratch') return;
+    const original = before?.blocks || [];
+    if (appended.blocks.length < original.length || !original.every((block,i) => same(block, appended.blocks[i]))) return;
+    const known = new Map(edited.blocks.map(block => [block.id, block]));
+    const additions = appended.blocks.slice(original.length);
+    if (additions.some(block => known.has(block.id) && !same(block, known.get(block.id)))) return;
+    const previousIds = new Set(original.map(b => b.id));
+    function newTarget(block, i, blocks) {
+      return !previousIds.has(block.id) && block.id.startsWith('scratch-ref-') && block.id === block.rootId &&
+        block.type === 'text' && !block.indent && !blocks[i + 1]?.indent && !Object.keys(block.properties).length;
+    }
+    const title = block => block.text.normalize('NFC').trim().toLowerCase();
+    const targets = new Map(edited.blocks.filter(newTarget).map(block => [title(block),block.id]));
+    const extra = additions.filter((block,i) => {
+      if (known.has(block.id)) return false;
+      const target = newTarget(block,i,additions) && targets.get(title(block));
+      if (target) aliases.set(block.id,target);
+      return !target;
+    });
+    return {...edited, blocks:edited.blocks.concat(extra)};
+  }
   // When just one tab rearranges the root, retain that order. Insert branches
   // created only in the other tab next to their surviving neighbors.
   const common = [...old.keys()].filter(id => local.has(id) && remote.has(id));
@@ -2577,18 +2721,27 @@ function mergeWorkspace(base, current, external) {
     } else if (same(theirs, before) || same(ours, theirs)) {
       if (ours) docs.push(ours);
     } else {
+      const scratch = mergeScratchAppend(before, ours, theirs) || mergeScratchAppend(before, theirs, ours);
+      if (scratch) { docs.push(scratch); continue; }
       if (ours) docs.push(ours);
       if (theirs && ours) copies.push(copySection(theirs, uid(), theirs.name + ' (other tab)'));
       else if (theirs) docs.push(theirs);
     }
   }
   for (const copy of copies) docs.push({ ...copy, name: uniqueName(copy.name, docs) });
+  if (aliases.size) {
+    for (const [i,file] of docs.entries()) {
+      const blocks = file.blocks.map(block => remapReferenceTargets(block, aliases));
+      docs[i] = {...file, blocks, ...(file.heading && {heading:remapReferenceTargets(file.heading, aliases)})};
+    }
+  }
   if (!docs.length) docs.push(makeDoc('Untitled', '- '));
   const active = docs.some(doc => doc.id === current.active) ? current.active : docs[0].id;
   const previousFolds = new Set(base.collapsed), localFolds = new Set(current.collapsed), collapsed = new Set(external.collapsed);
   for (const id of previousFolds) if (!localFolds.has(id)) collapsed.delete(id);
   for (const id of localFolds) if (!previousFolds.has(id)) collapsed.add(id);
-  const state = withDiary({version:3, docs, active, collapsed:[...collapsed], activity:mergeActivity(current.activity, external.activity)});
+  for (const [from,to] of aliases) if (collapsed.delete(from)) collapsed.add(to);
+  const state = withSystemFiles({version:3, docs, active, collapsed:[...collapsed], activity:mergeActivity(current.activity, external.activity)});
   return {state, conflicts:copies.length};
 }
 
@@ -2729,18 +2882,20 @@ function diaryWeek(date) {
 
 // Earlier versions let dated headings move into other outlines. Promote each
 // marked subtree while retaining its public addresses for folds and links.
-function organizeDiary(docs) {
+function organizeSystemFiles(docs) {
   const marked = file => file.blocks.some(b => localDate(b.properties.dailyDate));
   const dated = docs.filter(file => localDate(file.dailyDate));
   const duplicates = new Set(dated.map(file => file.dailyDate)).size !== dated.length;
-  if (!duplicates && !docs.some(file => marked(file) || !file.dailyDate && localDate(file.heading?.properties.dailyDate))) return docs;
+  if (!duplicates && docs.filter(file => file.system === 'scratch').length <= 1 &&
+      !docs.some(file => marked(file) || !file.dailyDate && localDate(file.heading?.properties.dailyDate))) return docs;
   const flat = joinRoot(docs), addresses = new Map();
   for (const [id, origin] of flat.origins) if (origin.block) addresses.set(origin.block, id);
-  const result = [], dates = new Map();
+  const result = [], sections = new Map();
   function add(file) {
-    if (!localDate(file.dailyDate)) { result.push(file); return; }
-    const index = dates.get(file.dailyDate);
-    if (index === undefined) { dates.set(file.dailyDate, result.length); result.push(file); return; }
+    const key = file.system === 'scratch' ? 'scratch' : localDate(file.dailyDate) && file.dailyDate;
+    if (!key) { result.push(file); return; }
+    const index = sections.get(key);
+    if (index === undefined) { sections.set(key, result.length); result.push(file); return; }
     const first = result[index], ids = new Set(first.blocks.map(b => b.id));
     const body = file.blocks.map(block => {
       let id = block.id;
@@ -2778,7 +2933,7 @@ function organizeDiary(docs) {
   return result;
 }
 
-module.exports = { localDate, offsetDay, diaryWeek, longDate, organizeDiary };
+module.exports = { localDate, offsetDay, diaryWeek, longDate, organizeSystemFiles, organizeDiary:organizeSystemFiles };
 
 },
 "web/system-nodes": function(module, require, exports) {
@@ -2792,16 +2947,28 @@ const { joinRoot, splitRoot } = require("web/root-outline");
 const monthName = new Intl.DateTimeFormat(undefined, {month:'long'});
 const entryIndent = '  '.repeat(5);
 
+function scratchFile(docs) {
+  const existing = docs.find(file => file.system === 'scratch');
+  if (existing) return existing;
+  let id = 'scratch';
+  while (docs.some(file => file.id === id)) id += '_';
+  return {id, system:'scratch', name:'Scratch', blocks:[], color:1, bom:false, eol:'\n',
+    heading:{id:'system-scratch', type:'text', text:'Scratch', indent:'', properties:{}, format:{bullet:'- '}}};
+}
+
 // Calendar headings live in the workspace projection. Only the contents of
 // each day are stored, using the existing daily file and block addresses.
 function joinWorkspace(docs) {
-  const flat = joinRoot(docs), blocks = [], systems = new Map(), days = new Map();
+  const scratch = scratchFile(docs);
+  const files = docs.includes(scratch) ? docs : docs.concat(scratch);
+  const flat = joinRoot(files), blocks = [], systems = new Map(), days = new Map();
   const daily = [], origins = new Map(flat.origins);
-  let offset = 0;
-  for (const file of docs) {
+  let offset = 0, scratchSection;
+  for (const file of files) {
     const section = flat.blocks.slice(offset, offset + file.blocks.length + 1);
     offset += section.length;
-    if (localDate(file.dailyDate)) daily.push({file, section});
+    if (file === scratch) scratchSection = section;
+    else if (localDate(file.dailyDate)) daily.push({file, section});
     else for (const block of section) blocks.push(block);
   }
   const ordinaryCount = blocks.length;
@@ -2815,6 +2982,17 @@ function joinWorkspace(docs) {
     blocks.push(block);
     return block;
   }
+  function appendEntries(section, indent) {
+    for (const block of section.slice(1)) {
+      // Rebuild from local indentation even when an imported file used an
+      // irregular root prefix. Keep public addresses for links and folds.
+      const origin = flat.origins.get(block.id);
+      const item = {...reindentBlock(origin.block, ws => indent + ws), id:block.id};
+      delete item.rootId;
+      blocks.push(item);
+      origins.set(item.id, {...origin, item});
+    }
+  }
   const diary = heading('diary', '', 'Diary', 0);
   let yearKey, monthKey, weekKey;
   for (const {file, section} of daily.sort((a,b) => a.file.dailyDate.localeCompare(b.file.dailyDate))) {
@@ -2826,48 +3004,44 @@ function joinWorkspace(docs) {
     yearKey = year; monthKey = month; weekKey = week.key;
     const day = heading('day', key, longDate.format(date), 4, section[0]);
     days.set(key, day.id);
-    for (const block of section.slice(1)) {
-      // Old files can have an empty or irregular root prefix. Day entries
-      // always get a full child indent in the calendar projection.
-      const local = flat.origins.get(block.id).block;
-      const item = {...reindentBlock(local, ws => entryIndent + ws), id:block.id};
-      delete item.rootId;
-      blocks.push(item);
-      origins.set(item.id, {...flat.origins.get(item.id), item});
-    }
+    appendEntries(section, entryIndent);
   }
   // Task results link back to source blocks. Only their fixed parent belongs
   // in the editable tree, so indexing and saving still visit each task once.
   const tasks = heading('tasks', '', 'Tasks', 0);
-  return {...flat, blocks, origins, flat, systems, days, diaryId:diary.id, tasksId:tasks.id, ordinaryCount};
+  const scratchNode = heading('scratch', '', 'Scratch', 0, scratchSection[0]);
+  appendEntries(scratchSection, '  ');
+  return {...flat, blocks, origins, flat, systems, days, diaryId:diary.id, tasksId:tasks.id,
+    scratchId:scratchNode.id, scratch, hasScratch:docs.includes(scratch), ordinaryCount};
 }
 
 // Validate the complete proposed edit before writing any section. This also
 // covers edits originating on ordinary rows that cross a system heading.
 function splitWorkspace(root, blocks) {
-  const ordinary = [], days = [], expected = root.systems.values();
-  let inSystem = false, day = null, body, localIds;
+  const ordinary = [], sections = [], expected = root.systems.values();
+  let inSystem = false, section, indent, body, localIds;
   for (const block of blocks) {
     const system = root.systems.get(block.id);
     if (system) {
       if (expected.next().value !== system || block !== system.block &&
           JSON.stringify(block) !== JSON.stringify(system.block)) return null;
       inSystem = true;
-      day = system.kind === 'day' ? root.origins.get(block.id).file : null;
-      if (day) {
+      section = system.original && root.origins.get(block.id).file;
+      if (section) {
+        indent = system.block.indent + '  ';
         body = []; localIds = new Set();
-        days.push({file:day, body, heading:system.original});
+        sections.push({file:section, body, heading:system.original});
       }
     } else if (!inSystem) ordinary.push(block);
     else {
-      if (!day || !block.indent.startsWith(entryIndent)) return null;
+      if (!section || !block.indent.startsWith(indent)) return null;
       const old = root.origins.get(block.id);
       let id = old?.block?.id || block.id;
       while (localIds.has(id)) id = uid();
       localIds.add(id);
-      if (old?.item === block && old.file === day && old.block.id === id) body.push(old.block);
+      if (old?.item === block && old.file === section && old.block?.id === id) body.push(old.block);
       else {
-        const local = {...reindentBlock(block, ws => ws.startsWith(entryIndent) ? ws.slice(entryIndent.length) : ws), id};
+        const local = {...reindentBlock(block, ws => ws.startsWith(indent) ? ws.slice(indent.length) : ws), id};
         local.rootId = block.id;
         body.push(local);
       }
@@ -2875,7 +3049,8 @@ function splitWorkspace(root, blocks) {
   }
   if (!expected.next().done) return null;
   const docs = splitRoot(root.flat, ordinary);
-  for (const {file, body, heading} of days) {
+  for (const {file, body, heading} of sections) {
+    if (file === root.scratch && !root.hasScratch && !body.length) continue;
     if (body.length === file.blocks.length && body.every((b,i) => b === file.blocks[i])) docs.push(file);
     else docs.push({...file, blocks:body, ...(!body.length && !file.heading && {heading})});
   }
@@ -3319,6 +3494,246 @@ async function start() {
 module.exports = {start};
 
 },
+"web/panel-outline": function(module, require, exports) {
+'use strict';
+
+const { uid, setBlockProperty, moveBranch } = require("web/blocks");
+const { escapeHtml:escape } = require("web/inline");
+const { icon } = require("web/icons");
+
+// Both tabs address blocks in the live workspace projection. Only navigation,
+// scroll and folds belong to a pane. All mutations go through the app's store.
+function createPanelOutline(container, { rootDoc, parsed, label, preview, commit, undo, save, swap, canSwap, follow, scratch, initial, onNavigate }) {
+  let target = initial || null, renderedRoot, renderedTarget, editing = null;
+  const folds = new Set();
+  container.innerHTML = '<div class="panel-tools"><nav class="panel-path" aria-label="Panel breadcrumb"></nav>' +
+    (scratch ? '' : '<button class="quiet panel-swap" data-panel-action="swap" title="Swap the main and side outlines">' + icon('swap') + 'Swap outlines</button>') +
+    '</div><div class="panel-rows"></div><button class="panel-add" data-panel-action="add">' + icon('plus') + 'Add child</button>';
+  const path = container.querySelector('nav'), rows = container.querySelector('.panel-rows');
+  const add = container.querySelector('.panel-add'), swapButton = container.querySelector('[data-panel-action="swap"]');
+  const go = (id, text, cls = '') => '<button class="' + cls + '" data-panel-go="' + escape(id || '') + '">' + text + '</button>';
+
+  function open(id) {
+    target = id || null;
+    editing = null;
+    refresh(true);
+    container.scrollTop = 0;
+    onNavigate?.(target);
+  }
+
+  function refresh(force = false) {
+    if (container.hidden || container.parentElement.hidden) return;
+    const root = rootDoc(), outline = parsed(root);
+    let node = outline.tree.byLine.get(outline.positions.get(target));
+    if (scratch) {
+      const base = outline.tree.byLine.get(outline.positions.get(root.scratchId));
+      if (!node || node.line < base.line || node.line > base.end) node = base;
+    }
+    target = node ? outline.starts.get(node.line).id : null;
+    if (swapButton) swapButton.disabled = !canSwap();
+    if (!force && root === renderedRoot && target === renderedTarget) return;
+    renderedRoot = root; renderedTarget = target;
+    const trail = [];
+    for (let parent = node?.parent; parent; parent = parent.parent) {
+      const b = outline.starts.get(parent.line);
+      trail.unshift(go(b.id,escape(label(b))));
+      if (scratch && b.id === root.scratchId) break;
+    }
+    if (!scratch && target) trail.unshift(go(null,'All notes'));
+    path.innerHTML = trail.length ? trail.join(' <span>›</span> ') : (scratch ? 'Scratch Notes' : 'All notes');
+    const system = root.systems.get(target);
+    add.hidden = !node || !!system && !['scratch','day'].includes(system.kind);
+    if (!node) {
+      editing = null;
+      rows.innerHTML = '<h2 class="panel-heading">Choose an outline</h2>' + outline.tree.roots
+        .map(n => outline.starts.get(n.line)).filter(b => b.id !== root.tasksId)
+        .map(b => go(b.id,icon('tree') + escape(label(b)),'panel-pick')).join('');
+      return;
+    }
+
+    // Reconcile by ID so remote changes, reference binding and main-editor
+    // updates cannot replace a textarea underneath the caret or an IME.
+    const existing = new Map(Array.from(rows.children, row => [row.dataset.panelBlock,row]));
+    let nextRow = rows.firstElementChild;
+    function show(block, depth, owner, isTitle = false) {
+      let row = existing.get(block.id);
+      if (!row) {
+        row = document.createElement('div');
+        row.className = 'panel-row';
+        row.dataset.panelBlock = block.id;
+      }
+      if (row !== nextRow) rows.insertBefore(row,nextRow);
+      nextRow = row.nextElementSibling;
+      row.style.setProperty('--depth',depth);
+      row.dataset.kind = block.type;
+      row.classList.toggle('panel-root',isTitle);
+      const system = root.systems.has(block.id);
+      const title = escape(label(block));
+      const branch = owner?.line === outline.positions.get(block.id);
+      const fold = branch && owner.children.length && !isTitle ? '<button class="panel-fold" data-panel-action="fold" aria-label="Fold or expand ' + title + '" aria-expanded="' + !folds.has(block.id) + '">' + icon('down') + '</button>' : '';
+      const dot = branch && !isTitle ? '<button class="panel-dot" data-panel-go="' + block.id + '" aria-label="Zoom into ' + title + '"><i class="bullet"></i></button>' : '';
+      const task = block.properties.task;
+      const check = task ? '<input type="checkbox" data-panel-action="check" aria-label="Complete ' + title + '"' + (task.state === 'done' ? ' checked' : '') + '>' : '';
+      const chrome = fold + dot + check, field = row.querySelector('textarea');
+      if (editing === block.id && field && !system) {
+        // Keep navigation and task state current without disturbing text input.
+        if (row.panelControls !== chrome) {
+          while (field.previousSibling) field.previousSibling.remove();
+          field.insertAdjacentHTML('beforebegin',chrome);
+          row.panelControls = chrome;
+        }
+        if (field.value !== block.text) field.value = block.text;
+        return;
+      }
+      const value = system ? '<span class="panel-value">' + title + '</span>' :
+        '<div class="panel-value markdown" role="textbox" aria-label="Edit ' + title + '" tabindex="0">' +
+        (block.type === 'code' ? escape(block.text) : preview(block,root.origins.get(block.id).file)) + '</div>';
+      const html = chrome + value;
+      if (row.panelHTML !== html || field) { row.innerHTML = html; row.panelHTML = html; }
+      row.panelControls = chrome;
+      if (task) row.querySelector('input[type="checkbox"]').checked = task.state === 'done';
+    }
+    // Use the projection's physical offsets to include attached quotes and
+    // fenced blocks exactly once, and skip folded descendants in one jump.
+    const depth = new Map([[node,0]]);
+    for (let i = outline.positions.get(target); i <= node.end;) {
+      const b = outline.starts.get(i), owner = outline.tree.byLine.get(i);
+      if (!b) { i++; continue; }
+      if (owner && b.type !== 'blank') {
+        if (!depth.has(owner)) depth.set(owner,(depth.get(owner.parent) || 0) + 1);
+        show(b,Math.max(0,depth.get(owner) - 1) + (owner.line === i ? 0 : 1),owner,i === node.line);
+        if (i === owner.line && i !== node.line && folds.has(b.id)) { i = owner.end + 1; continue; }
+      }
+      i += outline.sizes.get(b.id);
+    }
+    while (nextRow) { const next = nextRow.nextElementSibling; nextRow.remove(); nextRow = next; }
+    if (!rows.querySelector('textarea')) editing = null;
+  }
+
+  function startEditing(id, offset) {
+    const block = rootDoc().origins.get(id)?.item;
+    const row = rows.querySelector('[data-panel-block="' + id + '"]');
+    if (!block || !row || rootDoc().systems.has(id)) return;
+    if (editing !== id) { editing = null; refresh(true); }
+    const current = row.querySelector('textarea');
+    if (current) { current.focus(); if (offset !== undefined) current.setSelectionRange(offset,offset); return; }
+    const value = row.querySelector('.panel-value');
+    if (!value) return;
+    const field = document.createElement('textarea');
+    field.className = 'panel-input'; field.rows = 1; field.value = block.text; field.placeholder = 'Write an item…';
+    field.setAttribute('aria-label',value.getAttribute('aria-label'));
+    value.replaceWith(field); editing = id;
+    field.focus({preventScroll:true});
+    field.setSelectionRange(offset ?? field.value.length,offset ?? field.value.length);
+    field.scrollIntoView({block:'nearest'});
+  }
+
+  function addBlock(id, asChild, field) {
+    const root = rootDoc(), outline = parsed(root), block = root.origins.get(id)?.item;
+    if (!block) return;
+    const line = outline.positions.get(id), owner = outline.tree.byLine.get(line);
+    if (!owner || owner.line !== line) return;
+    const child = asChild || id === target || owner.children.length && !folds.has(id);
+    const indent = child ? owner.children[0]?.whitespace ?? block.indent + '  ' : block.indent;
+    const append = asChild && !field;
+    const insertLine = append || !child ? owner.end + 1 : owner.bodyEnd + 1;
+    const index = root.blocks.indexOf(block), next = root.blocks.slice();
+    const split = field && !asChild;
+    const fresh = {id:uid(), type:'text', text:split ? field.value.slice(field.selectionEnd) : '', indent, properties:{},format:{bullet:'- '}};
+    if (split) next[index] = {...block,text:field.value.slice(0,field.selectionStart)};
+    const at = root.blocks.indexOf(outline.starts.get(insertLine));
+    next.splice(at < 0 ? next.length : at,0,fresh);
+    folds.delete(id);
+    if (commit(next)) { refresh(true); startEditing(fresh.id,0); }
+  }
+
+  container.addEventListener('input', e => {
+    if (!e.target.matches('.panel-input')) return;
+    const id = e.target.closest('[data-panel-block]').dataset.panelBlock, root = rootDoc();
+    const current = root.origins.get(id)?.item;
+    if (current && current.text !== e.target.value) commit(root.blocks.map(b => b === current ? {...b,text:e.target.value} : b),'panel-text-' + id);
+  });
+  container.addEventListener('focusout', e => {
+    if (!e.target.matches('.panel-input')) return;
+    const field = e.target;
+    setTimeout(() => {
+      if (field.isConnected && document.activeElement !== field) { editing = null; refresh(true); }
+    },0);
+  });
+  container.addEventListener('click', e => {
+    const control = e.target.closest('button,input,a');
+    const id = e.target.closest('[data-panel-block]')?.dataset.panelBlock;
+    if (control?.matches('a')) return;
+    if (!control) { if (id && e.target.closest('.panel-value')) startEditing(id); return; }
+    e.stopPropagation();
+    if (control.hasAttribute('data-panel-go')) return open(control.dataset.panelGo);
+    if (control.matches('[data-jump-block],[data-doc],[data-ref]')) return follow(control);
+    switch (control.dataset.panelAction) {
+      case 'swap': return swap();
+      case 'add': return addBlock(target,true);
+      case 'fold':
+        if (folds.has(id)) folds.delete(id); else folds.add(id);
+        refresh(true);
+        rows.querySelector('[data-panel-block="' + id + '"] .panel-fold')?.focus({preventScroll:true});
+        return;
+      case 'check': {
+        const root = rootDoc(), current = root.origins.get(id)?.item;
+        if (current) commit(root.blocks.map(b => b === current ? setBlockProperty(b,'status',control.checked ? 'done' : 'todo') : b));
+        refresh(true);
+      }
+    }
+  });
+  container.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    const field = e.target, mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+    if (mod && ['z','y','s'].includes(key)) {
+      e.preventDefault(); e.stopPropagation();
+      return key === 's' ? save() : undo(key === 'y' || e.shiftKey);
+    }
+    const id = field.closest('[data-panel-block]')?.dataset.panelBlock;
+    if (field.matches('.panel-value') && (key === 'enter' || key === ' ')) {
+      e.preventDefault(); return startEditing(id);
+    }
+    if (!field.matches('.panel-input')) return;
+    const root = rootDoc(), outline = parsed(root), line = outline.positions.get(id);
+    const block = outline.starts.get(line), node = outline.tree.byLine.get(line);
+    if (!block || !node) return;
+    if (key === 'escape') {
+      e.preventDefault(); editing = null; refresh(true);
+      rows.querySelector('[data-panel-block="'+ id +'"] .panel-value')?.focus();
+    } else if (mod && key === 'enter' && !e.shiftKey) {
+      e.preventDefault();
+      const state = block.properties.task?.state;
+      commit(root.blocks.map(b => b === block ? setBlockProperty(b,'status',state === 'done' ? 'todo' : 'done') : b));
+    } else if (key === 'enter' && (mod && e.shiftKey || !mod && !e.shiftKey && block.type !== 'code' && line === node.line)) {
+      e.preventDefault(); addBlock(id,mod && e.shiftKey,field);
+    } else if (['backspace','delete'].includes(key) && !field.value && id !== target && !node.children.length) {
+      e.preventDefault();
+      const row = field.closest('[data-panel-block]');
+      const neighbor = row.previousElementSibling?.dataset.panelBlock || row.nextElementSibling?.dataset.panelBlock;
+      if (commit(root.blocks.filter(b => b !== block))) {
+        refresh(true);
+        if (neighbor && !rootDoc().systems.has(neighbor)) startEditing(neighbor);
+        else add.focus();
+      }
+    } else if (key === 'tab' && id !== target && line === node.line && block.type !== 'code') {
+      const siblings = node.parent?.children || outline.tree.roots;
+      const destination = e.shiftKey ? node.parent : siblings[siblings.indexOf(node)-1];
+      if (!destination || e.shiftKey && outline.starts.get(destination.line).id === target) return;
+      const moved = moveBranch(root.blocks,outline,line,destination.line,e.shiftKey ? 'after' : 'child');
+      if (moved) {
+        e.preventDefault(); folds.delete(outline.starts.get(destination.line).id);
+        const col = field.selectionStart;
+        if (commit(moved)) { refresh(true); if (!field.isConnected || document.activeElement !== field) startEditing(id,col); }
+      }
+    }
+  });
+  return {refresh,open,get target() {return target;}};
+}
+
+module.exports = {createPanelOutline};
+
+},
 "web/app": function(module, require, exports) {
 'use strict';
 
@@ -3329,16 +3744,17 @@ const { searchOutline } = require("src/search-model");
 const { preparePaste } = require("src/paste");
 const { readList, placeList } = require("web/list-paste");
 const { createTaskReminders } = require("src/reminder-engine");
-const { renderMarkdown, markdownLabel, tagKey, tagsOf, escapeHtml:escape } = require("web/inline");
-const { referenceDraft, buildReferenceIndex, bindReferences, completeReference } = require("web/block-references");
+const { renderMarkdown, markdownLabel, wikiLabel, tagKey, tagsOf, escapeHtml:escape } = require("web/inline");
+const { referenceDraft, buildReferenceIndex, bindWorkspaceEdit, completeReference, remapReferenceTargets, spelling } = require("web/block-references");
 const { groupTasks } = require("src/tasks");
 const { readFence, replaceCode, setLanguage, indentCode } = require("web/fenced-code");
 const { icon } = require("web/icons");
+const { createPanelOutline } = require("web/panel-outline");
 const profile = require("web/profile");
 const { dayKey, mergeActivity } = require("web/activity");
 const { renderHome, wordCount } = require("web/home");
 const { ROOT, joinRoot } = require("web/root-outline");
-const { localDate, offsetDay, diaryWeek, longDate, organizeDiary } = require("web/diary");
+const { localDate, offsetDay, diaryWeek, longDate, organizeSystemFiles } = require("web/diary");
 const { joinWorkspace, splitWorkspace } = require("web/system-nodes");
 const { uid, makeDoc, uniqueName, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
 const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, copyBlocks, moveBranch } = require("web/blocks");
@@ -3351,12 +3767,12 @@ inspectorFields.elements.status.add(new Option('No task', ''));
 for (const [value, label] of Object.entries(taskStateLabels)) inspectorFields.elements.status.add(new Option(label, value));
 inspectorFields.elements.priority.add(new Option('None', ''));
 for (const value of planning.priorities) inspectorFields.elements.priority.add(new Option(value[0].toUpperCase() + value.slice(1), value));
-let inspectorOpen = true;
+let inspectorOpen = true, panelPinned = false, panelTab = 'properties', sideTarget = null, panelWidth = 45;
 const statusMenu = $('#task-status-menu');
 let statusTrigger = null;
 const modName = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 const {disk,store,workspace} = profile.session;
-profile.watchAssets(store,disk.name,page);
+profile.watchAssets(store,disk.name,$('.editor-workbench'));
 const storageKey = 'nestline.profile.' + disk.name;
 $('#workspace-name').textContent = 'Workspaces · ' + disk.name;
 const themeKey = 'nestline.theme';
@@ -3414,7 +3830,13 @@ try {
   atRoot = editing === ROOT;
   if (editing === doc().id) view = 'outline';
   desktopNavigation = localStorage.getItem(storageKey + '.navigation') !== 'closed';
-  inspectorOpen = localStorage.getItem(storageKey + '.inspector') !== 'closed';
+  const panelPreference = localStorage.getItem(storageKey + '.inspector');
+  inspectorOpen = panelPreference !== 'closed';
+  panelPinned = panelPreference === 'open';
+  const tab = sessionStorage.getItem(storageKey + '.panelTab');
+  if (['outline','scratch'].includes(tab)) panelTab = tab;
+  sideTarget = sessionStorage.getItem(storageKey + '.sideOutline');
+  panelWidth = Number(localStorage.getItem(storageKey + '.panelWidth')) || 45;
   readVisits();
 } catch { /* Navigation also works without browser storage. */ }
 let folded = new Set(state.collapsed), taskFilter = 'all', taskGrouping = 'status', displayedTasks;
@@ -3588,14 +4010,19 @@ function refreshAfterSave(before, previousWorkspace, spot) {
     const line = spot && relocated(spot[field]);
     render(spot?.task ? spot : line == null ? null : {...spot, [field]:line});
   }
-  else { renderSide(); stats(); refreshBacklinks(); refreshDiaryCalendar(); refreshTaskResults(); }
+  else { renderSide(); stats(); refreshBacklinks(); refreshDiaryCalendar(); refreshTaskResults(); refreshInspector(); }
 }
 
+let panelFrame = 0;
 function queueSave() {
   dirty = true;
   saveLabel();
   clearTimeout(timer);
   timer = setTimeout(save, 300);
+  if (!panelFrame && !inspector.hidden && panelTab !== 'properties') panelFrame = requestAnimationFrame(() => {
+    panelFrame = 0;
+    refreshInspector();
+  });
 }
 
 function bookHistory(file) {
@@ -3604,28 +4031,43 @@ function bookHistory(file) {
 }
 
 function storeBlocks(file, blocks, spot = null, group = null) {
-  const sections = file.id === ROOT ? splitWorkspace(file, blocks) : null;
-  if (file.id === ROOT && !sections) {
+  const sections = file.id === ROOT ? splitWorkspace(file, blocks) :
+    state.docs.map(section => section === file ? {...file, blocks} : section);
+  if (!sections) {
     notify('System nodes are fixed. Select ordinary items to edit or move them.');
     return false;
   }
+  const linked = bindWorkspaceEdit(state.docs, sections, referenceFile);
+  const oldScratch = state.docs.find(section => section.system === 'scratch');
+  const scratch = linked.find(section => section.system === 'scratch');
+  const addedToScratch = file.id !== ROOT && file !== oldScratch && scratch !== oldScratch;
+  if (addedToScratch) group = null;
   const book = bookHistory(file), now = Date.now();
   if (!group || group !== book.group || now - book.time > 850) {
-    book.undo.push(snapshot(file, spot));
+    const entry = snapshot(file, spot);
+    if (addedToScratch) entry.scratch = {restore:oldScratch, expected:scratch};
+    book.undo.push(entry);
     if (book.undo.length > 100) book.undo.shift();
   }
   book.redo = [];
   book.group = group;
   book.time = now;
-  if (file.id === ROOT) replaceSections(sections);
+  if (file.id === ROOT) replaceSections(linked);
   else {
     history.delete(ROOT);
     noteEdited(file);
-    file.blocks = blocks;
+    file.blocks = linked.find(section => section.id === file.id).blocks;
+    if (addedToScratch) replaceScratch(oldScratch, scratch);
     rootCache = null;
   }
   queueSave();
   return true;
+}
+
+function replaceScratch(old, next) {
+  noteEdited(old, (next || old).id);
+  state.docs = state.docs.filter(section => section !== old);
+  if (next) state.docs.push(next);
 }
 
 function snapshot(file, spot) {
@@ -3655,12 +4097,14 @@ function change(file, lines, spot, group, origins, copied, newFence) {
   if (blocks.length !== file.blocks.length || blocks.some((block, i) => block !== file.blocks[i])) return storeBlocks(file, blocks, spot, group);
 }
 
-function undo(redo = false) {
-  const file = doc(), book = bookHistory(file);
+function undo(redo = false, inPanel = false) {
+  const file = inPanel ? rootDoc() : doc(), book = bookHistory(file);
+  const mainBranch = inPanel && parsed().starts.get(branch)?.id;
   const stack = redo ? book.redo : book.undo;
   if (!stack.length) return;
   const snap = stack.pop();
-  (redo ? book.undo : book.redo).push(snapshot(file, caret()));
+  const inverse = snapshot(file, caret());
+  (redo ? book.undo : book.redo).push(inverse);
   const previous = parsed(file), rootId = previous.starts.get(branch)?.id;
   if (file.id === ROOT) replaceSections(snap.docs);
   else {
@@ -3668,8 +4112,24 @@ function undo(redo = false) {
     noteEdited(file);
     file.blocks = snap.blocks;
     rootCache = null;
+    if (snap.scratch) {
+      const {expected, restore} = snap.scratch;
+      const current = state.docs.find(section => section.system === 'scratch');
+      // Keep independent Scratch edits and targets used since this edit.
+      if (current === expected && (redo || !current.blocks.slice(restore?.blocks.length || 0)
+          .some(block => referenceIndex().incoming.has(block.rootId)))) {
+        replaceScratch(current, restore);
+        inverse.scratch = {expected:restore, restore:current};
+      }
+    }
   }
   book.group = null;
+  if (inPanel) {
+    branch = parsed().positions.get(mainBranch) ?? null;
+    queueSave();
+    render();
+    return;
+  }
   const restoredLine = snap.spot?.fence ?? snap.spot?.line ??
     (rootId && [...parsed().starts].find(([, block]) => block.id === rootId)?.[0]) ?? 0;
   restoreStructure(previous, restoredLine);
@@ -3716,9 +4176,13 @@ function renderSide() {
   const current = view === 'outline' && atRoot ? parsed(root).starts.get(branch)?.id : undefined;
   if (view === 'outline' && atRoot && branch === null) $('#root-link').setAttribute('aria-current','page');
   else $('#root-link').removeAttribute('aria-current');
-  const diaryOpen = view === 'outline' && (atRoot ? branch !== null && branch >= parsed(root).positions.get(root.diaryId) : localDate(doc().dailyDate));
+  const positions = parsed(root).positions;
+  const diaryOpen = view === 'outline' && (atRoot ? branch !== null && branch >= positions.get(root.diaryId) &&
+    branch < positions.get(root.tasksId) : localDate(doc().dailyDate));
   if (diaryOpen) $('#diary-link').setAttribute('aria-current','page');
   else $('#diary-link').removeAttribute('aria-current');
+  if (view === 'outline' && atRoot && branch !== null && branch >= positions.get(root.scratchId)) $('#scratch-link').setAttribute('aria-current','page');
+  else $('#scratch-link').removeAttribute('aria-current');
   const favorites = root.blocks.filter(block => block.properties.favorite === true);
   $('#favorite-list').innerHTML = favorites.map(block => {
     const label = block.type === 'code' ? ((block.properties.language || '') + ' code block').trim() :
@@ -3731,10 +4195,11 @@ function renderSide() {
   }).join('') || '<p class="favorite-hint">Right-click a bullet to add a favorite.</p>';
 }
 
-function notePreview(value, source, block) {
+function notePreview(value, source, block, inPanel = false) {
   const preview = renderMarkdown(value, block, {
     tag({text}) {
       const color = tagIndex.get(tagKey(text))?.color ?? 0;
+      if (inPanel) return '<span class="tag tag-' + color + '">#' + escape(text) + '</span>';
       return '<button class="tag tag-' + color + '" data-tag="' + escape(text) + '">#' + escape(text) + '</button>';
     },
     wiki({label, raw}) { return wikiMarkup(label, raw, referenceIndex().resolve(block, label)); },
@@ -3797,8 +4262,8 @@ function selectRows(anchor, head, all = false) {
   clearRowSelection();
   const { lines, tree } = parsed(), root = branch === null ? null : tree.byLine.get(branch);
   const last = Math.max(anchor, head), node = tree.byLine.get(last);
-  const day = all && systemAt(branch)?.kind === 'day';
-  const start = day ? root.line + 1 : all ? root?.line ?? 0 : Math.min(anchor, head);
+  const childrenOnly = all && acceptsSystemChildren(systemAt(branch));
+  const start = childrenOnly ? root.line + 1 : all ? root?.line ?? 0 : Math.min(anchor, head);
   const end = all ? root?.end ?? lines.length - 1 : (isFolded(last) ? node?.end : node?.bodyEnd) ?? last;
   if (start > end) return;
   const selected = document.createElement('textarea');
@@ -3823,8 +4288,9 @@ function replaceSelectedRows(field, value) {
   if (atRoot && replacement.length) {
     const block = starts.get(start);
     const file = doc().origins.get(block?.id)?.file;
-    const day = file?.dailyDate && tree.byLine.get(parsed().positions.get(doc().days.get(file.dailyDate)));
-    if (day && day.line < start && end <= day.end && !replacement.every(line => line.startsWith(day.whitespace + '  '))) {
+    const parentId = file?.system === 'scratch' ? doc().scratchId : doc().days.get(file?.dailyDate);
+    const parent = tree.byLine.get(parsed().positions.get(parentId));
+    if (parent && parent.line < start && end <= parent.end && !replacement.every(line => line.startsWith(parent.whitespace + '  '))) {
       if (replacement.length === 1 && !model.parseLine(replacement[0], 0).bullet) replacement[0] = (block.format.bullet || '') + replacement[0];
       replacement = replacement.map(line => block.indent + line);
     }
@@ -3877,16 +4343,110 @@ function inspectorLabel(block) {
   return markdownLabel(block.text, block) || 'Untitled item';
 }
 
+const panelTabs = Array.from($('#panel-tabs').querySelectorAll('[role="tab"]'));
+const divider = $('#panel-divider');
+function rememberPanel(key, value, session = false) {
+  try { (session ? sessionStorage : localStorage).setItem(storageKey + key,value); } catch { /* Optional UI preference. */ }
+}
+function mainOutlineTarget() {
+  if (branch !== null) return workspaceBlockId(parsed().starts.get(branch));
+  return atRoot ? null : rootDoc().sections.get(doc().id);
+}
+function commitPanelEdit(blocks,group) {
+  const before = doc(), branchId = parsed(before).starts.get(branch)?.id;
+  if (!storeBlocks(rootDoc(),blocks,null,group)) return false;
+  // A preceding branch may have grown or moved. Keep the main pane on its
+  // original bullet, including when both panes show the same outline.
+  branch = parsed().positions.get(branchId) ?? null;
+  if (view !== 'outline' || before !== doc()) render();
+  return true;
+}
+function swapOutlines() {
+  const main = mainOutlineTarget(), side = sideOutline.target;
+  const previousScroll = scroller.scrollTop, panel = $('#panel-outline'), panelScroll = panel.scrollTop;
+  sideOutline.open(main);
+  openDoc(ROOT,undefined,side ? {blockId:side,zoom:true} : {});
+  scroller.scrollTop = panelScroll;
+  panel.scrollTop = previousScroll;
+}
+function followPanelLink(control) {
+  const root = rootDoc();
+  let id = control.dataset.jumpBlock || root.sections.get(control.dataset.doc);
+  if (control.dataset.ref) {
+    const node = referenceTarget(control.dataset.ref,fileById(control.dataset.file));
+    if (node) id = parsed(root).starts.get(node.line).id;
+  }
+  if (!id) return notify('The reference target is missing or ambiguous in this workspace.');
+  if (panelTab === 'scratch' && root.origins.get(id)?.file.system === 'scratch') scratchOutline.open(id);
+  else openSideOutline(id);
+}
+const panelOptions = {rootDoc, parsed, label:inspectorLabel, commit:commitPanelEdit, undo:redo => undo(redo,true),
+  preview:(block,file) => notePreview(block.text,file,block,true).html, save, swap:swapOutlines,
+  canSwap:() => view === 'outline', follow:followPanelLink};
+const sideOutline = createPanelOutline($('#panel-outline'),{...panelOptions, initial:sideTarget,
+  onNavigate:id => rememberPanel('.sideOutline',id || '',true)});
+const scratchOutline = createPanelOutline($('#panel-scratch'),{...panelOptions,scratch:true});
+function showPanelTab(name) {
+  panelTab = name; inspectorOpen = true; panelPinned = true;
+  rememberPanel('.inspector','open'); rememberPanel('.panelTab',name,true);
+  refreshInspector();
+}
+function openSideOutline(id) {
+  showPanelTab('outline');
+  sideOutline.open(id);
+  $('#tab-outline').focus({preventScroll:true});
+}
+for (const [index,tab] of panelTabs.entries()) {
+  tab.onclick = () => showPanelTab(tab.id.slice(4));
+  tab.onkeydown = e => {
+    const count = panelTabs.length;
+    const dest = {ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1}[e.key];
+    if (dest === undefined) return;
+    e.preventDefault(); e.stopPropagation(); panelTabs[dest].focus(); panelTabs[dest].click();
+  };
+}
+function setPanelWidth(percent) {
+  panelWidth = Math.min(65,Math.max(25,Math.round(percent)));
+  inspector.style.setProperty('--panel-width',panelWidth + '%');
+  divider.setAttribute('aria-valuenow',String(panelWidth));
+  divider.setAttribute('aria-valuetext',panelWidth + '% right panel');
+}
+setPanelWidth(panelWidth);
+divider.onpointerdown = e => { if (e.button === 0) { divider.setPointerCapture(e.pointerId); e.preventDefault(); } };
+divider.onpointermove = e => {
+  if (!divider.hasPointerCapture(e.pointerId)) return;
+  const bounds = divider.parentElement.getBoundingClientRect();
+  setPanelWidth((bounds.right-e.clientX) * 100 / bounds.width);
+};
+divider.onlostpointercapture = () => rememberPanel('.panelWidth',panelWidth);
+divider.onkeydown = e => {
+  const value = {ArrowLeft:panelWidth+2,ArrowRight:panelWidth-2,Home:25,End:65}[e.key];
+  if (value === undefined) return;
+  e.preventDefault(); e.stopPropagation(); setPanelWidth(value); rememberPanel('.panelWidth',panelWidth);
+};
+
 function refreshInspector() {
   const eligible = (view === 'outline' || view === 'tasks') && branch !== null && !document.body.classList.contains('focus-mode');
   const outline = eligible && parsed(), node = outline && outline.tree.byLine.get(branch);
   const block = node && node.line === branch && outline.starts.get(branch);
-  inspectorToggle.hidden = !block;
-  inspector.hidden = !block || !inspectorOpen;
+  inspectorToggle.hidden = document.body.classList.contains('focus-mode');
+  inspector.hidden = inspectorToggle.hidden || !inspectorOpen || !panelPinned && !block;
+  inspector.toggleAttribute('data-editor',panelTab !== 'properties');
+  divider.hidden = inspector.hidden || panelTab === 'properties';
   inspectorToggle.setAttribute('aria-expanded', String(!inspector.hidden));
-  inspectorToggle.title = inspector.hidden ? 'Show node properties' : 'Hide node properties';
+  inspectorToggle.title = inspector.hidden ? 'Show right panel' : 'Hide right panel';
   inspectorToggle.setAttribute('aria-label', inspectorToggle.title);
   if (inspector.hidden) return;
+  for (const tab of panelTabs) {
+    const active = tab.id === 'tab-' + panelTab;
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+  if (panelTab !== 'properties') return (panelTab === 'outline' ? sideOutline : scratchOutline).refresh();
+  $('#properties-empty').hidden = !!block;
+  $('#properties-detail').hidden = !block;
+  if (!block) return;
   const system = systemAt(branch), task = block.properties.task;
   inspector.dataset.block = block.id;
   inspectorFields.disabled = !!system;
@@ -3931,6 +4491,10 @@ function systemAt(line, file = doc()) {
   return file.systems?.get(parsed(file).starts.get(line)?.id);
 }
 
+function acceptsSystemChildren(system) {
+  return system?.kind === 'day' || system?.kind === 'scratch';
+}
+
 function systemLabel(system, title) {
   const now = new Date(), today = dayKey(now);
   let badge = '';
@@ -3940,7 +4504,7 @@ function systemLabel(system, title) {
     else if (system.key === dayKey(offsetDay(now, -1))) badge = 'Yesterday';
   } else if (system.kind === 'week' && system.key === diaryWeek(now).key) badge = 'This week';
   const marker = badge ? '<span class="diary-badge">' + (badge === 'Today' ? icon('sun') : '') + badge + '</span>' :
-    system.kind === 'day' ? '' : icon(system.kind === 'tasks' ? 'checkSquare' : 'calendar');
+    system.kind === 'day' ? '' : icon(system.kind === 'scratch' ? 'pen' : system.kind === 'tasks' ? 'checkSquare' : 'calendar');
   const label = escape(system.block.text);
   return title ? '<div class="system-title">' + marker + '<h1 class="branch-title">' + label + '</h1></div>' :
     '<button class="system-label" data-action="branch">' + marker + '<span>' + label + '</span></button>';
@@ -4020,9 +4584,22 @@ function outlineBody() {
   }
   const rows = visible.map(({node, depth}) => rowHTML(node, branch === null ? depth : Math.max(0, depth - 1))).join('');
   const label = branch === null ? 'Add item' : 'Add child';
-  const system = systemAt(branch), add = !system || system.kind === 'day';
+  const system = systemAt(branch), add = !system || acceptsSystemChildren(system);
   return (system?.kind === 'day' ? weekNavigator(system.key) : '') + '<div class="outline">' + rows + '</div>' +
     (add ? '<button class="add-item" data-action="add" title="' + label + '" aria-label="' + label + '">' + icon('plus') + '</button>' : '');
+}
+
+function refreshScratchRows(firstNewBlock) {
+  const row = page.querySelector('[data-system="scratch"]');
+  if (!row) return;
+  const root = rootDoc(), outline = parsed(root), line = outline.positions.get(root.scratchId);
+  const container = row.parentElement;
+  row.outerHTML = rowHTML(outline.tree.byLine.get(line), 0);
+  if (isFolded(line)) return;
+  for (const block of root.blocks.slice(firstNewBlock)) {
+    const node = outline.tree.byLine.get(outline.positions.get(block.id));
+    container.insertAdjacentHTML('beforeend', rowHTML(node, branch === line ? 0 : 1));
+  }
 }
 
 function updateBreadcrumbs() {
@@ -4127,7 +4704,7 @@ function openDoc(id, line, { fromTag = null, blockId, zoom = false, within } = {
   save();
   const file = id === ROOT ? rootDoc() : state.docs.find(item => item.id === id);
   if (!file) return;
-  if (localDate(file.dailyDate)) {
+  if (localDate(file.dailyDate) || file.system === 'scratch') {
     const root = rootDoc(), day = root.sections.get(id);
     const local = blockId ? file.blocks.find(b => b.id === blockId) : parsed(file).starts.get(line);
     const address = local && (referenceIndex().addresses.get(local) || [...root.origins].find(([,origin]) => origin.block === local)?.[0]);
@@ -4303,16 +4880,16 @@ function restoreStructure(previous, line) {
 function applyPlan(plan, before = caret()) {
   if (!plan) return;
   const previous = parsed();
-  const currentDay = systemAt(branch)?.kind === 'day' ? previous.starts.get(branch).id : null;
+  const parentId = acceptsSystemChildren(systemAt(branch)) ? previous.starts.get(branch).id : null;
   if (change(doc(), plan.lines, before, null, plan.origins, plan.copied, plan.newFence) === false) {
     render(before);
     return;
   }
   const next = parsed();
   let line = plan.line;
-  if (currentDay && plan.lines.length < previous.lines.length) {
-    const day = next.tree.byLine.get(next.positions.get(currentDay));
-    if (day) line = Math.max(day.line, Math.min(day.end, line));
+  if (parentId && plan.lines.length < previous.lines.length) {
+    const parent = next.tree.byLine.get(next.positions.get(parentId));
+    if (parent) line = Math.max(parent.line, Math.min(parent.end, line));
   }
   const node = next.tree.byLine.get(line);
   let col = plan.character;
@@ -4322,7 +4899,7 @@ function applyPlan(plan, before = caret()) {
   if (before?.task) return renderTaskChange(previous, line, col, before.task);
   restoreStructure(previous, line);
   render({ line, col });
-  if (currentDay && line === branch) $('.add-item')?.focus({preventScroll:true});
+  if (parentId && line === branch) $('.add-item')?.focus({preventScroll:true});
 }
 
 function renderTaskChange(previous, line, col, previousId) {
@@ -4537,19 +5114,18 @@ function inputText(e) {
       } else if (field.dataset.markup && !field.value.startsWith('>')) {
         updated = capture([raw], 0, null, block);
       } else updated = { ...block, type:block.type === 'blank' ? 'text' : block.type, text:field.value };
-      const linked = updated.type !== 'code' && (updated.text.includes('[[') || block.properties.blockReferences) ?
-        bindReferences(updated, referenceIndex()) : updated;
-      const blocks = file.blocks.map(old => old === block ? linked : old);
+      const blocks = file.blocks.map(old => old === block ? updated : old);
       const group = task ? 'task-' + task : 'row-' + line;
       if (storeBlocks(file, blocks, spot, quoteShortcut ? null : group)) {
         if (quoteShortcut) {
           field.setRangeText('', 0, 2, 'preserve');
-          field.dataset.prefix = writingPrefix(linked);
-          field.dataset.suffix = taskSuffix(linked);
+          field.dataset.prefix = writingPrefix(updated);
+          field.dataset.suffix = taskSuffix(updated);
           delete field.dataset.markup;
           field.classList.add('markdown-quote');
         }
         if (task) refreshTaskSource(task, previous);
+        if (file.id === ROOT && rootDoc().blocks.length > blocks.length) refreshScratchRows(blocks.length);
       }
     }
     resize(field);
@@ -4630,7 +5206,7 @@ function dropTarget(e) {
   const edge = Math.min(10, rect.height / 3);
   const placement = to === branch ? 'child' : y < edge ? 'before' : y > rect.height - edge ? 'after' : 'child';
   const system = systemAt(to);
-  if (system && !(system.kind === 'diary' && placement === 'before' || system.kind === 'day' && placement === 'child')) return null;
+  if (system && !(system.kind === 'diary' && placement === 'before' || acceptsSystemChildren(system) && placement === 'child')) return null;
   return { row, to, placement };
 }
 page.addEventListener('dragstart', e => {
@@ -5254,12 +5830,17 @@ function relativeDestination(source, target) {
   return '../'.repeat(from.length) + to.map(part => encodeURIComponent(part).replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16))).join('/');
 }
 
-function followRef(raw, source = doc()) {
-  const ref = refs.occurrences(raw)[0], target = ref && referenceFile(source, ref.destination);
+function referenceTarget(raw, source) {
+  const ref = refs.occurrences(raw)[0], target = ref && source && referenceFile(source, ref.destination);
   const root = rootDoc();
   const matches = target && parsed(root).tree.nodes.filter(n => n.id === ref.id && sourceAt(root,n.line).section === target);
-  if (matches?.length === 1) {
-    const location = sourceAt(root, matches[0].line);
+  return matches?.length === 1 ? matches[0] : null;
+}
+
+function followRef(raw, source = doc()) {
+  const node = referenceTarget(raw,source);
+  if (node) {
+    const location = sourceAt(rootDoc(), node.line);
     openDoc(location.file.id, location.line, { fromTag:activeTag });
   }
   else notify('The reference target is missing or ambiguous in this workspace.');
@@ -5385,19 +5966,23 @@ function updateReferencePicker(field) {
   if (!draft || document.activeElement !== field) { closeReferencePicker(); return; }
   const index = referenceIndex(), line = Number(field.dataset.line);
   const ownerId = workspaceBlockId(parsed().starts.get(parsed().tree.byLine.get(line)?.line));
-  const query = draft.query.trim().toLowerCase(), items = [];
+  const label = wikiLabel(draft.query).trim(), query = label.normalize('NFC').toLowerCase(), items = [];
+  const exact = label ? index.lookupTitle(label) : undefined;
   for (const item of index.targets.values()) {
     if (item.id === ownerId) continue;
-    const name = item.label.toLowerCase(), path = item.trail.toLowerCase();
-    if (!name.includes(query) && !(query.includes('/') && (path + ' / ' + name).includes(query))) continue;
-    items.push({item, rank:name === query ? 0 : name.startsWith(query) ? 1 : name.includes(query) ? 2 : 3});
+    const name = item.label.normalize('NFC').toLowerCase(), path = item.trail.normalize('NFC').toLowerCase();
+    if (item !== exact && !name.includes(query) && !(query.includes('/') && (path + ' / ' + name).includes(query))) continue;
+    items.push({item, rank:item === exact ? -1 : name === query ? 0 : name.startsWith(query) ? 1 : name.includes(query) ? 2 : 3});
     if (!query && items.length === 12) break;
   }
   items.sort((a,b) => a.rank - b.rank);
   picker = {field, draft, items:items.slice(0,12).map(hit => hit.item), active:0};
+  if (label && exact === undefined) picker.items.push({id:'', label});
   const menu = $('#block-picker');
   menu.innerHTML = picker.items.map((item,i) => '<button type="button" role="option" tabindex="-1" class="result" id="ref-option-' + i +
-    '" data-pick-block="' + item.id + '" aria-selected="' + (i === 0) + '">' + referenceCaption(item) + '</button>').join('') || '<div class="no-ref-results">No matching bullets</div>';
+    '" data-pick-block="' + item.id + '" aria-selected="' + (i === 0) + '">' +
+    (item.id ? referenceCaption(item) : icon('plus') + '<span>Create “' + escape(item.label) + '” in Scratch</span>') +
+    '</button>').join('') || '<div class="no-ref-results">No matching bullets</div>';
   menu.hidden = false;
   field.setAttribute('aria-autocomplete','list');
   field.setAttribute('aria-controls',menu.id);
@@ -5412,7 +5997,14 @@ function chooseReference(id) {
   const file = doc(), line = Number(field.dataset.line), block = parsed(file).starts.get(line);
   const index = referenceIndex(), item = index.targets.get(id);
   closeReferencePicker();
-  if (!field.isConnected || !item || !draft || !block) return;
+  if (!field.isConnected || !draft || !block) return;
+  if (id === '') {
+    field.setRangeText(spelling(wikiLabel(draft.query).trim()), draft.start, draft.end, 'end');
+    field.focus({preventScroll:true});
+    inputText({target:field});
+    return;
+  }
+  if (!item) return;
   // A fresh field can still show the checkbox or quote marker the user just
   // typed. Its stored block text already excludes that syntax.
   const offset = field.dataset.markup ? writingPrefix(block).length - field.dataset.prefix.length : 0;
@@ -5582,7 +6174,11 @@ function removeTaskAttachment(line) {
 
 function showItemActions(file, block, actions) {
   if (['text','quote'].includes(block.type)) actions = [['attach-file','Attach file…','upload'], ...actions];
-  showDialog('Item actions', button('favorite', block.properties.favorite === true ? 'Remove from favorites' : 'Add to favorites', 'star') +
+  const sideId = file.id === ROOT ? block.id : referenceIndex().addresses.get(block);
+  const outline = parsed(rootDoc()), sideLine = outline.positions.get(sideId);
+  const sideAction = sideLine !== undefined && outline.tree.byLine.get(sideLine)?.line === sideLine
+    ? '<button class="option" data-action="open-side-outline" data-block="' + sideId + '">' + icon('panelRight') + 'Open in Side Outline</button>' : '';
+  showDialog('Item actions', sideAction + button('favorite', block.properties.favorite === true ? 'Remove from favorites' : 'Add to favorites', 'star') +
     actions.map(args => button(...args)).join(''));
   const favorite = dialog.querySelector('[data-action="favorite"]');
   favorite.dataset.block = block.id;
@@ -5731,15 +6327,9 @@ async function importFiles(files, attachSidecars) {
         // Reconnect references and folds within this batch to its own bullets.
         const added = joinRoot(state.docs.concat(imported)).blocks.slice(-original.blocks.length);
         const ids = new Map(original.blocks.map((block,i) => [block.id, added[i].id]));
-        function remap(block) {
-          const links = block.properties.blockReferences;
-          if (!Array.isArray(links) || !links.some(link => ids.has(link?.target) && ids.get(link.target) !== link.target)) return block;
-          return {...block, properties:{...block.properties, blockReferences:links.map(link =>
-            ids.has(link?.target) ? {...link, target:ids.get(link.target)} : link)}};
-        }
         for (const entry of imported.slice(first)) {
-          entry.blocks = entry.blocks.map(remap);
-          if (entry.heading) entry.heading = remap(entry.heading);
+          entry.blocks = entry.blocks.map(block => remapReferenceTargets(block, ids));
+          if (entry.heading) entry.heading = remapReferenceTargets(entry.heading, ids);
         }
         for (const id of workspace.collapsed || []) if (ids.has(id)) importedFolds.push(ids.get(id));
         if (workspace.activity) importedActivity = mergeActivity(importedActivity, workspace.activity);
@@ -5775,9 +6365,12 @@ async function importFiles(files, attachSidecars) {
     for (const id of importedFolds) folded.add(id);
     if (importedFolds.length) state.collapsed = [...folded];
     if (importedActivity) state.activity = mergeActivity(state.activity, importedActivity);
-    state.docs = organizeDiary(state.docs.concat(imported)); history.delete(ROOT);
+    const sections = organizeSystemFiles(state.docs.concat(imported));
+    state.docs = bindWorkspaceEdit(state.docs, sections, (source, destination) => referenceFile(source, destination, sections));
+    history.delete(ROOT);
     const first = imported[0];
-    openDoc(state.docs.find(f => f.id === first.id || first.dailyDate && f.dailyDate === first.dailyDate).id);
+    openDoc(state.docs.find(f => f.id === first.id || first.dailyDate && f.dailyDate === first.dailyDate ||
+      first.system === 'scratch' && f.system === 'scratch').id);
   }
   if (errors.length) notify('Could not import ' + errors.join(', ') + '. Choose a UTF-8 outline or a Nestline workspace JSON file.');
   else if (imported.length) notify('Imported ' + imported.length + (imported.length === 1 ? ' outline.' : ' outlines.'));
@@ -5910,6 +6503,7 @@ function handleAction(action, el) {
       save(); view = 'home'; activeTag = null; setFocusMode(false);
       render(); page.focus({preventScroll:true}); scroller.scrollTop = 0; return;
     case 'diary': return openDiary();
+    case 'scratch': return openDoc(ROOT, undefined, {blockId:rootDoc().scratchId, zoom:true});
     case 'today': return openDay(dayKey(new Date()));
     case 'diary-day': return openDay(el.dataset.date);
     case 'back-to-tag': return openTag(activeTag);
@@ -5924,9 +6518,14 @@ function handleAction(action, el) {
     case 'search': return searchBox();
     case 'tasks': return openDoc(ROOT, undefined, {blockId:rootDoc().tasksId, zoom:true});
     case 'sidebar': return toggleWorkspace($('#sidebar').hidden);
+    case 'open-side-outline':
+      closeDialog();
+      if (document.body.classList.contains('focus-mode')) setFocusMode(false);
+      return openSideOutline(el.dataset.block);
     case 'inspector': {
-      inspectorOpen = !inspectorOpen;
-      try { localStorage.setItem(storageKey + '.inspector', inspectorOpen ? 'open' : 'closed'); } catch { /* Optional view preference. */ }
+      inspectorOpen = inspector.hidden;
+      panelPinned = inspectorOpen;
+      rememberPanel('.inspector',inspectorOpen ? 'open' : 'closed');
       refreshInspector();
       const field = $('.writing');
       if (field) resize(field);
@@ -6142,7 +6741,7 @@ async function syncWorkspace() {
     const oldLine = spot?.fence ?? spot?.line, newLine = parsed().positions.get(parsed(old).starts.get(oldLine)?.id);
     const nextSpot = spot?.task ? spot : newLine === undefined ? null : {...spot, [spot.fence === undefined ? 'line' : 'fence']:newLine};
     if (view !== 'outline' || changed || foldsChanged || old.name !== doc().name) render(nextSpot);
-    else { renderSide(); refreshBacklinks(); }
+    else { renderSide(); refreshBacklinks(); refreshInspector(); }
   } catch { /* An incomplete external update leaves the current draft intact. */ }
 }
 if (changes) changes.onmessage = syncWorkspace;
@@ -6162,7 +6761,7 @@ try {
   if (view === 'outline') branch = parsed().positions.get(sessionStorage.getItem(storageKey + '.zoom')) ?? null;
   if (view === 'outline' && systemAt(branch)?.kind === 'tasks') view = 'tasks';
 } catch { /* Navigation also works without session storage. */ }
-if (view === 'outline' && !atRoot && localDate(doc().dailyDate)) {
+if (view === 'outline' && !atRoot && (localDate(doc().dailyDate) || doc().system === 'scratch')) {
   const file = doc(), entry = parsed().starts.get(branch);
   atRoot = true;
   branch = parsed().positions.get(referenceIndex().addresses.get(entry) || rootDoc().sections.get(file.id));
