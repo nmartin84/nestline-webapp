@@ -130,8 +130,9 @@ SOFTWARE.
   --field:#fafbf8; --input-border:#cbd6cc; --check-border:#7f9183; --code-bg:#f0f3ef;
   --fence-bg:#f1f4f0;
   --hover:#25472f0c; --menu-selection:#e4f0e6; --suggest-selection:#d9e9de;
+  --search-match-bg:#ffd481; --search-match-ink:#3a270d; --search-match-edge:#ac701e;
   --accent:#285b43; --accent-hover:#1d4934; --on-accent:#fff;
-  --link:#2c684a; --link-active:#17482f; --warning:#925a16;
+  --link:#2c684a; --link-active:#17482f; --warning:#925a16; --item-danger:#a43c32;
   --chart-orange:#bc752d; --chart-blue:#497393; --chart-green:#53865e; --chart-purple:#886ca2;
   --inline-code-ink:color-mix(in srgb,var(--chart-purple) 76%,var(--ink));
   --inline-code-bg:color-mix(in srgb,var(--chart-purple) 12%,var(--paper));
@@ -155,8 +156,9 @@ SOFTWARE.
   --field:#18221c; --input-border:#46574a; --check-border:#879c8c; --code-bg:#28372d;
   --fence-bg:#27342b;
   --hover:#cce9d410; --menu-selection:#304637; --suggest-selection:#3e5545;
+  --search-match-bg:#e6b967; --search-match-ink:#2a200f; --search-match-edge:#f5d69b;
   --accent:#b9dca4; --accent-hover:#c9e8b6; --on-accent:#1b3224;
-  --link:#a7d9b1; --link-active:#ccebcf; --warning:#f0bf83;
+  --link:#a7d9b1; --link-active:#ccebcf; --warning:#f0bf83; --item-danger:#f1a29b;
   --chart-orange:#e7a969; --chart-blue:#91b8d0; --chart-green:#8bbe8d; --chart-purple:#c4a4d6;
   --rail:#222e26; --rail-active:#334738; --calendar-empty:#2c3a30;
   --scroll-thumb:#728978; --scroll-hover:#94aa99; --scroll-drag:#b3c8b6;
@@ -240,9 +242,11 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .icon-btn { width: 32px; height: 32px; }
 .icon-btn[aria-expanded="true"], .icon-btn.active { background: var(--hover); }
 #workspace-button { color: var(--muted); }
-#breadcrumbs { display: flex; align-items: center; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; font-size: .82rem; color: var(--muted); }
+#breadcrumbs { display: flex; align-items: center; min-width: 0; flex: 1; font-size: .82rem; color: var(--muted); }
 #breadcrumbs button, #breadcrumbs span { flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 5px; max-width: 16em; }
 #breadcrumbs span { color: var(--ink); }
+#breadcrumbs [aria-current] { max-width:min(100%,16em); }
+#breadcrumbs[data-compact] [aria-current] { flex-shrink:1; min-width:0; }
 #breadcrumbs i { font: normal 1rem/1 var(--sans); opacity: .55; padding-inline: 2px; }
 .top-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .popover, dialog { color: var(--ui-ink); background: var(--surface); border: 1px solid var(--widget-border); border-radius: 10px; box-shadow: var(--shadow); }
@@ -286,6 +290,22 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 #task-status-menu [aria-checked=true] { font-weight:600; }
 .popover button { display: flex; align-items: center; gap: 10px; padding: 7px 9px; min-height: 32px; width: 100%; text-align: left; font-size: .86rem; }
 .popover button svg { width: 15px; height: 15px; color: var(--muted); }
+#item-actions { position:fixed; inset:auto; margin:0; width:236px; max-width:calc(100vw - 12px); padding:6px; overscroll-behavior:contain; }
+#item-actions button { min-height:34px; line-height:1.3; }
+#item-actions button:is(:hover,:focus-visible) { background:var(--menu-selection); }
+.item-quick { display:flex; gap:5px; margin-bottom:4px; }
+#item-actions .item-quick button { flex:1; justify-content:center; flex-direction:column; gap:4px; padding:6px; background:var(--field); color:var(--link); font-size:.78rem; }
+#item-actions .item-quick button:is(:hover,:focus-visible) { background:var(--menu-selection); }
+#item-actions .item-quick svg { color:inherit; }
+#item-actions [data-item-group] svg:last-child { width:13px; margin-left:auto; }
+#item-actions [data-item-back] { color:var(--link); font-weight:600; margin-bottom:4px; }
+.item-section + .item-section { border-top:1px solid var(--line); margin-top:5px; padding-top:5px; }
+#item-actions .item-danger, #item-actions .item-danger svg { color:var(--item-danger); }
+.row:has(> .zoom-marker[data-item-actions-open]) { background:var(--menu-selection); }
+.zoom-marker[data-item-actions-open] { color:var(--link); }
+@media (pointer:coarse) {
+  #item-actions button { min-height:44px; }
+}
 .mode-check { display:flex; margin-inline-start:auto; visibility:hidden; }
 [aria-pressed="true"] > .mode-check { visibility:visible; }
 .popover button:hover, .popover button:focus-visible { background:var(--menu-selection); }
@@ -295,7 +315,7 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .brand { display:flex; align-items:center; gap:10px; padding:4px 2px; font-weight:650; font-size:1.32rem; letter-spacing:-.045em; }
 .doc-link[aria-current="page"] { background:var(--rail-active); font-weight:550; }
 .editor-workbench { --panel-gap:12px; display:flex; flex:1; min-height:0; margin:4px var(--panel-gap) 0 0; }
-.scroller { flex:1; min-height:0; min-width:0; overflow:auto; --editor-background:var(--paper); background:var(--editor-background); }
+.scroller { flex:1; min-height:0; min-width:0; overflow:auto; scrollbar-gutter:stable; --editor-background:var(--paper); background:var(--editor-background); }
 .editor-workbench > .scroller { --editor-background:var(--canvas); container-type:inline-size; }
 #inspector-toggle[aria-expanded="true"] { color:var(--link); background:var(--menu-selection); }
 #node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(240px,var(--panel-width,45%),65%); min-width:0; min-height:0; overflow:hidden; background:var(--paper); border:1px solid var(--widget-border); border-radius:12px; }
@@ -331,8 +351,15 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 #node-inspector svg { width:14px; height:14px; }
 #properties-detail header { padding-bottom:15px; margin-bottom:8px; border-bottom:1px solid var(--line); }
 #inspector-path { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:.74rem; }
-#inspector-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin:6px 0 0; font:normal 1.7rem/1.12 var(--sans); letter-spacing:-.045em; overflow-wrap:anywhere; }
-#inspector-fields { min-width:0; border:0; padding:0; margin:0; }
+#inspector-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin:6px 0 0; overflow-wrap:anywhere; }
+#inspector-fields, #progress-fields { min-width:0; border:0; padding:0; margin:0; }
+#progress-fields { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
+#progress-fields label { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px; font-size:.77rem; }
+#progress-fields label span { display:flex; align-items:center; gap:8px; color:var(--muted); }
+#progress-fields input { accent-color:var(--accent); }
+#progress-fields label:has(select) { flex-wrap:wrap; }
+#progress-fields select { min-width:0; max-width:100%; color:var(--ink); background:var(--field); font:inherit; }
+#progress-fields small { font-size:.73rem; color:var(--muted); }
 #panel-properties { --property-columns:minmax(0,.92fr) minmax(min(7rem,60%),1fr); }
 #inspector-fields > label, #node-icon-field { display:grid; grid-template-columns:var(--property-columns); align-items:center; gap:5px; min-height:36px; font-size:.77rem; }
 #node-icon-choice { display:flex; align-items:center; gap:6px; justify-self:start; max-width:100%; padding:5px; text-align:left; }
@@ -373,15 +400,17 @@ article { padding:clamp(32px,4vw,58px) 0 64px; outline:none; }
 #page { position:relative; }
 #page:focus { outline:none; }
 .document-title,.view-heading { margin:0 0 22px; overflow-wrap:anywhere; }
-.view-heading { font:normal clamp(2.1rem,3.1vw,2.85rem)/1.15 var(--sans); letter-spacing:-.045em; }
 .document-title { padding:0 3px 19px; border-bottom:1px solid var(--line); }
 .editor-workbench > .scroller .document-title { padding:0; border:0; margin-bottom:30px; }
 .editor-workbench > .scroller .zoom-root { margin-bottom:24px; }
 .editor-workbench > .scroller .row.root:is(:has(> .disclose),.folded) > .row-inner > :is(.read-line,.writing):first-child { font-weight:600; }
 .outline { position: relative; --text-line: 1.4375rem; --row-height: 1.625rem; --guide-width:1px; }
-.row { --offset: calc(min(var(--depth), 12) * var(--indent)); display: flex; align-items: flex-start; gap: 2px; position: relative; margin-left: var(--offset); min-height: var(--row-height); border-radius: 3px; }
-.row::before {
-  content:''; position:absolute; pointer-events:none; top:0; bottom:0; width:var(--offset);
+.row, .reference-inset { --offset:calc(min(var(--depth),12) * var(--indent)); }
+.row { display: flex; align-items: flex-start; gap: 2px; position: relative; margin-left: var(--offset); min-height: var(--row-height); border-radius: 3px; }
+.row::before, .reference-inset::before {
+  content:''; position:absolute; pointer-events:none; top:0; bottom:0;
+  /* End between columns so pixel rounding cannot paint another stripe at the bullet. */
+  width:max(0px,calc(var(--offset) - var(--indent) / 2));
   left:calc(var(--marker) / 2 - var(--offset) - var(--guide-width) / 2);
   background:repeating-linear-gradient(to right,var(--guide) 0 var(--guide-width),transparent var(--guide-width) var(--indent));
 }
@@ -412,6 +441,11 @@ article { padding:clamp(32px,4vw,58px) 0 64px; outline:none; }
   .row:hover > .disclose { opacity:1; }
 }
 .row-inner { flex: 1; min-width: 0; padding-block: calc((var(--row-height) - var(--text-line)) / 2); }
+.task-completion { display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; margin:2px 0 5px; color:var(--muted); font:400 .75rem/1.4 var(--sans); font-variant-numeric:tabular-nums; }
+.task-completion progress { appearance:none; width:88px; max-width:38%; height:5px; border:0; border-radius:5px; overflow:hidden; background:var(--line); color:var(--accent); }
+.task-completion progress::-webkit-progress-bar { background:var(--line); }
+.task-completion progress::-webkit-progress-value { background:var(--accent); border-radius:inherit; }
+.task-completion progress::-moz-progress-bar { background:var(--accent); border-radius:inherit; }
 .read-line, .writing, .tag-input { margin: 0; width: 100%; min-height: var(--text-line); display: block; font: 400 1rem/var(--text-line) var(--sans); color: var(--ink); letter-spacing: -.008em; }
 .read-line { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; border-radius: 2px; }
 .read-line:empty::before { content: 'Write an item…'; color: var(--faint); }
@@ -420,8 +454,8 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .zoom-root { margin-bottom: 16px; }
 .zoom-root > .row-inner { padding-block:0; }
 .branch-title { margin: 0; }
-.document-title, .system-title, .branch-title :is(.read-line,.writing), .zoom-root > .check {
-  font:700 clamp(1.5rem, 1rem + 4cqw, 3.75rem)/1.1 var(--sans); letter-spacing:-.04em;
+.document-title, .view-heading, .system-title, .branch-title, .branch-title :is(.read-line,.writing), .zoom-root > .check, #inspector-title {
+  font:400 1.5rem/1.1 var(--display); letter-spacing:-.04em;
 }
 .system-title { display:flex; align-items:flex-start; gap:.22em; overflow-wrap:anywhere; }
 .system-title h1 { font:inherit; }
@@ -432,8 +466,6 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .diary-badge { display:inline-flex; flex:none; align-items:center; gap:4px; border:1px solid var(--widget-border); border-radius:1em; padding:1px 7px; font-size:.7rem; line-height:1.4; font-weight:600; letter-spacing:0; }
 .diary-badge:has(svg) { background:var(--ink); border-color:var(--ink); color:var(--paper); }
 .diary-badge svg { width:12px; height:12px; }
-.title-marker .diary-badge { font-size:.42em; }
-.title-marker .diary-badge svg { width:1em; height:1em; }
 .diary-calendar { padding:0 0 12px; margin:0 0 28px; border-bottom:1px solid var(--widget-border); }
 .week-heading, .week-heading > div { display:flex; align-items:center; gap:8px; }
 .week-heading { justify-content:space-between; margin-bottom:9px; }
@@ -452,7 +484,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .row:not(.zoom-root) > .check { margin-top: calc((var(--row-height) - 16px) / 2); }
 .check svg { width: 13px; height: 13px; }
 .zoom-root > .check {
-  --check-size:.78em;
+  --check-size:1em;
   width:var(--check-size); height:var(--check-size); margin:calc((1lh - var(--check-size)) / 2) .18em 0 0;
   border-width:max(1.5px,.05em); border-radius:.16em;
 }
@@ -472,7 +504,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .favorite-directory { --depth:1; }
 .zoom-root + .favorite-directory { --depth:0; }
 .favorite-directory .row { cursor:pointer; }
-.favorite-directory .code-preview { position:static; display:block; min-height:1lh; max-height:18lh; overflow:auto; }
+:is(.favorite-directory,.tag-parent) .code-preview { position:static; display:block; min-height:1lh; max-height:18lh; overflow:auto; }
 .attachment-directory summary { width:fit-content; max-width:100%; padding:3px 5px; border-radius:4px; cursor:pointer; overflow-wrap:anywhere; }
 .attachment-directory summary::marker, .attachment-directory summary small { color:var(--muted); }
 .attachment-directory summary:hover { background:var(--hover); }
@@ -538,6 +570,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .markdown-blocks hr { border:0; border-block-start:1px solid var(--widget-border); margin-block:.7em; }
 .markdown-blocks blockquote, .row .row-inner .markdown-quote { padding-inline-start:10px; border-inline-start:2px solid var(--ring); color:var(--muted); }
 .markdown pre { max-width:100%; overflow-x:auto; margin-inline:0; padding:13px 15px; background:var(--fence-bg); border-radius:6px; white-space:pre; tab-size:2; font:.875rem/1.62 var(--mono); }
+.markdown pre.source-code-block { margin:0; }
 .markdown pre code { padding:0; background:transparent; font:inherit; }
 .markdown-table { max-width:100%; overflow-x:auto; }
 .block-table { min-width:0; margin-block:3px; }
@@ -571,28 +604,55 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .unresolved-mention { color:var(--warning); text-decoration:underline dashed; text-underline-offset:.19em; }
 .ref-sources { margin:5px 0 7px; padding-left:7px; border-left:2px solid var(--line); }
 .ref-sources .result { padding:3px 6px; }
-.row-inner:has(> .reference-count) { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.5rem; }
-.row-inner:has(> .reference-count) > :first-child { min-width:0; max-width:100%; }
-.row-inner:has(> .reference-count) > :is(.read-line,.writing):first-child { width:fit-content; }
-.row-inner:has(> .reference-count) > :not(:first-child,.reference-count) { flex-basis:100%; min-width:0; }
-.reference-count { display:inline-flex; align-items:center; gap:3px; min-height:var(--row-height); padding:0 4px;
+.row-inner:has(> :is(.reference-count,.reference-path)) { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.5rem; }
+.row-inner:has(> :is(.reference-count,.reference-path)) > :first-child { min-width:0; max-width:100%; }
+.row-inner:has(> :is(.reference-count,.reference-path)) > :is(.read-line,.writing):first-child { width:fit-content; }
+.row-inner:has(> :is(.reference-count,.reference-path)) > :not(:first-child,.reference-count,.reference-path) { flex-basis:100%; min-width:0; }
+.row-inner:has(> .reference-path) > :is(.block-table,.code-block) { flex-basis:100%; }
+.reference-count { display:inline-grid; place-items:center; min-width:var(--row-height); min-height:var(--row-height); padding:0 4px;
   color:var(--muted); font:500 .78rem/1 var(--sans); font-variant-numeric:tabular-nums; }
-.reference-count svg { width:14px; height:14px; }
-.reference-count:is(:hover,[aria-expanded=true]) { color:var(--link); background:var(--hover); }
-.reference-inset {
-  margin:4px 0 10px calc(min(var(--depth),12) * var(--indent) + var(--marker));
-  padding:5px 8px 5px calc(var(--indent) - var(--marker) / 2 + 8px); min-width:0;
-  background:color-mix(in srgb,var(--bullet) 6%,var(--editor-background)); border-inline-start:1px solid var(--guide);
+.reference-count:is(:hover,[aria-expanded=true]) {
+  color:color-mix(in srgb,var(--chart-orange) 72%,var(--ink)); background:color-mix(in srgb,var(--chart-orange) 12%,transparent);
 }
-.zoom-root + .reference-inset { margin:-7px 0 14px 2px; }
-.reference-source { display:block; min-width:0; }
+.reference-inset {
+  position:relative; min-width:0; margin-inline-start:var(--offset);
+  --reference-guide:color-mix(in srgb,var(--chart-orange) 72%,transparent);
+}
+.zoom-root:has(+ .reference-inset), .editor-workbench > .scroller .zoom-root:has(+ .reference-inset) { margin-bottom:4px; }
+.zoom-root + .reference-inset { margin-bottom:12px; }
+.reference-source { display:block; position:relative; min-width:0; padding-inline-start:var(--indent); }
+.reference-source::before, .reference-source::after {
+  content:''; position:absolute; pointer-events:none; inset-inline-start:calc(var(--marker) / 2 - var(--guide-width) / 2);
+}
+.reference-source::before { inset-block:0; border-inline-start:var(--guide-width) solid var(--reference-guide); }
+.reference-source:last-child::before { height:calc(var(--row-height) / 2); }
+.reference-source::after { top:calc(var(--row-height) / 2); width:calc(var(--indent) - 7px); border-top:var(--guide-width) solid var(--reference-guide); }
 .reference-frame { display:block; height:auto; container-type:normal; }
 .reference-frame .scroller { background:transparent; overflow:visible; }
 .reference-frame #page { width:auto; max-width:none; padding:0; margin:0; }
+.reference-frame .row.root { --bullet:var(--chart-orange); }
+.reference-frame .row.root > .zoom-marker { color:var(--bullet); }
 .reference-frame .disclose { opacity:1; }
-.reference-frame .disclose svg { background:transparent; }
+.reference-path { display:inline-flex; align-items:center; gap:4px; min-width:0; max-width:100%; color:var(--muted); font:400 .75rem/1.5 var(--sans); }
+.reference-path > svg { width:12px; height:12px; }
+.reference-path > button { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.reference-path > button:hover { color:var(--ink); text-decoration:underline; text-underline-offset:2px; }
 #block-picker { position:fixed; z-index:8; width:min(340px,calc(100vw - 12px)); overflow-y:auto; overscroll-behavior:contain; }
 #block-picker [aria-selected="true"] { background:var(--suggest-selection); }
+#caret-menu { position:fixed; inset:auto; margin:0; width:248px; max-width:calc(100vw - 12px); padding:0; overscroll-behavior:contain; }
+.slash-heading,.slash-hints { display:flex; align-items:center; gap:7px; padding:8px 11px; }
+.slash-heading { border-bottom:1px solid var(--line); font-size:.8rem; font-weight:600; }
+.slash-heading b { border-radius:4px; padding:0 5px; background:var(--menu-selection); color:var(--link); font-family:var(--mono); }
+.slash-heading small { margin-left:auto; color:var(--muted); font:400 .7rem var(--mono); }
+#slash-options { padding:5px; }
+#slash-options:empty { display:none; }
+#slash-options [aria-selected="true"] { background:var(--menu-selection); color:var(--link); }
+#slash-options button span { margin-left:auto; visibility:hidden; }
+#slash-options [aria-selected="true"] span { visibility:visible; }
+.slash-hints { gap:12px; flex-wrap:wrap; background:var(--field); border-top:1px solid var(--line); font-size:.7rem; color:var(--muted); }
+.slash-hints kbd { padding:1px 3px; font-size:inherit; }
+.slash-empty { padding:10px 12px; color:var(--muted); font-size:.82rem; }
+@media (pointer:coarse) { #slash-options button { min-height:44px; } }
 .no-ref-results { padding:7px; color:var(--muted); font-size:.85rem; }
 .inline-image { display: inline-block; max-width: min(100%, 380px); max-height: 220px; vertical-align: middle; border-radius: 4px; }
 .code-block { margin:4px 0 6px; padding:13px 15px 5px; border-radius:6px; background:var(--fence-bg); }
@@ -608,8 +668,11 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .sql-literal { color:color-mix(in srgb, var(--chart-orange) 60%, var(--ink)); }
 .sql-comment { color:var(--muted); }
 @media (forced-colors:none) {
-  .code-preview:has(code:not(:empty)):not(:has(+ .code-editor:focus)) { display:block; }
-  .code-preview:has(code:not(:empty)) + .code-editor:not(:focus) { color:transparent; }
+  .code-body > .code-preview:has(code:not(:empty)) { display:block; }
+  .code-preview:has(code:not(:empty)) + .code-editor { color:transparent; caret-color:var(--ink); }
+  .code-preview:has(code:not(:empty)) + .code-editor::selection {
+    color:transparent; background:color-mix(in srgb, Highlight 35%, transparent);
+  }
 }
 .code-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); }
 .code-language { width:15ch; min-width:0; padding:1px 0; border:0; border-radius:2px; background:transparent; font:.75rem/1.4 var(--mono); }
@@ -654,6 +717,65 @@ label .field { margin: 5px 0 12px; }
 .result span { min-width: 0; overflow-wrap: anywhere; }
 .result small { display: block; font-size: .76rem; }
 .option svg, .result svg { width: 15px; height: 15px; color: var(--muted); }
+.search-brand, .search-escape { display:none; }
+dialog:has(.branch-search) { width:min(588px,94vw); max-height:88dvh; padding:0; border-radius:14px; }
+dialog[open]:has(.branch-search), dialog:has(.branch-search) #dialog-body, .branch-search {
+  display:flex; flex-direction:column; min-height:0;
+}
+dialog:has(.branch-search) .dialog-bar {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 8px; margin:0;
+  padding:14px 20px 10px; background:var(--side-paper);
+}
+dialog:has(.branch-search) .dialog-bar h2 { grid-row:2; grid-column:1/-1; font:normal 1.85rem/1.15 var(--display); letter-spacing:-.035em; }
+dialog:has(.branch-search) .dialog-bar .icon-btn { grid-area:1/2; width:auto; min-width:30px; }
+dialog:has(.branch-search) .dialog-bar .icon-btn > i { display:none; }
+dialog:has(.branch-search) .search-brand { display:flex; align-items:center; gap:8px; font-size:.76rem; color:var(--muted); }
+.search-brand b { font-weight:600; color:var(--ink); }
+.search-brand i { display:grid; place-items:center; width:23px; height:23px; border-radius:6px; background:var(--accent); color:var(--on-accent); }
+.search-brand svg { width:15px; height:15px; }
+dialog:has(.branch-search) .search-escape, .search-footer kbd {
+  display:inline-block; padding:2px 5px; border:1px solid var(--widget-border); border-radius:4px;
+  background:var(--field); color:var(--muted); font:.69rem/1.35 var(--mono);
+}
+.branch-search-field { display:flex; align-items:center; padding:0 20px 16px; position:relative; background:var(--side-paper); }
+.branch-search-field svg { position:absolute; left:31px; width:17px; height:17px; color:var(--accent); pointer-events:none; }
+.branch-search-field input { min-width:0; width:100%; padding:8px 12px 8px 36px; border:1px solid var(--input-border); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; font-size:1rem; }
+.search-counts, .search-footer { display:flex; align-items:center; gap:12px; color:var(--muted); border-top:1px solid var(--line); }
+.search-counts { justify-content:space-between; padding:12px 20px 8px; font:.71rem/1.4 var(--mono); }
+.search-counts span:first-child { text-transform:uppercase; font-weight:600; letter-spacing:.1em; }
+.search-groups { min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 12px 12px; }
+.search-groups summary {
+  display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:5px;
+  cursor:pointer; font-size:.85rem; font-weight:600; overflow-wrap:anywhere; list-style:none;
+}
+.search-groups summary::-webkit-details-marker { display:none; }
+.search-groups summary:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }
+.search-groups summary:hover { background:var(--hover); }
+.search-groups summary > svg { width:12px; height:12px; color:var(--muted); transform:rotate(-90deg); }
+.search-groups details[open] > summary > svg { transform:none; }
+.search-folder svg { width:16px; height:16px; color:var(--accent); }
+.search-folder svg:last-child, .search-groups details[open] .search-folder svg:first-child { display:none; }
+.search-groups details[open] .search-folder svg:last-child { display:block; }
+.search-groups summary small { margin-left:auto; color:var(--muted); font:.71rem var(--mono); }
+.search-children { border-left:1px solid var(--widget-border); padding-left:10px; margin:0 2px 4px 14px; }
+.search-parent { margin:4px 8px 2px; font-size:.72rem; color:var(--muted); overflow-wrap:anywhere; }
+.search-children .result { gap:8px; min-height:30px; font-size:.84rem; padding:5px 8px; line-height:1.4; }
+.search-children .nested-match { margin-left:10px; width:calc(100% - 10px); }
+.search-children .result[aria-current="true"] { background:color-mix(in srgb,var(--menu-selection) 55%,var(--surface)); }
+.search-children mark {
+  color:var(--search-match-ink); background:var(--search-match-bg); font-weight:600;
+  border-radius:2px; box-shadow:inset 0 -1px var(--search-match-edge);
+}
+.search-enter { display:none; margin-left:auto; }
+.result[aria-current="true"] .search-enter { display:block; }
+.search-children .search-enter svg { width:13px; height:13px; color:var(--accent); }
+.search-empty { margin:10px 8px; font-size:.87rem; }
+.search-footer { flex-wrap:wrap; padding:10px 18px; background:var(--side-paper); font-size:.72rem; }
+.search-footer span { display:inline-flex; align-items:center; gap:5px; }
+.search-footer code { margin-left:auto; font:.7rem var(--mono); }
+@media (pointer:coarse) {
+  .search-groups summary, .search-children .result, dialog:has(.branch-search) .dialog-bar .icon-btn { min-height:44px; }
+}
 .shortcut { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
 kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); border-radius: 4px; white-space: nowrap; }
 .task-outline, .task-outline ul { margin:0; padding:0; list-style:none; }
@@ -672,7 +794,7 @@ kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); bord
 .task-results [data-task-source] { --depth:calc(var(--group-depth) + var(--task-depth)); }
 .task-label { cursor:text; }
 .task-source { flex:0 1 auto; max-width:30%; padding:0 4px; line-height:var(--row-height); font-size:.75rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tag-group > h2 { font-size: .95rem; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin: 16px 0 5px; }
+.tag-parent .read-line:empty::before { content:none; }
 .tag-group + .tag-group { margin-top: 22px; }
 .home-view article { --column:1120px; --gutter:clamp(19px,2.6vw,46px); padding-block:clamp(20px,2.4vw,36px) 36px; }
 .home-view .scroller { container-type:inline-size; }
@@ -793,19 +915,40 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
   :root { --indent: 19px; --gutter: 19px; }
   .bar-inner { min-height: 49px; gap: 0; }
   article { padding-block: 26px 40px; }
-  .row { --offset: calc(min(var(--depth), 5) * var(--indent)); }
+  .row, .reference-inset { --offset:calc(min(var(--depth),5) * var(--indent)); }
   .top-actions { gap: 0; }
-  #breadcrumbs button, #breadcrumbs span { max-width: min(11em, 48vw); }
+  #breadcrumbs button, #breadcrumbs [aria-current] { max-width: min(11em, 48vw); }
   .toast { width: max-content; max-width: 92vw; }
 }
 @container (max-width:480px) {
-  .row { --offset:calc(min(var(--depth),5) * var(--indent)); }
+  .row, .reference-inset { --offset:calc(min(var(--depth),5) * var(--indent)); }
 }
 @container (max-width:280px) {
-  .row { --offset:calc(min(var(--depth),2) * var(--indent)); }
+  .row, .reference-inset { --offset:calc(min(var(--depth),2) * var(--indent)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background-color .1s; }
+  ::view-transition { pointer-events:none; }
+  ::view-transition-group(root) { animation:none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:160ms; }
+
+  :where(dialog, .popover, .attachment-preview, .toast), dialog::backdrop {
+    transition:opacity 130ms ease, display 130ms allow-discrete, overlay 130ms allow-discrete;
+  }
+  details::details-content {
+    transition:opacity 130ms ease, content-visibility 130ms allow-discrete;
+  }
+  :where(dialog:not([open]), [popover]:not(:popover-open), .popover[hidden], .toast[hidden]),
+  dialog:not([open])::backdrop, details:not([open])::details-content {
+    opacity:0; pointer-events:none; interactivity:inert;
+  }
+  @starting-style {
+    :where(dialog[open], [popover]:popover-open, .popover:not([popover],[hidden]), .toast:not([hidden])),
+    dialog[open]::backdrop { opacity:0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation:none; }
 }
 </style>
 </head>
@@ -921,6 +1064,15 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
             <label><span><i data-icon="file"></i>Node type</span><select name="type"><option value="text">Text</option><option value="quote">Quote</option><option value="code">Fenced code</option><option value="table">Table</option></select></label>
             <label hidden><span><i data-icon="text"></i>Language</span><input name="language" placeholder="Plain text" spellcheck="false" autocomplete="off"></label>
           </fieldset>
+          <fieldset id="progress-fields" aria-label="Task progress">
+            <label><span><i data-icon="lucide-chart-no-axes-column"></i>Show progress bar</span><input name="enabled" type="checkbox"></label>
+            <label><span>Apply to</span><select name="scope">
+              <option value="branch">This item and all descendants</option>
+              <option value="item">This item only</option>
+              <option value="descendants">Descendants only</option>
+            </select></label>
+            <small hidden>Enabled by a parent item</small>
+          </fieldset>
           <details class="inspector-metadata" open><summary>Metadata</summary>
             <dl><dt>Parent</dt><dd id="inspector-parent"></dd><dt>Outline level</dt><dd id="inspector-level"></dd>
               <dt>Direct children</dt><dd id="inspector-children"></dd><dt>Block ID</dt><dd><code id="inspector-id"></code></dd></dl>
@@ -934,11 +1086,25 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
       <footer class="statusbar"><span class="save-status" id="save-status" role="status"></span><span id="word-count"></span></footer>
     </main>
   </div>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-bar"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close-dialog" aria-label="Close dialog"><i data-icon="close"></i></button></div><div id="dialog-body"></div></dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-bar">
+      <span class="search-brand"><i data-icon="tree"></i><b>Nestline</b><span aria-hidden="true">/</span> Workspace search</span>
+      <h2 id="dialog-title"></h2>
+      <button class="icon-btn" data-action="close-dialog" aria-label="Close dialog"><i data-icon="close"></i><kbd class="search-escape">esc</kbd></button>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
   <input type="file" id="asset-input" hidden>
   <input type="file" id="file-input" accept=".outline,.txt,.json,text/plain,application/json" multiple hidden>
   <div id="block-picker" class="popover" role="listbox" aria-label="Link to a bullet" hidden></div>
+  <div id="caret-menu" class="popover" popover="manual">
+    <div class="slash-heading"><b aria-hidden="true">/</b> Block commands <small role="status"></small></div>
+    <div id="slash-options" role="listbox" aria-label="Block commands"></div>
+    <div class="slash-empty" hidden>No matching commands</div>
+    <div class="slash-hints"><span><kbd>↑</kbd> <kbd>↓</kbd> Select</span><span><kbd>↵</kbd> Run</span><span><kbd>Esc</kbd> Dismiss</span></div>
+  </div>
   <div id="task-status-menu" class="popover" popover="auto" role="menu" aria-label="Task status"></div>
+  <div id="item-actions" class="popover" popover="auto" role="menu" aria-label="Item actions"></div>
   <input type="file" id="folder-input" webkitdirectory multiple hidden>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript>Enable JavaScript to edit outlines in Nestline.</noscript>
@@ -1123,9 +1289,16 @@ function parse(lines, tabSize = 2) {
   for (let index = nodes.length - 1; index >= 0; index--) {
     const node = nodes[index];
     node.end = Math.max(node.bodyEnd, node.children.at(-1)?.end ?? node.line);
-    node.count = node.children.reduce((sum, child) => sum + child.count + 1, 0);
-    node.openDescendants = node.children.reduce((sum, child) =>
-      sum + child.openDescendants + Number(child.state === 'todo' || child.state === 'progress'), 0);
+    node.count = 0;
+    node.openDescendants = 0;
+    node.doneDescendants = 0;
+    node.cancelledDescendants = 0;
+    for (const child of node.children) {
+      node.count += child.count + 1;
+      node.openDescendants += child.openDescendants + Number(child.state === 'todo' || child.state === 'progress');
+      node.doneDescendants += child.doneDescendants + Number(child.state === 'done');
+      node.cancelledDescendants += child.cancelledDescendants + Number(child.state === 'cancelled');
+    }
   }
   return { nodes, roots, byLine, fences, fenceByLine };
 }
@@ -1650,6 +1823,430 @@ function openIconPicker(dialog, showDialog, selected, onPick) {
 module.exports = {openIconPicker, searchIcons};
 
 },
+"web/branch-search": function(module, require, exports) {
+'use strict';
+
+const {rankedOutlineSearch} = require("src/search-model");
+const {label} = require("src/references");
+const {escapeHtml} = require("web/inline");
+const {icon} = require("web/icons");
+
+function groupMatches(root, outline, matches) {
+  const groups = new Map();
+  for (const node of matches) {
+    const block = outline.starts.get(node.line);
+    const system = root.systems.get(block.id);
+    // Generated navigation nodes have no source outline. A day, user node,
+    // or Scratch heading still belongs with the entries stored beneath it.
+    const file = system && !system.original ? root : root.origins.get(block.id).file;
+    let group = groups.get(file.id);
+    if (!group) {
+      const heading = outline.tree.byLine.get(outline.positions.get(root.sections.get(file.id)));
+      group = {heading, name:heading ? label(heading.label) : 'Workspace', hits:[]};
+      groups.set(file.id,group);
+    }
+    group.hits.push({node, block});
+  }
+  const workspace = groups.get(root.id);
+  groups.delete(root.id);
+  return workspace ? [...groups.values(),workspace] : [...groups.values()];
+}
+
+function groupRows(group, pattern) {
+  let previousParent;
+  return group.hits.map(({node,block}) => {
+    const parts = [];
+    for (let p = node === group.heading ? null : node.parent; p && p !== group.heading; p = p.parent) {
+      parts.push(label(p.label) || 'Empty item');
+    }
+    const parentPath = parts.reverse().join(' › ');
+    const context = parentPath && previousParent !== node.parent ?
+      '<div class="search-parent">' + escapeHtml(parentPath) + '</div>' : '';
+    previousParent = node.parent;
+    const title = label(node.label) || 'Empty item';
+    const highlighted = pattern ? title.split(pattern).map((text,i) =>
+      i % 2 ? '<mark>' + escapeHtml(text) + '</mark>' : escapeHtml(text)).join('') : escapeHtml(title);
+    const glyph = node.task ? ({todo:'lucide-square',progress:'lucide-square-dot',done:'checkSquare',cancelled:'lucide-square-x'})[node.state] :
+      node.children.length ? 'tree' : 'lucide-dot';
+    return context + '<button type="button" class="result' + (parentPath ? ' nested-match' : '') +
+      '" data-search-block="' + escapeHtml(block.id) + '" aria-label="' +
+      escapeHtml([title,group.name,parentPath].filter(Boolean).join(', ')) + '">' +
+      icon(glyph) + '<span>' + highlighted + '</span><span class="search-enter">' + icon('lucide-corner-down-left') + '</span></button>';
+  }).join('');
+}
+
+function openBranchSearch(dialog, showDialog, getWorkspace) {
+  showDialog('Browse by branch', '<div class="branch-search"><label class="branch-search-field">' + icon('search') +
+    '<input id="query" aria-label="Search outline items" placeholder="Find an item or use parent &gt; child" autocomplete="off" spellcheck="false"></label>' +
+    '<div class="search-counts" role="status"><span></span><span></span></div>' +
+    '<div id="results" class="search-groups"></div><footer class="search-footer">' +
+    '<span><kbd>↑ ↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><code>parent &gt; child</code></footer></div>');
+  const browser = dialog.querySelector('.branch-search'), input = browser.querySelector('input');
+  const results = browser.querySelector('#results'), counts = browser.querySelector('.search-counts');
+  const visibleHit = 'details[open] .result';
+  let groups, pattern, selected;
+
+  function select(hit) {
+    selected?.removeAttribute('aria-current');
+    selected = hit;
+    selected?.setAttribute('aria-current','true');
+  }
+
+  function populate(details) {
+    const list = details.querySelector('.search-children');
+    if (!list.hasChildNodes()) list.innerHTML = groupRows(groups[details.dataset.group],pattern);
+  }
+
+  function refresh() {
+    const {root,outline} = getWorkspace();
+    const {keywords,tiers} = rankedOutlineSearch(outline.tree.nodes,input.value);
+    const matches = tiers.flatMap(tier => tier.nodes);
+    groups = groupMatches(root,outline,matches);
+    const alternatives = [...keywords].sort((a,b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    pattern = alternatives.length ? new RegExp('(' + alternatives.join('|') + ')','igu') : null;
+    counts.firstElementChild.textContent = groups.length + (groups.length === 1 ? ' outline' : ' outlines');
+    counts.lastElementChild.textContent = matches.length + (matches.length === 1 ? ' match' : ' matches');
+    const searching = !!input.value.trim();
+    results.innerHTML = groups.map((group,i) =>
+      '<details data-group="' + i + '"' + (searching || i === 0 ? ' open' : '') + '><summary>' +
+        icon('down') + '<span class="search-folder">' + icon('folder') + icon('lucide-folder-open') + '</span><span>' +
+        escapeHtml(group.name) + '</span><small>' + group.hits.length + '</small></summary><div class="search-children"></div></details>'
+    ).join('') || '<p class="search-empty">No matching items.</p>';
+    for (const details of results.querySelectorAll('details[open]')) populate(details);
+    results.scrollTop = 0;
+    select(results.querySelector(visibleHit));
+  }
+
+  results.addEventListener('toggle', event => {
+    const details = event.target;
+    if (details.open) populate(details);
+    if (!selected?.closest('details')?.open) select(results.querySelector(visibleHit));
+  },true);
+  results.addEventListener('focusin',event => select(event.target.closest('.result')));
+  input.onfocus = () => select(results.querySelector(visibleHit));
+  input.oninput = refresh;
+  browser.onkeydown = event => {
+    if (event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    const {key,target} = event;
+    if (target === input && key === 'Enter') {
+      event.preventDefault();
+      selected?.click();
+      return;
+    }
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const forward = key === 'ArrowDown';
+    if (target === input) {
+      const first = results.querySelector(visibleHit) || results.querySelector('summary');
+      if (forward) first?.focus();
+      return;
+    }
+    const stops = [...results.querySelectorAll('summary, ' + visibleHit)];
+    const index = stops.indexOf(target);
+    if (index !== -1) (stops[index + (forward ? 1 : -1)] || (forward ? target : input)).focus();
+  };
+  refresh();
+}
+
+module.exports = {openBranchSearch};
+
+},
+"web/item-actions": function(module, require, exports) {
+'use strict';
+
+function positionMenu(menu, box) {
+  const viewport = window.visualViewport;
+  const left = (viewport?.offsetLeft || 0) + 6, top = (viewport?.offsetTop || 0) + 6;
+  const right = left + (viewport?.width || innerWidth) - 12, bottom = top + (viewport?.height || innerHeight) - 12;
+  if (box.bottom < top || box.top > bottom || box.right < left || box.left > right) return false;
+  const below = bottom - box.bottom - 4, above = box.top - top - 4;
+  menu.style.maxHeight = Math.max(below, above, 80) + 'px';
+  const y = menu.offsetHeight <= below || below >= above ? box.bottom + 4 : box.top - 4 - menu.offsetHeight;
+  menu.style.top = Math.max(top, Math.min(y, bottom - menu.offsetHeight)) + 'px';
+  menu.style.left = Math.max(left, Math.min(box.left, right - menu.offsetWidth)) + 'px';
+  return true;
+}
+
+function trackMenuPosition(anchor, position, signal) {
+  const options = {passive:true, signal};
+  window.addEventListener('resize',position,options);
+  window.visualViewport?.addEventListener('resize',position,options);
+  window.visualViewport?.addEventListener('scroll',position,options);
+  for (let root = anchor.getRootNode(); root; root = root.host?.getRootNode()) {
+    root.addEventListener('scroll',position,{...options,capture:true});
+  }
+}
+
+// Each editor owns its popover, including editors inside shadow roots.
+function createItemActions(menu) {
+  let anchor, listeners;
+
+  function close() {
+    if (anchor) menu.hidePopover();
+  }
+
+  function position() {
+    if (!anchor) return;
+    if (!anchor.isConnected || !anchor.getClientRects().length) return close();
+    if (!positionMenu(menu,anchor.getBoundingClientRect())) close();
+  }
+
+  function show(trigger, html) {
+    close();
+    anchor = trigger;
+    menu.innerHTML = html;
+    menu.setAttribute('aria-label','Item actions');
+    for (const button of menu.querySelectorAll('button')) {
+      button.setAttribute('role','menuitem');
+      button.tabIndex = -1;
+    }
+    anchor.setAttribute('data-item-actions-open','');
+    menu.showPopover({source:anchor});
+    position();
+    if (!anchor) return;
+    menu.querySelector('button').focus({preventScroll:true});
+    listeners = new AbortController();
+    trackMenuPosition(anchor,position,listeners.signal);
+  }
+
+  function switchGroup(group) {
+    const home = menu.querySelector('[data-item-home]');
+    const panel = menu.querySelector('[data-item-panel="' + group + '"]');
+    const trigger = home.querySelector('[data-item-group="' + group + '"]');
+    const entering = !home.hidden;
+    home.hidden = entering;
+    panel.hidden = !entering;
+    trigger.setAttribute('aria-expanded',String(entering));
+    menu.setAttribute('aria-label',entering ? trigger.textContent : 'Item actions');
+    menu.scrollTop = 0;
+    position();
+    (entering ? panel.querySelector('[data-item-back]') : trigger).focus({preventScroll:true});
+  }
+
+  menu.addEventListener('beforetoggle', event => {
+    if (event.newState === 'closed') {
+      anchor?.removeAttribute('data-item-actions-open');
+      listeners?.abort();
+      anchor = null;
+    }
+  });
+  menu.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const group = button.dataset.itemGroup || button.dataset.itemBack;
+    if (group) {
+      event.stopPropagation();
+      switchGroup(group);
+    } else {
+      // The editor's existing action dispatcher handles the originating button.
+      close();
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    event.stopPropagation();
+    const group = event.target.closest('[data-item-panel]')?.dataset.itemPanel;
+    if ((event.key === 'Escape' || event.key === 'ArrowLeft') && group) {
+      event.preventDefault(); switchGroup(group);
+    } else if (event.key === 'ArrowRight' && event.target.dataset.itemGroup) {
+      event.preventDefault(); switchGroup(event.target.dataset.itemGroup);
+    } else if (event.key === 'Escape' || event.key === 'Tab') {
+      const origin = anchor;
+      close();
+      (origin.closest('.zoom-root') || origin).focus({preventScroll:true});
+      if (event.key === 'Escape') event.preventDefault();
+    } else {
+      const items = [...menu.querySelectorAll('button')].filter(button => !button.closest('[hidden]'));
+      const index = items.indexOf(event.target);
+      const next = {ArrowDown:index + 1, ArrowUp:index - 1, Home:0, End:items.length - 1}[event.key];
+      if (next !== undefined) {
+        event.preventDefault(); items[(next + items.length) % items.length].focus();
+      }
+    }
+  });
+  return {show, close};
+}
+
+module.exports = {createItemActions, positionMenu, trackMenuPosition};
+
+},
+"web/caret-menu": function(module, require, exports) {
+'use strict';
+
+const {icon} = require("web/icons");
+const {positionMenu,trackMenuPosition} = require("web/item-actions");
+
+const commands = {
+  checkbox:['Add checkbox','square-check','todo task checklist'],
+  uncheck:['Remove checkbox','square','todo task checklist'],
+  quote:['Turn into quote','quote','blockquote format'],
+  text:['Turn into text','pilcrow','plain remove quote'],
+  code:['Insert code block','code','snippet fence'],
+  favorite:['Add to favorites','star','pin bookmark save favourite'],
+  unfavorite:['Remove from favorites','star','unpin bookmark favourite'],
+  indent:['Indent branch','list-indent-increase','nest'],
+  outdent:['Outdent branch','list-indent-decrease','unnest'],
+  duplicate:['Duplicate branch','copy','clone copy']
+};
+
+function createCaretMenu(menu, {available, execute, saveText}) {
+  const list = menu.querySelector('[role=listbox]'), count = menu.querySelector('[role=status]');
+  let draft;
+
+  function close(keepText = false) {
+    if (!draft) return;
+    const {field,listeners} = draft;
+    draft = null;
+    listeners.abort();
+    if (menu.matches(':popover-open')) menu.hidePopover();
+    for (const attr of ['aria-controls','aria-autocomplete','aria-activedescendant']) field.removeAttribute(attr);
+    if (keepText && field.isConnected) saveText(field);
+  }
+
+  function query() {
+    const {field,prefix,suffix} = draft, value = field.value, end = value.length - suffix.length;
+    const start = prefix.length + 1;
+    if (!value.startsWith(prefix + '/') || !value.endsWith(suffix) || field.selectionStart < start ||
+        field.selectionEnd > end || field.selectionStart !== field.selectionEnd) return null;
+    return value.slice(start,end);
+  }
+
+  function position() {
+    if (!draft) return;
+    const {field,prefix} = draft;
+    if (!field.isConnected) return close();
+    // Measuring the slash itself also works at a wrap boundary or after an atomic reference.
+    const range = document.createRange();
+    range.setStart(...field.point(prefix.length,'start'));
+    range.setEnd(...field.point(prefix.length+1,'end'));
+    const box = Array.from(range.getClientRects()).find(rect=>rect.width && rect.height) || field.getBoundingClientRect();
+    const clip = field.closest('#scroller').getBoundingClientRect();
+    if (box.bottom < clip.top || box.top > clip.bottom || !positionMenu(menu,box)) close(true);
+  }
+
+  function highlight() {
+    const {field,matches,active} = draft;
+    for (const [i,option] of Array.from(list.children).entries()) option.setAttribute('aria-selected',String(i===active));
+    if (matches.length) {
+      const selected = list.children[active];
+      field.setAttribute('aria-activedescendant',selected.id);
+      if (selected.offsetTop < menu.scrollTop || selected.offsetTop + selected.offsetHeight > menu.scrollTop + menu.clientHeight) {
+        selected.scrollIntoView({block:'nearest'});
+      }
+    } else field.removeAttribute('aria-activedescendant');
+  }
+
+  function filter(text) {
+    const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = draft.choices.filter(id => {
+      const [label,,aliases] = commands[id];
+      return words.every(word => (label.toLowerCase() + ' ' + aliases).includes(word));
+    });
+    draft.matches = matches; draft.active = 0;
+    list.innerHTML = matches.map(id => '<button type="button" role="option" tabindex="-1" id="slash-' + id + '" data-command="' + id + '">' +
+      icon('lucide-' + commands[id][1]) + commands[id][0] + '<span aria-hidden="true">↵</span></button>').join('');
+    menu.querySelector('.slash-empty').hidden = !!matches.length;
+    count.textContent = matches.length + (matches.length===1 ? ' match' : ' matches');
+    position();
+    if (draft) highlight();
+  }
+
+  function input(event) {
+    const field = event.target;
+    if (draft?.field === field) {
+      if (event.isComposing || field.composing) return true;
+      const text = query();
+      if (text !== null && !text.includes('\n')) {filter(text); return true;}
+      close();
+      return false;
+    }
+    if (event.inputType !== 'insertText' || !event.data?.startsWith('/') || event.isComposing ||
+        !field.matches('.writing:not([data-syntax]),.tag-input') || field.selectionStart !== field.selectionEnd) return false;
+    const cursor = field.selectionStart, start = cursor - event.data.length, value = field.value;
+    if (start < 0 || value[start] !== '/') return false;
+    const prefix = value.slice(0,start);
+    // A slash in a URL or in the outline's [/] task marker is literal syntax.
+    if (/\b(?:https?|file):[^\s]*$/i.test(prefix) || /^\s*(?:[-+*]\s+)?\[$/.test(prefix)) return false;
+    const choices = available(field);
+    if (!choices.length) return false;
+    const listeners = new AbortController(), {signal} = listeners;
+    draft = {field,prefix,suffix:value.slice(cursor),choices,listeners};
+    field.setAttribute('aria-autocomplete','list');
+    field.setAttribute('aria-controls',list.id);
+    menu.showPopover();
+    trackMenuPosition(field,position,signal);
+    document.addEventListener('selectionchange',() => {
+      if (!field.composing && query() === null) close(true);
+    },{signal});
+    field.addEventListener('focusout',()=>close(true),{signal});
+    // Preserve literal text if the user leaves the document with a query still open.
+    document.addEventListener('visibilitychange',()=>{if (document.hidden) close(true);},{capture:true,signal});
+    window.addEventListener('pagehide',()=>close(true),{capture:true,signal});
+    filter(value.slice(start+1,cursor));
+    return true;
+  }
+
+  function choose(id) {
+    if (!draft || !id) return;
+    const {field,prefix,suffix} = draft;
+    if (query() === null || !available(field).includes(id)) return close(true);
+    close();
+    field.setRangeText('',prefix.length,field.value.length-suffix.length,'end');
+    saveText(field);
+    execute(field,id);
+  }
+
+  function accept(field) {
+    if (!draft || draft.field !== field) return false;
+    choose(draft.matches[draft.active]);
+    return true;
+  }
+
+  function key(event) {
+    if (!draft || draft.field !== event.target) return false;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.key==='Tab' || event.key==='Enter' && event.shiftKey) {
+      // Modifier keys alone do not end the query (e.g. Shift to type a capital).
+      if (!['Control','Meta','Alt','Shift'].includes(event.key)) close(true);
+      return false;
+    }
+    if (event.key==='Escape') close(true);
+    else if (event.key==='Enter') accept(event.target);
+    else if (['ArrowDown','ArrowUp'].includes(event.key) && !event.shiftKey) {
+      const n = draft.matches.length;
+      if (n) {draft.active = (draft.active + (event.key==='ArrowDown' ? 1 : -1) + n) % n;highlight();}
+    } else return false;
+    event.preventDefault(); return true;
+  }
+
+  menu.addEventListener('pointerdown',event=>{if (event.target.closest('[role=option]')) event.preventDefault();});
+  menu.addEventListener('click',event=>{
+    event.stopPropagation();
+    choose(event.target.closest('[data-command]')?.dataset.command);
+  });
+  return {input, key, accept, close};
+}
+
+module.exports = {createCaretMenu};
+
+},
+"web/motion": function(module, require, exports) {
+'use strict';
+
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+// Keep focus, scroll and history changes together in the same navigation.
+function fadeView(update) {
+  if (!motion.matches || document.hidden || !document.startViewTransition) return update();
+  const transition = document.startViewTransition(update);
+  // Rapid navigation can skip a snapshot. Its update still runs in order.
+  transition.ready.catch(() => {});
+  return transition.updateCallbackDone;
+}
+
+module.exports = {fadeView};
+
+},
 "src/search-model": function(module, require, exports) {
 'use strict';
 const { label } = require("src/references");
@@ -1667,28 +2264,39 @@ function scopeTerms(query) {
   return terms;
 }
 
-function searchOutline(nodes, query) {
-  const terms = scopeTerms(query);
-  // An empty final scope lists descendants while the next term is being typed.
-  // Missing earlier scopes are incomplete queries, not global wildcards.
-  if (terms.length > 1 && terms.slice(0, -1).some(term => !term)) return [];
-  const text = new Map(nodes.map(node => [node, normalize(label(node.label))]));
-  let matches = nodes.filter(node => text.get(node).includes(terms[0]));
-  for (const term of terms.slice(1)) {
-    const parents = new Set(matches), descendants = new Set();
-    matches = [];
-    // Parsed nodes are in document order, with parents before children. Object
-    // identity keeps equally numbered lines in different files independent.
+function rankedOutlineSearch(nodes, query) {
+  const scopes = scopeTerms(query);
+  const keywords = [...new Set(scopes.pop().split(/\s+/u).filter(Boolean))];
+  if (scopes.includes('')) return {keywords, tiers:[]};
+  let candidates = nodes;
+  for (const scope of scopes) {
+    const parents = new Set(candidates.filter(node => normalize(label(node.label)).includes(scope)));
+    const descendants = new Set();
+    // Parents precede children. Node identity keeps scopes in their own files.
     for (const node of nodes) {
-      if (!parents.has(node.parent) && !descendants.has(node.parent)) continue;
-      descendants.add(node);
-      if (text.get(node).includes(term)) matches.push(node);
+      if (parents.has(node.parent) || descendants.has(node.parent)) descendants.add(node);
     }
+    candidates = [...descendants];
   }
-  return matches;
+  if (!keywords.length) return {keywords, tiers:candidates.length ? [{count:0,nodes:candidates}] : []};
+  const byCount = new Map();
+  for (const node of candidates) {
+    const blockText = normalize(label(node.label));
+    let count = 0;
+    for (const word of keywords) if (blockText.includes(word)) count++;
+    if (!count) continue;
+    if (!byCount.has(count)) byCount.set(count,[]);
+    byCount.get(count).push(node);
+  }
+  const tiers = [...byCount.keys()].sort((a,b) => b - a).map(count => ({count,nodes:byCount.get(count)}));
+  return {keywords, tiers};
 }
 
-module.exports = { scopeTerms, searchOutline };
+function searchOutline(nodes, query) {
+  return rankedOutlineSearch(nodes,query).tiers.flatMap(tier => tier.nodes);
+}
+
+module.exports = { scopeTerms, searchOutline, rankedOutlineSearch };
 
 },
 "src/tasks": function(module, require, exports) {
@@ -2199,7 +2807,7 @@ function renderMarkdown(value, block, actions, inlineOnly = false) {
 
 // Style the same tokens in the editor, retaining every source character so
 // selection, clipboard, undo and saved block offsets stay in Markdown units.
-function renderEditingMarkdown(value, inlineOnly = false) {
+function renderEditingMarkdown(value, inlineOnly = false, renderReference) {
   function children(raw, tokens, start = 0) {
     let html = escapeHtml(raw.slice(0,start)), offset = start;
     function append(child) {
@@ -2242,7 +2850,19 @@ function renderEditingMarkdown(value, inlineOnly = false) {
       const width = raw.match(/^\x60+/)[0].length;
       return punctuation(raw.slice(0,width)) + '<code>' + escapeHtml(raw.slice(width,-width)) + '</code>' + punctuation(raw.slice(-width));
     }
-    if (type === 'code') return '<span class="source-code-block">' + literal + '</span>';
+    if (type === 'code') {
+      const open = /^ {0,3}(`{3,}|~{3,})[^\n]*\n/.exec(raw);
+      const body = open && raw.slice(open[0].length);
+      const close = open && /(^|\n) {0,3}(`{3,}|~{3,})[ \t]*\n*$/.exec(body);
+      if (!close || !close[2].startsWith(open[1])) return '<span class="source-code-block">' + literal + '</span>';
+      const end = close.index + close[1].length;
+      // Marked can include the note's final newline in this token. Keep it
+      // outside the code box so prose typed after Shift+Enter lands there.
+      const trailingBreaks = body.slice(end).match(/\n*$/)[0];
+      const hidden = text => '<span hidden contenteditable="false">' + escapeHtml(text) + '</span>';
+      return '<pre class="source-code-block"><code>' + hidden(open[0]) + escapeHtml(body.slice(0,end)) +
+        hidden(body.slice(end,body.length - trailingBreaks.length)) + '</code></pre>' + trailingBreaks;
+    }
     if (type === 'strong' || type === 'em' || type === 'del' || type === 'presentation') {
       const width = type === 'presentation' ? raw.indexOf('>') + 1 : (type === 'strong' || raw.startsWith('~~') ? 2 : 1);
       const close = type === 'presentation' ? width + 1 : width;
@@ -2251,6 +2871,9 @@ function renderEditingMarkdown(value, inlineOnly = false) {
         '</' + tag + '>' + punctuation(raw.slice(-close));
     }
     if (type === 'table') return table(token);
+    if ((type === 'wiki' || type === 'ref') && renderReference) {
+      return '<span contenteditable="false" data-reference-source="' + literal + '">' + renderReference(token) + '</span>';
+    }
     const nested = token.tokens || token.items;
     const html = nested ? children(raw,nested,type === 'link' && raw.startsWith('[') ? 1 : 0) : literal;
     if (type === 'heading') return '<span class="source-heading source-h' + token.depth + '">' + html + '</span>';
@@ -2334,6 +2957,79 @@ function tableText({rows,align}) {
   return lines.join('\n');
 }
 
+const cellMarkers = new Map(Object.entries({strong:'**',b:'**',em:'*',i:'*',del:'~~',s:'~~'}));
+
+// Serialize clipboard content to the same inline Markdown the cell editor uses.
+// Punctuation from a text node stays literal, including wiki links and tags.
+function cellMarkdown(node) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    const text = node.parentElement.closest('pre') ? node.data : node.data.replace(/[ \t\r\n\f]+/g,' ');
+    return text.replace(/[\\`*_~\[\]<>#]|&(?=(?:#\d+|#x[\da-f]+|\w+);)/gi,'\\$&');
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return '';
+  const tag = node.localName;
+  if (tag === 'br') return '\n';
+  if (tag === 'code') {
+    const value = node.textContent;
+    if (!value) return '';
+    const width = (value.match(/`+/g) || []).reduce((max,run) => Math.max(max,run.length),0) + 1;
+    const fence = '`'.repeat(width);
+    const pad = /^`|`$/.test(value) || value.startsWith(' ') && value.endsWith(' ') && value.trim() ? ' ' : '';
+    return fence + pad + value + pad + fence;
+  }
+  const content = Array.from(node.childNodes,cellMarkdown).join('');
+  if (tag === 'a') {
+    const href = node.getAttribute('href')?.trim();
+    if (!href || /[\u0000-\u001f]/.test(href) ||
+        /^[a-z][\w+.-]*:/i.test(href) && !/^(?:https?:\/\/|mailto:)/i.test(href)) return content;
+    const destination = href.replace(/[<>\\]/g,encodeURIComponent);
+    const title = node.getAttribute('title')?.replace(/\s+/g,' ').replace(/["\\]/g,'\\$&');
+    return '[' + content + '](<' + destination + '>' + (title ? ' "' + title + '"' : '') + ')';
+  }
+  const marker = cellMarkers.get(tag);
+  if (marker) return content.replace(/^(\s*)(\S[\s\S]*?)(\s*)$/,(_,left,body,right) => left + marker + body + marker + right);
+  if (['kbd','mark','sub','sup','u'].includes(tag) && content) return '<' + tag + '>' + content + '</' + tag + '>';
+  return ['p','div','li','pre'].includes(tag) ? content + '\n' : content;
+}
+
+function clipboardTable(text, html) {
+  const source = text.replace(/\r\n?/g,'\n');
+  const token = markdownTable(source);
+  if (token) return token.raw.trimEnd();
+  // A clipboard can carry a rendered HTML fragment or the literal table markup.
+  const markup = /<table[\s>]/i.test(html) ? html : source.trimStart().startsWith('<') && source;
+  if (!markup || !/<table[\s>]/i.test(markup)) return;
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  const fragment = template.content, tables = fragment.querySelectorAll('table');
+  if (tables.length !== 1) return;
+  const table = tables[0];
+  for (const node of fragment.querySelectorAll('style,script,title')) node.remove();
+  table.remove();
+  if (fragment.textContent.trim() || !table.rows.length) return;
+
+  // Flatten merged cells into the native rectangular grid. Keep their contents
+  // at the top left and reserve the other positions before placing later cells.
+  const sourceRows = Array.from(table.rows), rows = sourceRows.map(() => []), align = [];
+  for (const [r,row] of sourceRows.entries()) {
+    let c = 0;
+    const groupLeft = row.parentElement.rows.length - row.sectionRowIndex;
+    for (const cell of row.cells) {
+      while (rows[r][c] !== undefined) c++;
+      const height = Math.min(cell.rowSpan || groupLeft,groupLeft);
+      const alignment = (cell.style.textAlign || cell.getAttribute('align') || '').toLowerCase();
+      for (let x = c; x < c + cell.colSpan; x++) {
+        for (let y = r; y < r + height; y++) rows[y][x] = '';
+        if (!align[x]) align[x] = /^(left|center|right)$/.test(alignment) ? alignment : null;
+      }
+      rows[r][c] = cellMarkdown(cell).trim();
+      c += cell.colSpan;
+    }
+  }
+  if (!align.length) return;
+  return tableText({rows:rows.map(row => Array.from(align,(_,c) => row[c] ?? '')),align});
+}
+
 function tableHTML(block, preview, readOnly = false) {
   const {rows,align} = tableData(block.text,block);
   function rowHTML(row,r) {
@@ -2352,7 +3048,7 @@ function tableHTML(block, preview, readOnly = false) {
     '<button data-action="table-remove-row" disabled>Remove row</button><button data-action="table-remove-column" disabled>Remove column</button></div></div>';
 }
 
-module.exports = {tableData, tableText, tableHTML};
+module.exports = {tableData, tableText, tableHTML, clipboardTable};
 
 },
 "web/markdown-field": function(module, require, exports) {
@@ -2360,16 +3056,30 @@ module.exports = {tableData, tableText, tableHTML};
 
 const {renderEditingMarkdown, escapeHtml} = require("web/inline");
 
+// References are atomic in the editor. Their visible labels may change when
+// a target is renamed, while all editing commands still use source offsets.
+function* sourceRuns(node) {
+  const raw = node.dataset?.referenceSource ?? (node.hidden ? node.textContent : node.nodeValue);
+  if (raw !== null) yield {node,raw};
+  else for (const child of node.childNodes) yield* sourceRuns(child);
+}
+
+function sourceText(node) {
+  let text = '';
+  for (const {raw} of sourceRuns(node)) text += raw;
+  return text;
+}
+
 // A single editable surface lets the browser lay out both the styled text and
 // the caret. The outline's editing commands address the underlying Markdown.
 class MarkdownField extends HTMLElement {
   markup(text) {
-    const html = this.dataset.syntax ? escapeHtml(text) : renderEditingMarkdown(text,this.inlineOnly);
+    const html = this.dataset.syntax ? escapeHtml(text) : renderEditingMarkdown(text,this.inlineOnly,this.renderReference);
     // Give a trailing newline a visible caret position on its empty last line.
     return text.endsWith('\n') ? html + '<br>' : html;
   }
 
-  get value() { return this.textContent; }
+  get value() { return sourceText(this); }
   set value(text) {
     this.innerHTML = this.markup(text);
   }
@@ -2381,13 +3091,24 @@ class MarkdownField extends HTMLElement {
     if (!selection.rangeCount || !this.contains(selection.anchorNode) || !this.contains(selection.focusNode)) {
       return this.lastSelection || [0,0];
     }
-    const range = document.createRange();
-    range.selectNodeContents(this);
-    range.setEnd(selection.anchorNode, selection.anchorOffset);
-    const anchor = range.toString().length;
+    const anchor = this.offsetAt(selection.anchorNode, selection.anchorOffset);
     if (selection.isCollapsed) return [anchor,anchor];
-    range.setEnd(selection.focusNode, selection.focusOffset);
-    return [anchor,range.toString().length];
+    return [anchor,this.offsetAt(selection.focusNode, selection.focusOffset)];
+  }
+
+  offsetAt(node, offset) {
+    const atom = (node.nodeType === Node.TEXT_NODE ? node.parentElement : node).closest('[data-reference-source]');
+    if (atom) {
+      node = atom;
+      offset = offset ? atom.dataset.referenceSource.length : 0;
+    } else if (node.nodeType !== Node.TEXT_NODE) {
+      offset = Array.from(node.childNodes).slice(0,offset).reduce((length,child) => length + sourceText(child).length,0);
+    }
+    while (node !== this) {
+      for (let prev = node.previousSibling; prev; prev = prev.previousSibling) offset += sourceText(prev).length;
+      node = node.parentNode;
+    }
+    return offset;
   }
 
   get selectionStart() { return Math.min(...this.offsets()); }
@@ -2397,12 +3118,15 @@ class MarkdownField extends HTMLElement {
     return anchor === focus ? 'none' : anchor > focus ? 'backward' : 'forward';
   }
 
-  point(offset) {
-    const walker = document.createTreeWalker(this,NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if (offset <= node.length) return [node,offset];
-      offset -= node.length;
+  point(offset, edge) {
+    for (const {node,raw} of sourceRuns(this)) {
+      if (offset <= raw.length) {
+        if (node.nodeType === Node.TEXT_NODE) return [node,offset];
+        const index = Array.prototype.indexOf.call(node.parentNode.childNodes,node);
+        const after = offset === raw.length || offset > 0 && (edge === 'end' || !edge && offset * 2 >= raw.length);
+        return [node.parentNode,index + Number(after)];
+      }
+      offset -= raw.length;
     }
     return [this,this.childNodes.length];
   }
@@ -2413,7 +3137,8 @@ class MarkdownField extends HTMLElement {
     start = Math.max(0,Math.min(start,end));
     const anchor = direction === 'backward' ? end : start, focus = direction === 'backward' ? start : end;
     this.lastSelection = [anchor,focus];
-    const first = this.point(anchor), last = anchor === focus ? first : this.point(focus);
+    const first = this.point(anchor,anchor === focus ? null : anchor < focus ? 'start' : 'end');
+    const last = anchor === focus ? first : this.point(focus,focus < anchor ? 'start' : 'end');
     this.selection.setBaseAndExtent(...first,...last);
   }
 
@@ -2430,6 +3155,7 @@ class MarkdownField extends HTMLElement {
   }
 
   format() {
+    if (this.composing) return;
     const html = this.markup(this.value);
     if (html === this.innerHTML) return;
     const focused = this.getRootNode().activeElement === this;
@@ -2441,14 +3167,15 @@ class MarkdownField extends HTMLElement {
 
 customElements.define('markdown-field',MarkdownField);
 
-function createMarkdownField(inlineOnly = false) {
+function createMarkdownField(inlineOnly, renderReference) {
   const field = document.createElement('markdown-field');
   field.inlineOnly = inlineOnly;
+  field.renderReference = renderReference;
   field.contentEditable = 'plaintext-only';
   field.setAttribute('role','textbox');
   field.setAttribute('aria-multiline','true');
-  field.addEventListener('input', event => { if (!event.isComposing) field.format(); });
-  field.addEventListener('compositionend', () => field.format());
+  field.addEventListener('compositionstart', () => { field.composing = true; });
+  field.addEventListener('compositionend', () => { field.composing = false; field.format(); });
   field.addEventListener('focusout', () => { field.lastSelection = field.offsets(); });
   return field;
 }
@@ -2643,6 +3370,10 @@ function validProperties(props) {
   if (props.task !== undefined && (!ownObject(props.task) || !model.TASK_STATES.includes(props.task.state) ||
       fields.some(key => props.task[key] !== undefined && typeof props.task[key] !== 'string'))) return false;
   return props.language === undefined || typeof props.language === 'string' && !/[\r\n`~]/.test(props.language);
+}
+
+function validTaskProgress(value) {
+  return ownObject(value) && typeof value.enabled === 'boolean' && ['item','branch','descendants'].includes(value.scope);
 }
 
 function validBlock(block) {
@@ -2929,7 +3660,10 @@ function setBlockProperty(block, field, value) {
     if (value !== 'text' && !format.bullet) format.bullet = '- ';
     return { ...block, type:value, text, format };
   }
-  if (field === 'language') {
+  if (field === 'favorite') {
+    if (value) properties.favorite = true;
+    else delete properties.favorite;
+  } else if (field === 'language') {
     if (block.type !== 'code' || /[\r\n`~]/.test(value)) throw new Error('Use a single-line code language without fence markers.');
     properties.language = value.trim();
   } else if (field === 'status') {
@@ -2974,14 +3708,14 @@ function copyBlock(block) {
   return result;
 }
 
-module.exports = { uid, identifier, validBlock, validProperties, capture, blocksFromLines, blockLines, writingPrefix, taskSuffix, setBlockProperty, project, moveBranch, reindentBlock, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, copyBlocks };
+module.exports = { uid, identifier, validBlock, validProperties, validTaskProgress, capture, blocksFromLines, blockLines, writingPrefix, taskSuffix, setBlockProperty, project, moveBranch, reindentBlock, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, copyBlocks };
 
 },
 "web/list-paste": function(module, require, exports) {
 'use strict';
 
 const { indentWidth } = require("src/model");
-const { blocksFromLines, decodeOutline, reindentBlock, uid } = require("web/blocks");
+const { blocksFromLines, decodeOutline, reindentBlock, setBlockProperty, uid } = require("web/blocks");
 
 function readList(text) {
   if (!/[\r\n]/.test(text)) return;
@@ -3044,7 +3778,11 @@ function placeList(view, incoming, {line, lastLine, from, to, zoom, reuseTarget}
   if (rowSelection) {
     after = blocks.slice(indexAfter(lastLine));
   } else if (!left && !right) {
-    if (reuseTarget) list[0] = {...target, ...list[0], id:target.id, properties:{...target.properties, ...list[0].properties}};
+    if (reuseTarget) {
+      const first = list[0];
+      const format = first.type === 'table' ? {...setBlockProperty(target,'type','table').format,...first.format} : first.format;
+      list[0] = {...target, ...first, id:target.id, properties:{...target.properties, ...first.properties}, format};
+    }
     // Replacing a parent's title keeps its existing children with the first
     // pasted item. Subsequent pasted siblings keep their own children.
     if (subtreeEnd > first + 1) {
@@ -3377,7 +4115,7 @@ module.exports = { renderHome, wordCount };
 'use strict';
 
 const palette = ['#63805a', '#a0814d', '#70879c', '#96798d'];
-const { uid, identifier, validBlock, blocksFromLines, decodeOutline, reindentBlock } = require("web/blocks");
+const { uid, identifier, validBlock, validTaskProgress, blocksFromLines, decodeOutline, reindentBlock } = require("web/blocks");
 const { splitRoot } = require("web/root-outline");
 const { indentWidth } = require("src/model");
 const refs = require("src/references");
@@ -3419,6 +4157,8 @@ function validDocuments(state) {
 
 function validWorkspace(state) {
   return state?.version === 3 && validActivity(state.activity) && validDocuments(state) &&
+    (state.systemProgress === undefined || state.systemProgress !== null && typeof state.systemProgress === 'object' &&
+      !Array.isArray(state.systemProgress) && Object.entries(state.systemProgress).every(([key,value]) => identifier(key) && validTaskProgress(value))) &&
     (state.collapsed === undefined || Array.isArray(state.collapsed) && state.collapsed.every(identifier)) && state.docs.every(doc =>
     Array.isArray(doc.blocks) && (doc.blocks.length || doc.heading || doc.system === 'user') && doc.blocks.every(validBlock) &&
     (doc.heading === undefined || validBlock(doc.heading)) &&
@@ -3595,6 +4335,14 @@ function mergeWorkspace(base, current, external) {
   for (const id of localFolds) if (!previousFolds.has(id)) collapsed.add(id);
   for (const [from,to] of aliases) if (collapsed.delete(from)) collapsed.add(to);
   const state = withSystemFiles({version:3, docs, active, collapsed:[...collapsed], activity:mergeActivity(current.activity, external.activity)});
+  const systemProgress = {...external.systemProgress};
+  for (const key of new Set([...Object.keys(base.systemProgress || {}), ...Object.keys(current.systemProgress || {})])) {
+    const localSetting = current.systemProgress?.[key];
+    if (same(localSetting,base.systemProgress?.[key])) continue;
+    if (localSetting) systemProgress[key] = localSetting;
+    else delete systemProgress[key];
+  }
+  if (Object.keys(systemProgress).length) state.systemProgress = systemProgress;
   return {state, conflicts:copies.length};
 }
 
@@ -3819,7 +4567,7 @@ function scratchFile(docs) {
 
 // Calendar headings live in the workspace projection. Only the contents of
 // each day are stored, using the existing daily file and block addresses.
-function joinWorkspace(docs) {
+function joinWorkspace(docs, systemProgress = {}) {
   const scratch = scratchFile(docs);
   const files = docs.includes(scratch) ? docs : docs.concat(scratch);
   const flat = joinRoot(files), blocks = [], systems = new Map(), days = new Map();
@@ -3828,9 +4576,12 @@ function joinWorkspace(docs) {
     let id = original?.id || 'system-' + kind + (key ? '-' + key : '');
     if (!original) while (origins.has(id)) id += '_';
     const block = {id, type:'text', text:label, indent:'  '.repeat(depth), properties:{}, format:{bullet:'- '}};
+    const progressKey = key ? kind + '-' + key : kind;
+    const progress = original ? original.properties.taskProgress : systemProgress[progressKey];
+    if (progress) block.properties.taskProgress = progress;
     const origin = original ? flat.origins.get(id) : {file:{id, name:label}};
     origins.set(id, {...origin, item:block});
-    systems.set(id, {kind, key, block, original});
+    systems.set(id, {kind, key, block, original, progressKey});
     blocks.push(block);
     return block;
   }
@@ -4414,6 +5165,14 @@ function watchAssets(store,name,signal,...containers) {
   preview.className = 'attachment-preview';
   preview.popover = 'hint';
   preview.alt = '';
+  function hidePreview() {
+    if (preview.matches(':popover-open')) preview.hidePopover();
+  }
+  preview.addEventListener('toggle', async event => {
+    if (event.newState !== 'closed') return;
+    await Promise.allSettled(preview.getAnimations().map(animation => animation.finished));
+    if (!preview.matches(':popover-open') && !preview.getAnimations().length) preview.remove();
+  });
 
   function enablePreview(image, row) {
     function show() {
@@ -4431,7 +5190,7 @@ function watchAssets(store,name,signal,...containers) {
       if (preview.parentNode !== row) row.append(preview);
       preview.showPopover();
     }
-    function hide() { if (preview.parentNode === row) preview.remove(); }
+    function hide() { if (preview.parentNode === row) hidePreview(); }
     row.onpointerenter = e => { if (e.pointerType !== 'touch') show(); };
     row.onpointerleave = hide;
     row.onfocus = () => { if (row.matches(':focus-visible')) show(); };
@@ -4469,16 +5228,16 @@ function watchAssets(store,name,signal,...containers) {
   });
   for (const container of containers) {
     observer.observe(container,{childList:true,subtree:true});
-    container.addEventListener('scroll',() => preview.remove(),{passive:true,signal});
+    container.addEventListener('scroll',hidePreview,{passive:true,signal});
   }
   document.addEventListener('keydown',e => {
     if (e.key === 'Escape' && preview.matches(':popover-open')) {
-      preview.remove();
+      hidePreview();
       e.preventDefault();
       e.stopPropagation();
     }
   },{capture:true,signal});
-  window.addEventListener('resize',() => preview.remove(),{signal});
+  window.addEventListener('resize',hidePreview,{signal});
   signal.addEventListener('abort',() => {
     observer.disconnect();
     preview.remove();
@@ -4492,6 +5251,7 @@ module.exports = {switchWorkspace,readCopy,assetRef,imageType,attachmentMarkdown
 'use strict';
 const {DiskStore} = require("web/disk-store");
 const {SharedStore} = require("web/shared-store");
+const {fadeView} = require("web/motion");
 const {identifier} = require("web/blocks");
 const profile = require("web/profile");
 
@@ -4558,9 +5318,11 @@ async function start() {
       await bookmark({root:folder,name:copyName,snapshot:seed.key});
       profile.switchWorkspace(copyName);
     };
-    document.querySelector('.shell').hidden = false;
-    require("web/app");
-    setup.remove();
+    await fadeView(() => {
+      document.querySelector('.shell').hidden = false;
+      require("web/app");
+      setup.remove();
+    });
   }
   async function connect(getRoot,remembered) {
     choose.disabled = reopen.disabled = true;
@@ -4641,13 +5403,117 @@ function createPanelHost(host, name, template) {
   }
   frame.append(template.querySelector('#scroller').cloneNode(true));
   scope.append(frame);
-  for (const id of ['dialog','asset-input','block-picker','task-status-menu']) {
+  for (const id of ['dialog','asset-input','block-picker','task-status-menu','item-actions','caret-menu']) {
     scope.append(template.querySelector('#' + id).cloneNode(true));
   }
   return scope;
 }
 
 module.exports = {createPanelHost};
+
+},
+"web/pane-history": function(module, require, exports) {
+'use strict';
+
+// The browser has one Back/Forward cursor. A step in that history moves the
+// selected pane's cursor; the other panes retain both their page and forward path.
+function createPaneHistory(browser, workspace, newId) {
+  let visit, slot, end, panes;
+  let returning = false;
+  let leaveDirection = 0;
+  const deferred = [];
+
+  function load(state) {
+    const saved = state?.workspace === workspace ? state : null;
+    visit = saved?.visit ?? newId();
+    slot = saved?.slot ?? 0;
+    end = saved?.end ?? slot;
+    panes = saved?.panes ?? {};
+    if (saved?.page) {
+      const {page, target, previousScroll} = saved;
+      panes.main = {pages:[{page,target,previousScroll}], index:0};
+      browser.replaceState(snapshot(), '');
+    }
+    returning = false;
+    leaveDirection = 0;
+    deferred.length = 0;
+  }
+  load(browser.state);
+
+  function current(name) {
+    const trail = panes[name];
+    return trail?.pages[trail.index];
+  }
+  function snapshot(position = slot) {
+    return {workspace, visit, slot:position, end, panes};
+  }
+  function sync(push = false) {
+    if (!push && browser.state?.visit === visit && browser.state.slot !== slot) {
+      returning = true;
+      browser.go(slot - browser.state.slot);
+      return;
+    }
+    // A new visit discards native forward entries. Keep Forward reachable
+    // when a different pane still has a next page, growing one slot as needed.
+    const reserve = end === slot && Object.values(panes).some(pane => pane.index + 1 < pane.pages.length);
+    if (reserve) end++;
+    if (push) browser.pushState(snapshot(), '');
+    else browser.replaceState(snapshot(), '');
+    if (reserve) {
+      browser.pushState(snapshot(end), '');
+      returning = true;
+      browser.back();
+    }
+  }
+  function remember(name, entry, navigating) {
+    if (returning) { deferred.push([name,entry,navigating]); return; }
+    const trail = panes[name] ??= {pages:[], index:0};
+    const previous = current(name);
+    const samePage = previous && JSON.stringify(previous.page) === JSON.stringify(entry.page);
+    if (samePage && (!navigating || previous.target === entry.target)) return;
+    const push = previous && navigating && !samePage;
+    if (push) {
+      trail.index++;
+      trail.pages.splice(trail.index, Infinity, entry);
+      slot++;
+      end = slot;
+    } else trail.pages[trail.index] = entry;
+    sync(push);
+  }
+  function traverse(state, name) {
+    if (state.visit !== visit) {
+      load(state);
+      return current(name);
+    }
+    const delta = state.slot - slot;
+    if (returning && !delta) {
+      returning = false;
+      const leave = leaveDirection;
+      leaveDirection = 0;
+      sync();
+      if (deferred.length) {
+        for (const args of deferred.splice(0)) remember(...args);
+      } else if (leave) {
+        // At the end of the main trail, Back/Forward can leave the workspace.
+        // Start from the restored slot so an unavailable destination is a no-op.
+        browser.go(leave < 0 ? -slot - 1 : end - slot + 1);
+      }
+      return;
+    }
+    returning = false;
+    const trail = panes[name];
+    const next = trail ? Math.max(0, Math.min(trail.pages.length - 1, trail.index + delta)) : 0;
+    const steps = trail ? next - trail.index : 0;
+    leaveDirection = !steps && name === 'main' ? Math.sign(delta) : 0;
+    slot += steps;
+    if (trail) trail.index = next;
+    sync();
+    return steps ? current(name) : undefined;
+  }
+  return {current, remember, traverse};
+}
+
+module.exports = {createPaneHistory};
 
 },
 "web/app": function(module, require, exports) {
@@ -4666,23 +5532,32 @@ const { groupTasks } = require("src/tasks");
 const { readFence, replaceCode, setLanguage, indentCode } = require("web/fenced-code");
 const { chooseTheme, toggleColorful, registerColorfulControl } = require("web/theme");
 const {createMarkdownField} = require("web/markdown-field");
-const {tableData, tableText, tableHTML} = require("web/table");
+const {tableData, tableText, tableHTML, clipboardTable} = require("web/table");
 const { icon, iconLabels } = require("web/icons");
 const { openIconPicker } = require("web/icon-picker");
+const { openBranchSearch } = require("web/branch-search");
+const { createItemActions } = require("web/item-actions");
+const { createCaretMenu } = require("web/caret-menu");
 const { createPanelHost } = require("web/panel-outline");
 const profile = require("web/profile");
 const { dayKey, mergeActivity } = require("web/activity");
 const { renderHome, wordCount } = require("web/home");
 const { ROOT, joinRoot } = require("web/root-outline");
+const { createPaneHistory } = require("web/pane-history");
+const {fadeView} = require("web/motion");
 const { localDate, offsetDay, diaryWeek, longDate, organizeSystemFiles } = require("web/diary");
 const { joinWorkspace, splitWorkspace, systemIcons, userNode } = require("web/system-nodes");
 const { uid, makeDoc, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
-const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, copyBlocks, moveBranch } = require("web/blocks");
+const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, validTaskProgress, copyBlocks, moveBranch } = require("web/blocks");
 const taskStateLabels = {todo:'Todo', progress:'In-Progress', cancelled:'Canceled', done:'Done'};
+const viewActions = new Set(['home','root','full','branch','branch-item','today','diary-day','diary','notes',
+  'favorites','tags','attachments','scratch','tasks','back-to-tag','leave-tag','zoom-tagged','open-task',
+  'backlinks','open-side-outline','swap','inspector','sidebar','focus','fold','fold-all','fold-task-row']);
 
 const modName = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 const {disk,store,workspace} = profile.session;
 const storageKey = disk.browserCopy ? 'nestline.shared.' + disk.browserCopy + '.' + disk.name : 'nestline.profile.' + disk.name;
+const pageHistory = createPaneHistory(window.history, storageKey, uid);
 document.querySelector('#workspace-name').textContent = 'Workspaces · ' + disk.name;
 
 let state = loadWorkspace(workspace);
@@ -4690,7 +5565,9 @@ let diskSaving = null, storageFailed = false;
 const changes = typeof BroadcastChannel === 'function' ? new BroadcastChannel(storageKey) : null;
 let rootCache;
 function rootDoc() {
-  if (rootCache?.docs !== state.docs) rootCache = { root:joinWorkspace(state.docs), docs:state.docs };
+  if (rootCache?.docs !== state.docs || rootCache.systemProgress !== state.systemProgress) {
+    rootCache = {root:joinWorkspace(state.docs,state.systemProgress), docs:state.docs, systemProgress:state.systemProgress};
+  }
   return rootCache.root;
 }
 let base = structuredClone(state), dirty = false, timer, noticeTimer;
@@ -4724,6 +5601,26 @@ function projection(file) {
   }
   cache.set(file, result);
   return result;
+}
+
+// Resolve inheritance in workspace order, including ancestors outside a focused file.
+// Both the workspace projection and file editors can look up their own blocks here.
+function progressByBlock() {
+  const root = rootDoc();
+  if (rootCache.progress) return rootCache.progress;
+  const outline = projection(root), progress = new Map();
+  for (const node of outline.tree.nodes) {
+    const block = outline.starts.get(node.line);
+    const inherited = node.parent && progress.get(outline.starts.get(node.parent.line))?.below;
+    const own = validTaskProgress(block.properties.taskProgress) ? block.properties.taskProgress : null;
+    if (!own && !inherited) continue;
+    const setting = {own, here:own ? own.enabled && own.scope !== 'descendants' : true,
+      below:own ? own.enabled && own.scope !== 'item' : true};
+    progress.set(block,setting);
+    const source = root.origins.get(block.id)?.block;
+    if (source) progress.set(source,setting);
+  }
+  return rootCache.progress = progress;
 }
 
 function notify(message) {
@@ -4776,7 +5673,7 @@ function replaceScratch(old, next) {
 }
 
 function snapshot(file, spot) {
-  return file.id === ROOT ? { docs:state.docs, spot } : { blocks:file.blocks, spot };
+  return file.id === ROOT ? { docs:state.docs, systemProgress:state.systemProgress, spot } : { blocks:file.blocks, spot };
 }
 
 function replaceSections(docs) {
@@ -4871,7 +5768,10 @@ function createEditor(scope, kind = 'main', initial = null) {
   const activeElement = () => scope.activeElement || document.body;
   const frame = panel ? $('.pane-frame') : document.body;
   const page = $('#page'), dialog = $('#dialog'), scroller = $('#scroller');
+  const breadcrumbs = $('#breadcrumbs');
   const statusMenu = $('#task-status-menu');
+  const itemActions = createItemActions($('#item-actions'));
+  const caretMenu = createCaretMenu($('#caret-menu'),{available:slashCommands, execute:runSlashCommand, saveText:field=>inputText({target:field})});
   let statusTrigger = null, renderedRoot, renderedOutline, renderedBranch, renderedName;
   let mainCanSwap = false;
   let atRoot = panel, localFile = null;
@@ -5024,6 +5924,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         JSON.stringify(renderedOutline?.blocks) === JSON.stringify(outline.blocks)) {
       rememberProjection();
       saved();
+      refreshTaskCompletions();
       refreshInspector();
       return;
     }
@@ -5038,8 +5939,10 @@ function createEditor(scope, kind = 'main', initial = null) {
     render(spot?.task || spot?.tagged ? spot : line == null ? null : {...spot,[field]:line});
   }
   function saved() {
+    if (panel && (!scope.host.isConnected || scope.host.closest('[hidden]'))) return;
+    // Another pane can rename a target while this field keeps its selection.
+    for (const field of page.querySelectorAll('markdown-field:has([data-reference-source])')) field.format();
     if (inset) return;
-    if (panel && scope.host.closest('[hidden]')) return;
     renderSide(); stats(); refreshBacklinks(); refreshDiaryCalendar(); refreshTaskResults();
   }
   function storeBlocks(file, blocks, spot = null, group = null) {
@@ -5052,7 +5955,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     return storeSections(file, sections, spot, group);
   }
 
-  function storeSections(file, sections, spot = null, group = null) {
+  function storeSections(file, sections, spot = null, group = null, systemProgress = state.systemProgress) {
     const linked = bindWorkspaceEdit(state.docs, sections, referenceFile);
     const oldScratch = state.docs.find(section => section.system === 'scratch');
     const scratch = linked.find(section => section.system === 'scratch');
@@ -5068,8 +5971,10 @@ function createEditor(scope, kind = 'main', initial = null) {
     book.redo = [];
     book.group = group;
     book.time = now;
-    if (file.id === ROOT) replaceSections(linked);
-    else {
+    if (file.id === ROOT) {
+      state.systemProgress = systemProgress;
+      replaceSections(linked);
+    } else {
       history.delete(ROOT);
       noteEdited(file);
       file.blocks = linked.find(section => section.id === file.id).blocks;
@@ -5097,8 +6002,10 @@ function createEditor(scope, kind = 'main', initial = null) {
     const inverse = snapshot(file, caret());
     (redo ? book.undo : book.redo).push(inverse);
     const previous = parsed(file), rootId = previous.starts.get(branch)?.id;
-    if (file.id === ROOT) replaceSections(snap.docs);
-    else {
+    if (file.id === ROOT) {
+      state.systemProgress = snap.systemProgress;
+      replaceSections(snap.docs);
+    } else {
       history.delete(ROOT);
       noteEdited(file);
       file.blocks = snap.blocks;
@@ -5203,7 +6110,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       return '<div class="row ' + classes + '" data-jump-block="' + escape(id) + '" title="' + path + '">' +
         '<button class="marker zoom-marker" aria-label="Zoom into ' + path + '"><i class="bullet"></i></button>' +
         (node?.task ? '<span class="check ' + node.state + '" aria-hidden="true">' + taskGlyph(node) + '</span>' : '') +
-        '<div class="row-inner" inert>' + (owner ? rowContents(owner, line) : escape(label)) + '</div></div>';
+        '<div class="row-inner" inert>' + (owner ? rowContents(owner, line) : escape(label)) + taskCompletion(parsed(rootDoc()),line) + '</div></div>';
     });
   }
 
@@ -5291,18 +6198,30 @@ function createEditor(scope, kind = 'main', initial = null) {
       (id === current ? ' aria-current="page"' : '') + '><i class="bullet" aria-hidden="true"></i><span class="side-label">' + escape(label) + '</span></button>');
   }
 
+  function referenceMarkup(token, source, block) {
+    if (token.type === 'wiki') return wikiMarkup(token.label, token.raw, referenceIndex().resolve(block, token.label));
+    const ref = refs.occurrences(token.raw)[0];
+    return ref ? '<button class="block-reference" data-ref="' + escape(token.raw) + '" data-file="' + escape(source.id) +
+      '" title="Open referenced bullet">' + escape(ref.label) + '</button>' : escape(token.raw);
+  }
+
+  function blockField(file, block, inlineOnly = false) {
+    const field = createMarkdownField(inlineOnly, token => {
+      const current = fileById(file.id) || file, outline = parsed(current), line = outline.positions.get(block.id);
+      return referenceMarkup(token,sourceAt(current,line).section,outline.starts.get(line));
+    });
+    field.blockId = block.id;
+    return field;
+  }
+
   function notePreview(value, source, block, inlineOnly = false) {
     const preview = renderMarkdown(value, block, {
       tag({text}) {
         const color = workspaceTags().get(tagKey(text))?.color ?? 0;
         return '<button class="tag tag-' + color + '" data-tag="' + escape(text) + '">#' + escape(text) + '</button>';
       },
-      wiki({label, raw}) { return wikiMarkup(label, raw, referenceIndex().resolve(block, label)); },
-      ref({text}) {
-        const ref = refs.occurrences(text)[0];
-        return ref ? '<button class="block-reference" data-ref="' + escape(text) + '" data-file="' + escape(source.id) +
-          '" title="Open referenced bullet">' + escape(ref.label) + '</button>' : escape(text);
-      },
+      wiki:token => referenceMarkup(token,source,block),
+      ref:token => referenceMarkup(token,source,block),
       link({type, href, raw, text, title}, caption) {
         const image = type === 'image', destination = escape(href);
         if (profile.assetRef.test(href)) {
@@ -5359,7 +6278,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     table.querySelector('[data-action="table-remove-column"]').disabled = table.querySelector('thead tr').cells.length <= 1;
     let field = cell.querySelector('.cell-editor');
     if (!field) {
-      field = createMarkdownField(true);
+      field = blockField(file,block,true);
       field.className = 'cell-editor markdown';
       field.dataset.line = line;
       field.setAttribute('aria-label',cell.getAttribute('aria-label'));
@@ -5425,10 +6344,24 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
   }
 
+  function pasteCells(field,text) {
+    const {file,block} = tableSource(field.closest('.block-table')), before = tableSpot(field);
+    const data = tableData(block.text,block), incoming = tableData(text);
+    const width = Math.max(data.align.length,before.c + incoming.align.length);
+    while (data.align.length < width) data.align.push(incoming.align[data.align.length - before.c]);
+    while (data.rows.length < before.r + incoming.rows.length) data.rows.push([]);
+    for (const row of data.rows) while (row.length < width) row.push('');
+    for (const [r,row] of incoming.rows.entries()) {
+      for (const [c,value] of row.entries()) data.rows[before.r + r][before.c + c] = value;
+    }
+    if (storeBlocks(file,file.blocks.map(item => item === block ? {...block,text:tableText(data)} : item),before)) {
+      render({...before,col:0,end:0});
+    }
+  }
+
   function moveCell(field,key,shift) {
     const table = field.closest('.block-table'), cell = field.parentElement;
     const cells = [...table.querySelectorAll('.grid-cell')];
-    if (key === 'Escape') { table.focus({preventScroll:true}); return true; }
     if (key === 'Enter' && shift) { insertSoftBreak(field); return true; }
     const next = key === 'Tab' ? cells[cells.indexOf(cell) + (shift ? -1 : 1)] :
       table.querySelector('[data-r="' + (Number(cell.dataset.r)+1) + '"][data-c="' + cell.dataset.c + '"]');
@@ -5589,9 +6522,12 @@ function createEditor(scope, kind = 'main', initial = null) {
     return atRoot ? null : rootDoc().sections.get(doc().id);
   }
   const panels = new Map();
+  let sideActive = false;
   function panelEditor(name) {
     if (!panels.has(name)) {
       const pane = createPanelHost($('#panel-' + name), name, profile.session.template);
+      // Focus moves within a shadow root do not always reach the document.
+      pane.addEventListener('focusin', () => { sideActive = true; });
       const child = createEditor(pane, name, name === 'outline' ? sideTarget : rootDoc().scratchId);
       panels.set(name, child);
     }
@@ -5671,6 +6607,12 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
     inspector.dataset.block = block.id;
     inspectorFields.disabled = !!system && !custom;
+    const progressFields = $('#progress-fields'), progress = progressByBlock().get(block);
+    progressFields.hidden = ['favorites','tasks','tags','attachments'].includes(system?.kind);
+    progressFields.elements.enabled.checked = progress?.own?.enabled ?? !!progress?.here;
+    progressFields.elements.scope.value = progress?.own?.scope ?? 'branch';
+    progressFields.elements.scope.disabled = !progressFields.elements.enabled.checked;
+    progressFields.querySelector('small').hidden = !progress || !!progress.own;
     inspectorFields.elements.type.disabled = !!system;
     const values = {status:task?.state, priority:task?.priority, due:task?.due, type:block.type, language:block.properties.language};
     for (const [name, value] of Object.entries(values)) {
@@ -5707,6 +6649,25 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function setupInspector() {
+    const progressFields = $('#progress-fields');
+    progressFields.onchange = () => {
+      const file = doc(), block = parsed(file).starts.get(branch);
+      if (inspector.hidden || progressFields.hidden || !block || block.id !== inspector.dataset.block) return;
+      const setting = {enabled:progressFields.elements.enabled.checked, scope:progressFields.elements.scope.value};
+      const system = systemAt(branch), spot = {line:branch, col:0};
+      if (!system) {
+        const updated = {...block, properties:{...block.properties, taskProgress:setting}};
+        if (!storeBlocks(file,file.blocks.map(item => item === block ? updated : item),spot)) return;
+      } else if (system.original) {
+        const section = file.origins.get(block.id).file, heading = system.original;
+        const updated = {...section, heading:{...heading, properties:{...heading.properties, taskProgress:setting}}};
+        const sections = state.docs.includes(section) ? state.docs.map(doc => doc === section ? updated : doc) : state.docs.concat(updated);
+        storeSections(file,sections,spot);
+      } else {
+        storeSections(file,state.docs,spot,null,{...state.systemProgress,[system.progressKey]:setting});
+      }
+      render();
+    };
     $('#node-icon-choice').onclick = () => {
       const system = systemAt(branch);
       if (system?.kind !== 'user') return;
@@ -5718,7 +6679,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       });
     };
     for (const [index,tab] of panelTabs.entries()) {
-      tab.onclick = () => showPanelTab(tab.id.slice(4));
+      tab.onclick = () => fadeView(() => showPanelTab(tab.id.slice(4)));
       tab.onkeydown = e => {
         const count = panelTabs.length;
         const dest = {ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1}[e.key];
@@ -5782,7 +6743,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     return ['notes','day','scratch','user'].includes(system?.kind);
   }
 
-  function systemLabel(system, title) {
+  function systemLabel(system, title, readOnly = false) {
     const now = new Date(), today = dayKey(now);
     let badge = '';
     if (system.kind === 'day') {
@@ -5799,7 +6760,9 @@ function createEditor(scope, kind = 'main', initial = null) {
       const leading = marker ? '<span class="title-marker">' + marker + '</span>' : '';
       return '<div class="system-title">' + leading + '<h1 class="branch-title"' + options + '>' + label + '</h1></div>';
     }
-    return '<button class="system-label" data-action="branch">' + marker + '<span>' + label + '</span></button>';
+    const body = marker + '<span>' + label + '</span>';
+    return readOnly ? '<span class="system-label">' + body + '</span>' :
+      '<button class="system-label" data-action="branch">' + body + '</button>';
   }
 
   function dayHasWriting(key) {
@@ -5831,12 +6794,36 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
   }
 
+  function taskCompletion(outline, line, expanded = false, firstVisible = line) {
+    const node = outline.tree.byLine.get(line);
+    if (!node || node.line !== line || !node.children.length) return '';
+    const {doneDescendants:done, openDescendants:open, cancelledDescendants:canceled} = node;
+    const total = open + done;
+    if (!total && !canceled) return '';
+    const progress = progressByBlock(), setting = progress.get(outline.starts.get(line));
+    if (!setting?.here) return '';
+    if (!setting.own) {
+      // Equal counts on a single ancestry path describe the same tasks. Prefer an
+      // explicitly enabled visible parent, otherwise use the deepest visible summary.
+      const sameTasks = n => n.openDescendants + n.doneDescendants + n.cancelledDescendants === total + canceled;
+      if (expanded && node.children.some(n => sameTasks(n) && progress.get(outline.starts.get(n.line))?.here)) return '';
+      for (let p = node.parent; p && p.line >= firstVisible && sameTasks(p); p = p.parent) {
+        const parent = progress.get(outline.starts.get(p.line));
+        if (parent?.own && parent.here) return '';
+      }
+    }
+    const label = total ? done + ' of ' + total + ' done' + (canceled ? ' · ' + canceled + ' canceled' : '') : 'All canceled';
+    return '<div class="task-completion"><progress aria-label="Nested task completion" aria-valuetext="' + label +
+      '" value="' + done + '" max="' + (total || 1) + '"></progress><span>' + label + '</span></div>';
+  }
+
   function rowContents(n, previewLine) {
     const readOnly = previewLine !== undefined, file = readOnly ? rootDoc() : doc();
     const { lines, tree } = parsed(file);
     const start = previewLine ?? n.line, end = start === n.line ? n.bodyEnd : start;
     let html = '';
     for (let line = start; line <= end; line++) {
+      const showSourcePath = inset && !readOnly && line === branch;
       const fence = tree.fenceByLine.get(line);
       if (fence && fence.owner === n && fence.start === line) {
         if (!inset && !readOnly && line === branch) html += '<h1 class="document-title">' + escape(branchLabel(n)) + '</h1>';
@@ -5850,6 +6837,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         }
       }
       else if (tree.byLine.get(line) === n) html += readLine(line, lines[line].trimStart(), true, false, readOnly);
+      if (showSourcePath) html += referencePath(n);
     }
     return html;
   }
@@ -5865,9 +6853,9 @@ function createEditor(scope, kind = 'main', initial = null) {
     const foldLabel = closed ? 'Expand branch' : 'Collapse branch';
     const fold = children && !zoomRoot ? '<button class="marker disclose" data-action="fold" aria-expanded="' + !closed + '" title="' + foldLabel + '" aria-label="' + foldLabel + '">' + icon('down') + '</button>' : '';
     const label = escape(branchLabel(n));
-    const dot = zoomRoot ? '' : '<button class="marker zoom-marker" data-action="branch"' + (system ? ' title="Open ' + label + ' · Shift+click for Side Outline"' : ' draggable="true" title="Zoom in · Shift+click for Side Outline · Drag to move · Right-click for item actions"') + ' aria-label="Zoom into ' + label + '"><i class="bullet"></i></button>';
+    const dot = zoomRoot ? '' : '<button class="marker zoom-marker" data-action="branch"' + (system ? ' title="Open ' + label + ' · Shift+click to open in the other panel"' : ' draggable="true" title="Zoom in · Shift+click to open in the other panel · Drag to move · Right-click for item actions"') + ' aria-label="Zoom into ' + label + '"><i class="bullet"></i></button>';
     return '<div class="row ' + (depth === 0 ? 'root' : 'branch-child') + (zoomRoot ? ' zoom-root' : '') + (closed ? ' folded' : '') + ' task-' + n.state + '" style="--depth:' + depth + '" data-row="' + n.line + '"' + (zoomRoot ? ' tabindex="-1"' : '') + (system ? ' data-system="' + system.kind + '"' : '') + '>' + fold + dot + (n.task ? checkButton(n) : '') +
-      '<div class="row-inner">' + rowContents(n) + '</div></div>' +
+      '<div class="row-inner">' + rowContents(n) + taskCompletion(parsed(),n.line,!closed,branch ?? 0) + '</div></div>' +
       (system?.kind === 'tasks' && !closed ? '<section class="inline-tasks" aria-label="Workspace tasks">' + taskPage(true) + '</section>' : '') +
       (system?.kind === 'favorites' && !closed ? '<section class="favorite-directory" aria-label="Favorite nodes"></section>' : '') +
       (system?.kind === 'tags' && !closed ? tagDirectory() : '') +
@@ -5914,6 +6902,50 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
   }
 
+  function fitBreadcrumbs() {
+    const overflow = breadcrumbs.querySelector('.crumb-overflow');
+    if (!overflow || !breadcrumbs.clientWidth) return;
+    const ancestors = [...breadcrumbs.querySelectorAll('[data-crumb]')];
+    const current = breadcrumbs.lastElementChild;
+    const focused = activeElement();
+    // Measure the full trail once before hiding its oldest ancestors.
+    breadcrumbs.removeAttribute('data-compact');
+    for (const item of breadcrumbs.children) item.hidden = false;
+    const right = current.getBoundingClientRect().right;
+    const available = breadcrumbs.getBoundingClientRect().width;
+    const starts = ancestors.map(item => item.getBoundingClientRect().left);
+    let count = 0;
+    if (right - starts[0] > available) {
+      const room = available - overflow.getBoundingClientRect().width;
+      while (count < starts.length && right - starts[count] > room) count++;
+    }
+    overflow.hidden = count === 0;
+    for (const item of ancestors.slice(0,count)) {
+      item.hidden = true;
+      item.nextElementSibling.hidden = true;
+    }
+    breadcrumbs.toggleAttribute('data-compact', count > 0);
+    if (ancestors.includes(focused) && focused.hidden) overflow.focus({preventScroll:true});
+    else if (focused === overflow && overflow.hidden) ancestors[0].focus({preventScroll:true});
+  }
+
+  if (breadcrumbs) {
+    const observer = new ResizeObserver(fitBreadcrumbs);
+    observer.observe(breadcrumbs);
+    signal.addEventListener('abort', () => observer.disconnect(), {once:true});
+  }
+
+  function showBreadcrumbParents() {
+    const choices = [...breadcrumbs.querySelectorAll('[data-crumb][hidden]')].map(crumb => {
+      const choice = crumb.cloneNode(true);
+      choice.hidden = false;
+      choice.className = 'result';
+      return choice.outerHTML;
+    });
+    showDialog('Parent items', choices.join(''));
+    dialog.querySelector('[data-crumb]')?.focus();
+  }
+
   function updateBreadcrumbs() {
     if (inset) return;
     const crumbs = [];
@@ -5936,11 +6968,12 @@ function createEditor(scope, kind = 'main', initial = null) {
       }
       crumbs.push(...path.reverse());
     }
-    $('#breadcrumbs').innerHTML = crumbs.map(({label, action, line}, i) => (i ? '<i aria-hidden="true">/</i>' : '') + (i === crumbs.length - 1 ?
+    const overflow = crumbs.length > 1 ? '<button type="button" class="crumb-overflow" data-action="breadcrumb-parents" aria-haspopup="dialog" aria-label="Show hidden parent items" title="Show hidden parent items" hidden>../</button>' : '';
+    breadcrumbs.innerHTML = overflow + crumbs.map(({label, action, line}, i) => (i ? '<i aria-hidden="true">/</i>' : '') + (i === crumbs.length - 1 ?
       '<span aria-current="page" title="' + escape(label) + '">' + escape(label) + '</span>' :
-      '<button data-action="' + action + '"' + (line === undefined ? '' : ' data-line="' + line + '"') + ' title="' + escape(label) + '">' + escape(label) + '</button>')).join('');
+      '<button data-crumb data-action="' + action + '"' + (line === undefined ? '' : ' data-line="' + line + '"') + ' title="' + escape(label) + '">' + escape(label) + '</button>')).join('');
     if (!panel) document.title = crumbs.at(-1).label + ' · ' + disk.name + ' · Nestline';
-    $('#breadcrumbs').scrollLeft = $('#breadcrumbs').scrollWidth;
+    fitBreadcrumbs();
   }
 
   function refreshDateLabels() {
@@ -5973,26 +7006,28 @@ function createEditor(scope, kind = 'main', initial = null) {
       if (activeTag) destination.tag = activeTag;
       if (view === 'tag') destination.previousView = previousTagView;
     }
-    const current = window.history.state;
-    const samePage = current?.workspace === storageKey && JSON.stringify(current.page) === JSON.stringify(destination);
     // A search hit or reference can land on a specific row of the same page.
     const target = view === 'outline' ? parsed().starts.get(spot?.line)?.id : undefined;
-    if (samePage && (!navigating || current.target === target)) return;
-    const entry = {workspace:storageKey, page:destination, target};
+    const entry = {page:destination, target};
     if (view === 'tag') entry.previousScroll = previousTagScroll;
-    if (navigating && !samePage) window.history.pushState(entry, '');
-    else window.history.replaceState(entry, '');
+    pageHistory.remember(kind,entry,navigating);
   }
 
   function restorePage(entry) {
     const destination = entry.page, file = fileById(destination.file);
     view = destination.view;
     atRoot = !file || file.id === ROOT;
-    if (!atRoot && state.active !== file.id) {
+    if (!atRoot && panel) localFile = file.id;
+    else if (!atRoot && state.active !== file.id) {
       state.active = file.id;
       scheduleSave();
     }
     branch = file ? parsed(file).positions.get(destination.branch) ?? null : null;
+    if (panel && view === 'outline' && destination.branch && branch === null) {
+      atRoot = true;
+      if (kind === 'scratch') branch = parsed().positions.get(rootDoc().scratchId) ?? null;
+      else view = 'choose';
+    }
     activeTag = destination.tag ?? null;
     previousTagView = destination.previousView ?? 'outline';
     previousTagScroll = entry.previousScroll ?? 0;
@@ -6007,6 +7042,8 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function render(spot, navigating = false) {
+    itemActions.close();
+    caretMenu.close();
     if (inset) {
       closeReferencePicker();
       if (statusTrigger) statusMenu.hidePopover();
@@ -6027,7 +7064,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       return;
     }
     rememberAttachmentRows(page.querySelector('.attachment-directory'));
-    if (!panel) rememberPage(navigating, spot);
+    rememberPage(navigating, spot);
     if (statusTrigger) statusMenu.hidePopover();
     const tagged = view === 'tag' && spot?.filter === tagKey(activeTag) ? spot.tagged : null;
     if (spot?.task && view !== 'tag') {
@@ -6203,7 +7240,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const read = task ? $('[data-task-source="' + task + '"] .task-label') :
         $('[data-edit="' + line + '"]') || (syntax && (grid || $('[data-fence="' + line + '"]')));
       if (!read) return;
-      const field = createMarkdownField();
+      const field = blockField(file,current);
       field.className = 'writing markdown' + (line !== node.line ? ' quote-line' : '');
       field.spellcheck = true;
       field.dataset.line = line;
@@ -6333,7 +7370,11 @@ function createEditor(scope, kind = 'main', initial = null) {
     const plan = model.toggle(lines, line, line, { ...options, tree });
     if (!plan) return;
     planning.advanceCompleted(lines, plan.lines);
-    if (focusSource && file === doc() && (view === 'outline' || caret()?.task)) applyPlan(plan);
+    const spot = focusSource ? caret() : null;
+    if (spot?.tagged || spot?.table) {
+      change(file, plan.lines, spot);
+      render(spot);
+    } else if (focusSource && file === doc() && (view === 'outline' || spot?.task)) applyPlan(plan);
     else {
       change(file, plan.lines, { line, col: 0 });
       render();
@@ -6483,7 +7524,32 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (row) row.outerHTML = rowHTML(node, Number(row.style.getPropertyValue('--depth')));
   }
 
+  // Update the parent summaries without replacing the field being edited.
+  function refreshTaskCompletions() {
+    for (const row of page.querySelectorAll('[data-row], [data-task-source]')) {
+      const source = row.dataset.taskSource, outline = source ? parsed(rootDoc()) : parsed();
+      const line = source ? outline.positions.get(source) : Number(row.dataset.row);
+      const inner = row.querySelector(':scope > .row-inner');
+      const taskRoot = source && row.closest('.task-entry')?.querySelector('[data-task-source]')?.dataset.taskSource;
+      const firstVisible = source ? outline.positions.get(taskRoot) ?? line : branch ?? 0;
+      const summary = taskCompletion(outline,line,!row.classList.contains('folded'),firstVisible);
+      const current = inner.querySelector(':scope > .task-completion');
+      if (current) current.outerHTML = summary;
+      else if (summary) inner.insertAdjacentHTML('beforeend',summary);
+    }
+  }
+
   function inputText(e) {
+    // Search terms are local to the editor. Dismissing the palette saves the
+    // literal input; choosing a command saves only the surrounding prose.
+    if (caretMenu.input(e)) return;
+    saveInput(e);
+    // Bind new references before formatting so the live label uses the
+    // chosen target, including a bullet just created in Scratch.
+    if (!e.isComposing && e.target.matches('markdown-field')) e.target.format();
+  }
+
+  function saveInput(e) {
     const field = e.target;
     if (field.matches('.cell-editor')) return saveCell(field);
     if (field.matches('.tag-input')) {
@@ -6510,8 +7576,8 @@ function createEditor(scope, kind = 'main', initial = null) {
       const origins = spliceOrigins(lines.length, fence.start, fence.end - fence.start + 1, fence.end - fence.start + 1 + next.length - lines.length, true);
       change(doc(), next, { fence: start, language, offset }, (language ? 'language-' : 'code-') + start, origins);
       shiftEditorLines(fence.end, next.length - lines.length);
-      if (language) refreshCodePreview(block);
-      else field.rows = Math.min(18, field.value.split('\n').length);
+      if (!language) field.rows = Math.min(18, field.value.split('\n').length);
+      refreshCodePreview(block);
     } else if (field.classList.contains('writing')) {
       const file = doc(), previous = parsed(file), task = field.dataset.task;
       const line = task ? previous.positions.get(task) : +field.dataset.line;
@@ -6526,6 +7592,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         const lines = previous.lines.slice();
         lines[line] = raw;
         change(file, lines, spot, 'syntax-' + line);
+        refreshTaskCompletions();
       } else if (quoteShortcut || (task ? field.value !== block.text : raw !== previous.lines[line])) {
         let updated;
         if (quoteShortcut) {
@@ -6544,6 +7611,7 @@ function createEditor(scope, kind = 'main', initial = null) {
             field.classList.add('markdown-quote');
           }
           if (task) refreshTaskSource(task, previous);
+          if (block.type !== updated.type || block.properties.task?.state !== updated.properties.task?.state) refreshTaskCompletions();
           if (file.id === ROOT && rootDoc().blocks.length > blocks.length) refreshScratchRows(blocks.length);
         }
       }
@@ -6556,14 +7624,25 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
   page.addEventListener('input', inputText);
   page.addEventListener('compositionend', e => {
+    if (caretMenu.input(e)) return;
     if (e.target.matches('.selection-input')) replaceSelectedRows(e.target, e.target.value);
     if (e.target.matches('.writing')) {
       if (!e.target.dataset.syntax && e.target.value.startsWith('> ')) inputText(e);
       else updateReferencePicker(e.target);
     }
   });
+  // Closing an editor can replace its bullet. Keep the origin in place while
+  // its context menu is open, then let the chosen action settle focus first.
+  function finishBlurredWriting(field) {
+    setTimeout(() => {
+      if (field.isConnected && activeElement() !== field && !$('#item-actions').matches(':popover-open')) endEditing();
+    }, 0);
+  }
+  $('#item-actions').addEventListener('toggle', e => {
+    const field = $('.writing');
+    if (field && e.newState === 'closed') finishBlurredWriting(field);
+  });
   page.addEventListener('focusout', e => {
-    if (e.target.matches('.code-editor')) refreshCodePreview(e.target.closest('.code-block'));
     const tagged = e.target.closest('.tagged-item');
     if (e.target.matches('.cell-editor')) finishCell(e.target);
     if (tagged) {
@@ -6576,11 +7655,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       if ($('#block-picker').contains(e.relatedTarget)) return;
       closeReferencePicker();
     }
-    const previous = e.target;
-    // Finish the click on a neighboring control before replacing the edited row.
-    setTimeout(() => {
-      if (previous.isConnected && activeElement() !== previous) endEditing();
-    }, 0);
+    finishBlurredWriting(e.target);
   });
 
   page.addEventListener('scroll', e => {
@@ -6749,8 +7824,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       field.dataset.beforeOffset = field.selectionStart;
       field.value = edit.text; field.setSelectionRange(edit.start, edit.end);
       inputText({ target: field });
-    } else if (e.key === 'Escape') {
-      e.preventDefault(); focusRow(block.closest('.row'));
     } else if (!language && !mod && !e.shiftKey && !e.altKey && field.selectionStart === field.selectionEnd &&
         (e.key === 'ArrowUp' && field.selectionStart === 0 || e.key === 'ArrowDown' && field.selectionEnd === field.value.length)) {
       if (adjacentEditor(field, e.key === 'ArrowUp')) e.preventDefault();
@@ -6771,7 +7844,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       // An attached quote or code block shares its owner's outline node.
       // Text keys edit the attachment itself, never the owner's branch.
       if (key === 'Enter') { e.preventDefault(); insertSoftBreak(field); }
-      else if (key === 'Escape') { e.preventDefault(); finishTaskEditing(field); }
       else if (key === 'Backspace' && !field.value) { e.preventDefault(); removeTaskAttachment(line); }
       return;
     }
@@ -6816,12 +7888,6 @@ function createEditor(scope, kind = 'main', initial = null) {
         const reference = refs.occurrences(field.value).find(ref => ref.start <= field.selectionStart && ref.end >= field.selectionStart);
         if (reference) followRef(field.value.slice(reference.start, reference.end));
       }
-    } else if (key === 'Escape') {
-      e.preventDefault();
-      if (field.dataset.task) return finishTaskEditing(field);
-      const row = field.closest('.row');
-      endEditing();
-      focusRow($('[data-row="' + row.dataset.row + '"]'));
     } else if (!mod && !e.altKey && !e.shiftKey && ['ArrowDown','ArrowUp'].includes(key) && field.selectionStart === field.selectionEnd) {
       const up = key === 'ArrowUp';
       if (field.clientHeight > parseFloat(getComputedStyle(field).lineHeight) + 2 &&
@@ -6908,6 +7974,9 @@ function createEditor(scope, kind = 'main', initial = null) {
   // dispatching an Enter keydown. Both paths use the same outline operation.
   page.addEventListener('beforeinput', e => {
     const field = e.target;
+    if (e.cancelable && !e.isComposing && ['insertParagraph','insertLineBreak'].includes(e.inputType) && caretMenu.accept(field)) {
+      e.preventDefault(); return;
+    }
     if (field.matches('.cell-editor') && e.cancelable && !e.isComposing) {
       field.beforeCellEdit = tableSpot(field);
       if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') {
@@ -6969,20 +8038,23 @@ function createEditor(scope, kind = 'main', initial = null) {
   page.addEventListener('copy', copyRows);
   page.addEventListener('cut', copyRows);
 
-  function pasteList(field, blocks, reuseTarget) {
-    const file = doc(), previous = parsed(file);
+  function pasteBlocks(field, blocks, reuseTarget) {
+    const tagged = field.closest('[data-tag-source]')?.dataset.tagSource;
+    const file = tagged ? rootDoc() : doc(), previous = parsed(file);
     const row = field.closest('[data-row]');
-    const address = field.dataset.start ?? field.dataset.line ?? row?.dataset.row ?? branch;
+    const address = tagged ? previous.positions.get(tagged) : field.dataset.start ?? field.dataset.line ?? row?.dataset.row ?? branch;
     const line = address == null ? previous.positions.get(file.notesId) : Number(address);
     const offset = previous.starts.get(line)?.text.length;
+    const currentBranch = tagged ? null : branch;
     const edit = placeList(previous, blocks, {
       line,
       lastLine:field.matches('.selection-input') ? Number(field.dataset.end) : undefined,
       from:field.selectionStart ?? offset, to:field.selectionEnd ?? offset,
-      zoom:address == null || field.dataset.task && previous.starts.get(line)?.properties.task ? line : branch, reuseTarget
+      zoom:address == null || field.dataset.task && previous.starts.get(line)?.properties.task ? line : currentBranch, reuseTarget
     });
     if (!edit) return;
     if (!storeBlocks(file, edit.blocks, caret())) return;
+    if (tagged) return render({table:edit.focus.id,tagged:edit.focus.id,filter:tagKey(activeTag),r:0,c:0,col:0});
     const focusLine = parsed().positions.get(edit.focus.id);
     if (field.dataset.task) return renderTaskChange(previous, focusLine, edit.focus.text.length, field.dataset.task);
     restoreStructure(previous, focusLine);
@@ -6992,12 +8064,13 @@ function createEditor(scope, kind = 'main', initial = null) {
   scope.addEventListener('paste', e => {
     if (!panel && e.target.closest('.panel-outline')) return;
     const field = e.target;
-    if (dialog.open || (view !== 'outline' || field.closest('.task-results')) && !field.dataset.task ||
-        !page.contains(field) && field !== document.body) return;
-    const acceptsList = field === page || field === document.body ||
+    if (dialog.open || !page.contains(field) && field !== document.body) return;
+    const cell = field.matches('.cell-editor'), tagged = field.matches('.tag-input');
+    if (!cell && !tagged && (view !== 'outline' || field.closest('.task-results')) && !field.dataset.task) return;
+    const acceptsBlocks = field === page || field === document.body ||
       field.matches('.outline, .row, .zoom-marker, .add-item, .selection-input, .writing:not([data-syntax])');
     const encodedBlocks = e.clipboardData?.getData(blockClipboardType);
-    if (encodedBlocks && acceptsList) {
+    if (encodedBlocks && acceptsBlocks) {
       let pasted;
       try { pasted = JSON.parse(encodedBlocks); } catch { /* Use the plain-text clipboard data. */ }
       if (Array.isArray(pasted?.blocks) && pasted.blocks.length && pasted.blocks.every(validBlock) &&
@@ -7006,8 +8079,15 @@ function createEditor(scope, kind = 'main', initial = null) {
         const file = doc();
         const ids = new Set(file.blocks.map(block => block.id));
         const moved = pasted.cutFrom === file.id && pasted.blocks.every(block => !ids.has(block.id));
-        return pasteList(field, moved ? pasted.blocks : copyBlocks(pasted.blocks), false);
+        return pasteBlocks(field, moved ? pasted.blocks : copyBlocks(pasted.blocks), false);
       }
+    }
+    const text = e.clipboardData?.getData('text/plain') || '';
+    const table = (acceptsBlocks || cell || tagged) && clipboardTable(text,e.clipboardData?.getData('text/html'));
+    if (table) {
+      e.preventDefault();
+      if (cell) return pasteCells(field,table);
+      return pasteBlocks(field,[{id:uid(),type:'table',text:table,indent:'',properties:{},format:{bullet:'- '}}],true);
     }
     const image = Array.from(e.clipboardData?.items || []).find(item => item.kind === 'file' && /^image\/(png|jpeg|gif|webp)$/.test(item.type));
     if (image && field.classList.contains('writing')) {
@@ -7023,13 +8103,12 @@ function createEditor(scope, kind = 'main', initial = null) {
       }).catch(error => notify(error.message));
       return;
     }
-    const text = e.clipboardData?.getData('text/plain');
     if (!text || !/[\n\r]/.test(text)) return;
-    if (acceptsList) {
+    if (acceptsBlocks) {
       const list = readList(text);
       if (list) {
         e.preventDefault();
-        return pasteList(field, list, true);
+        return pasteBlocks(field, list, true);
       }
     }
     if (!field.classList.contains('writing')) return;
@@ -7095,7 +8174,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       ['Collapse / expand',modName + ' ↑ / ↓'],
       ['Cycle task state',modName + ' Enter'], ['Add / remove checkbox','Alt Enter'],
       ['Continue outline from code',modName + ' Enter'], ['Indent / unindent code','Tab / Shift Tab'],
-      ['Open in Side Outline','Shift + click a bullet or link'], ['Select a range of items','Shift + click row text'], ['Extend item selection','Shift ↑ / ↓'],
+      ['Open in the other panel','Shift + click a bullet or link'], ['Select a range of items','Shift + click row text'], ['Extend item selection','Shift ↑ / ↓'],
       ['Undo / redo',modName + ' Z / Shift Z'], ['Search workspace',modName + ' K'], ['Leave item editing','Esc']
     ];
     showDialog('Keyboard shortcuts', entries.map(([label, key]) => '<div class="shortcut"><span>' + label + '</span><kbd>' + key + '</kbd></div>').join(''));
@@ -7145,15 +8224,22 @@ function createEditor(scope, kind = 'main', initial = null) {
     };
   }
 
-  function searchBox(initial = '', onPick = null) {
-    showDialog(onPick ? 'Link to an item' : 'Search workspace', '<input class="field" id="query" aria-label="Search outline items" placeholder="Find an item or use parent > child"><div class="result-list" id="results"></div>');
+  function searchBox() {
+    openBranchSearch(dialog,showDialog,() => {
+      const root = rootDoc();
+      return {root,outline:parsed(root)};
+    });
+  }
+
+  function pickLinkTarget(onPick) {
+    showDialog('Link to an item', '<input class="field" id="query" aria-label="Search outline items" placeholder="Find an item or use parent > child"><div class="result-list" id="results"></div>');
     $('#results').pickItem = onPick;
-    const q = $('#query'); q.value = initial;
+    const q = $('#query');
     const refresh = () => {
       const hits = [];
       const root = rootDoc();
       for (const node of searchOutline(parsed(root).tree.nodes, q.value)) {
-        if (onPick && systemAt(node.line, root)) continue;
+        if (systemAt(node.line, root)) continue;
         const {file, line} = sourceAt(root, node.line);
         const names = [];
         for (let n = node.parent; n; n = n.parent) names.unshift(refs.label(n.label));
@@ -7204,21 +8290,46 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
     if (!files.size) return html + '<p>No notes have this tag.</p>';
     for (const [section, matches] of files) {
-      const parents = [];
-      html += '<section class="tag-group"><h2>' + escape(section.name) + '</h2><div class="outline">';
+      const heading = outline.positions.get(root.sections.get(section.id));
+      const depths = new Map();
+      html += '<section class="tag-group outline" aria-label="' + escape(section.name) + '">';
       for (const {position, block} of matches) {
         const node = outline.tree.byLine.get(position);
-        while (parents.length && parents.at(-1).end < position) parents.pop();
+        const parents = [];
+        let parent = node.line === position ? node.parent : node;
+        // Keep the source hierarchy, sharing a single parent row among siblings.
+        const first = position === heading && parent ? parent.line : heading;
+        while (parent && parent.line >= first && !depths.has(parent.line)) {
+          parents.push(parent);
+          parent = parent.parent;
+        }
+        let depth = (depths.get(parent?.line) ?? -1) + 1;
+        for (const context of parents.reverse()) {
+          depths.set(context.line, depth);
+          html += tagParentRow(outline, context, depth++);
+        }
+        depths.set(position, depth);
         const label = refs.withoutAnchor(block.text);
-        html += '<div class="row tagged-item task-' + (block.properties.task?.state || 'none') + '" style="--depth:' + parents.length + '" data-tag-source="' + block.id + '">' +
+        html += '<div class="row tagged-item task-' + (block.properties.task?.state || 'none') + '" style="--depth:' + depth + '" data-tag-source="' + block.id + '">' +
           '<button class="marker zoom-marker" data-action="zoom-tagged" title="Zoom into branch in ' + escape(section.name) + '" aria-label="Zoom into ' + escape(refs.label(label)) + ' in ' + escape(section.name) + '"><i class="bullet"></i></button>' +
           (block.properties.task ? checkButton(node, root, block.id) : '') +
-          '<div class="row-inner">' + taggedPreview(block, section) + '</div></div>';
-        if (node.line === position) parents.push(node);
+          '<div class="row-inner">' + taggedPreview(block, section) + taskCompletion(outline,position) + '</div></div>';
       }
-      html += '</div></section>';
+      html += '</section>';
     }
     return html;
+  }
+
+  function tagParentRow(outline, node, depth) {
+    const block = outline.starts.get(node.line), system = rootDoc().systems.get(block.id);
+    const body = system ? systemLabel(system, false, true) : block.type === 'code' ?
+      codeBlock(outline.lines, outline.tree.fenceByLine.get(node.line), true) :
+      readLine(node.line, node.label, false, false, true);
+    const status = node.task ? '<span class="check ' + node.state + '" role="img" aria-label="' +
+      escape(taskStateLabels[node.state]) + '">' + taskGlyph(node) + '</span>' : '';
+    return '<div class="row tag-parent task-' + node.state + '" style="--depth:' + depth + '">' +
+      '<span class="marker" aria-hidden="true"><i class="bullet"></i></span>' + status +
+      '<div class="row-inner">' + body + '</div></div>';
   }
 
   function taggedPreview(block, section) {
@@ -7232,7 +8343,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const read = row.querySelector('.tag-note'), root = rootDoc();
     const block = root.origins.get(row.dataset.tagSource)?.item;
     if (!read || !block) return;
-    const field = createMarkdownField();
+    const field = blockField(root,block);
     field.className = 'tag-input markdown' + (block.type === 'quote' ? ' quote-line' : '');
     field.setAttribute('aria-label', read.getAttribute('aria-label'));
     field.value = block.text;
@@ -7247,7 +8358,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (field === active) return;
     const origin = rootDoc().origins.get(row.dataset.tagSource);
     const group = row.closest('.tag-group');
-    if (field && origin) group.querySelector('h2').textContent = origin.file.name;
+    if (field && origin) group.setAttribute('aria-label', origin.file.name);
     if (origin && (tagsOf(origin.item).has(tagKey(activeTag)) || row.contains(active))) {
       if (field) {
         field.outerHTML = taggedPreview(origin.item, origin.file);
@@ -7257,13 +8368,20 @@ function createEditor(scope, kind = 'main', initial = null) {
       }
       return;
     }
-    const depth = Number(row.style.getPropertyValue('--depth'));
-    for (let next = row.nextElementSibling; next; next = next.nextElementSibling) {
-      const level = Number(next.style.getPropertyValue('--depth'));
-      if (level <= depth) break;
-      next.style.setProperty('--depth',level - 1);
+    const depthOf = el => el ? Number(el.style.getPropertyValue('--depth')) : -1;
+    const next = row.nextElementSibling, depth = depthOf(row);
+    if (origin && depthOf(next) > depth) {
+      const outline = parsed(rootDoc()), line = outline.positions.get(origin.item.id);
+      row.outerHTML = tagParentRow(outline, outline.tree.byLine.get(line), depth);
+    } else {
+      let parent = row.previousElementSibling;
+      row.remove();
+      while (parent?.matches('.tag-parent') && depthOf(next) <= depthOf(parent)) {
+        const previous = parent.previousElementSibling;
+        parent.remove();
+        parent = previous;
+      }
     }
-    row.remove();
     if (!group.querySelector('.tagged-item')) group.remove();
     if (!page.querySelector('.tagged-item')) page.innerHTML = tagPage();
   }
@@ -7304,14 +8422,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       (content || (block.properties.task ? 'Empty task' : '')) + '</div>';
   }
 
-  function finishTaskEditing(field) {
-    const task = field.dataset.task;
-    closeReferencePicker();
-    endEditing();
-    refreshTaskResults();
-    page.querySelector('[data-task-source="' + task + '"] .zoom-marker')?.focus({preventScroll:true});
-  }
-
   function showTaskOptions() {
     const select = (id, label, current, options) => '<label>' + label + '<select class="field" id="' + id + '">' +
       options.map(([value, name]) => '<option value="' + value + '"' + (value === current ? ' selected' : '') + '>' + name + '</option>').join('') +
@@ -7321,7 +8431,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       select('task-filter', 'Show tasks', taskFilter, [['all','All tasks'],['open','Open tasks'],['done',taskStateLabels.done],['cancelled',taskStateLabels.cancelled]]));
   }
 
-  function taskOutlineItem(line, depth, trail = '') {
+  function taskOutlineItem(line, depth, trail = '', firstVisible = line) {
     const root = rootDoc(), outline = parsed(root), block = outline.starts.get(line);
     const node = outline.tree.byLine.get(line), task = block.properties.task;
     const children = [];
@@ -7342,10 +8452,10 @@ function createEditor(scope, kind = 'main', initial = null) {
       '" style="--task-depth:' + depth + '" data-task-source="' + block.id + '">' + fold +
       '<button class="marker zoom-marker" data-action="open-task"' + (node?.line === line ? ' draggable="true"' : '') +
       ' aria-label="Open ' + escape(refs.label(block.text) || 'item') + ' in source"><i class="bullet"></i></button>' +
-      (task ? checkButton(node, root, block.id) : '') + '<div class="row-inner">' + taskReadLine(block) + '</div>' +
+      (task ? checkButton(node, root, block.id) : '') + '<div class="row-inner">' + taskReadLine(block) + taskCompletion(outline,line,!closed,firstVisible) + '</div>' +
       (trail ? '<small class="task-source" title="' + escape(trail) + '">' + escape(trail) + '</small>' : '') +
       '</div>' +
-      (children.length && !closed ? '<ul>' + children.map(child => taskOutlineItem(child, depth + 1)).join('') + '</ul>' : '') + '</li>';
+      (children.length && !closed ? '<ul>' + children.map(child => taskOutlineItem(child, depth + 1,'',firstVisible)).join('') + '</ul>' : '') + '</li>';
   }
 
   function taskResults() {
@@ -7393,7 +8503,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   function refreshTaskResults(force = false) {
     const results = page.querySelector('.task-results');
     // Autosave must keep the live editor, including its selection and IME composition.
-    if (results && (force || !results.querySelector('.writing,.cell-editor') && !results.contains(statusTrigger) && displayedTasks !== workspaceTasks())) {
+    if (results && (force || !results.querySelector('.writing,.cell-editor,[data-item-actions-open]') && !results.contains(statusTrigger) && displayedTasks !== workspaceTasks())) {
       results.innerHTML = taskResults();
       if (view === 'tasks') refreshInspector();
     }
@@ -7449,7 +8559,7 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function insertReference(sourceLine) {
     const sourceId = doc().id, blockId = parsed().starts.get(sourceLine)?.id;
-    searchBox('', (target, targetLine) => {
+    pickLinkTarget((target, targetLine) => {
       const found = parsed(target).tree.byLine.get(targetLine);
       if (!found) return;
       const id = found.id || refs.newId(), targetScope = sourceAt(target, targetLine).section;
@@ -7493,6 +8603,29 @@ function createEditor(scope, kind = 'main', initial = null) {
     return '<span>' + escape(item.label) + (item.trail ? '<small>' + escape(item.trail) + '</small>' : '') + '</span>';
   }
 
+  function referencePath(node) {
+    const root = rootDoc(), outline = parsed(root);
+    const section = root.sections.get(root.origins.get(inset.source).file.id);
+    const parents = [];
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      const id = outline.starts.get(parent.line).id;
+      parents.push({id, label:branchLabel(parent)});
+      if (id === section) break;
+    }
+    parents.reverse();
+    if (!parents.length) parents.push({label:root.name});
+    const trail = escape(parents.map(item => item.label).join(' › '));
+    const shown = parents.length > 3 ? [parents[0], null, parents.at(-1)] : parents;
+    const crumbs = shown.map(item => {
+      if (!item) return '<span aria-hidden="true">…</span>';
+      const target = item.id ? 'data-jump-block="' + escape(item.id) + '"' : 'data-action="root"';
+      const label = escape(item.label);
+      return '<button type="button" ' + target + ' aria-label="Open ' + label + '">' + label + '</button>';
+    });
+    return '<span class="reference-path" role="group" aria-label="Source path: ' + trail + '" title="' + trail + '">' +
+      icon('folder') + crumbs.join('<span aria-hidden="true">›</span>') + '</span>';
+  }
+
   function updateReferenceCount(row, id, count) {
     const inner = row.querySelector(':scope > .row-inner');
     let button = inner.querySelector(':scope > .reference-count');
@@ -7501,7 +8634,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       button = document.createElement('button');
       button.type = 'button';
       button.className = 'reference-count';
-      button.innerHTML = icon('lucide-corner-down-left') + '<span></span>';
       inner.firstElementChild.after(button);
     }
     const open = openReferenceTargets.has(id);
@@ -7512,7 +8644,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     button.setAttribute('aria-label',label);
     if (open) button.setAttribute('aria-controls','references-' + id);
     else button.removeAttribute('aria-controls');
-    if (button.lastElementChild.textContent !== String(count)) button.lastElementChild.textContent = count;
+    if (button.textContent !== String(count)) button.textContent = String(count);
   }
 
   function refreshBacklinks(rows) {
@@ -7521,6 +8653,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     for (const row of rows || page.querySelectorAll('.outline > [data-row]')) {
       const line = Number(row.dataset.row), id = workspaceBlockId(starts.get(line));
       for (const link of row.querySelectorAll('[data-wiki-label]')) {
+        if (link.closest('markdown-field')) continue;
         const table = link.closest('[data-table-block]');
         const source = table ? tableSource(table).block : starts.get(Number(link.closest('[data-edit]')?.dataset.edit ?? line));
         const target = index.resolve(source, link.dataset.wikiLabel);
@@ -7621,6 +8754,46 @@ function createEditor(scope, kind = 'main', initial = null) {
     menu.style.top = (up ? rect.top - menu.offsetHeight - 4 : rect.bottom + 4) + 'px';
   }
 
+  function slashCommands(field) {
+    const tagged = field.matches('.tag-input'), file = tagged ? rootDoc() : doc();
+    const outline = parsed(file), line = outline.positions.get(field.blockId), block = outline.starts.get(line);
+    if (!block || systemAt(line,file) || !['text','quote','blank'].includes(block.type) ||
+        referenceDraft(field.value,field.selectionStart)) return [];
+    const owner = outline.tree.byLine.get(line), branchItem = owner?.line === line;
+    const choices = [];
+    if (branchItem || block.type === 'blank') choices.push(block.properties.task ? 'uncheck' : 'checkbox');
+    choices.push(block.type === 'quote' ? 'text' : 'quote');
+    if (branchItem && !tagged && !field.dataset.task) choices.push('code');
+    choices.push(block.properties.favorite === true ? 'unfavorite' : 'favorite');
+    if (branchItem && !tagged) {
+      const siblings = owner.parent?.children || outline.tree.roots;
+      if (siblings.indexOf(owner) > 0) choices.push('indent');
+      if (owner.parent && !systemAt(owner.parent.line,file)) choices.push('outdent');
+      choices.push('duplicate');
+    }
+    return choices;
+  }
+
+  function runSlashCommand(field, command) {
+    const file = field.matches('.tag-input') ? rootDoc() : doc(), outline = parsed(file);
+    const line = outline.positions.get(field.blockId), block = outline.starts.get(line);
+    if (!block || !field.isConnected) return;
+    // An initially empty editor can still display a typed checkbox prefix after
+    // the model has recognized it. Restore the caret in the stored block text.
+    const offset = field.dataset.markup ? Math.max(0,writingPrefix(block).length - field.dataset.prefix.length) : 0;
+    const col = Math.max(0,field.selectionStart - offset);
+    const spot = {...caret(), col};
+    if (spot.end !== undefined) spot.end = col;
+    if (command === 'code') return addCode(line,spot);
+    if (['indent','outdent','duplicate'].includes(command)) return transformBranch(command,line,writingPrefix(block).length + col);
+    const item = block.type === 'blank' ? {...block,type:'text',format:{...block.format,bullet:'- '}} : block;
+    let next;
+    if (command === 'checkbox' || command === 'uncheck') next = setBlockProperty(item,'status',command === 'checkbox' ? 'todo' : '');
+    else if (command === 'favorite' || command === 'unfavorite') next = setBlockProperty(item,'favorite',command === 'favorite');
+    else next = setBlockProperty(item,'type',command);
+    if (storeBlocks(file,file.blocks.map(b=>b===block ? next : b),spot)) render(spot);
+  }
+
   function updateReferencePicker(field) {
     const draft = !field.dataset.syntax && field.selectionStart === field.selectionEnd && referenceDraft(field.value, field.selectionStart);
     if (!draft || activeElement() !== field) { closeReferencePicker(); return; }
@@ -7703,8 +8876,7 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function pickerKey(e) {
     if (!picker || picker.field !== e.target || e.ctrlKey || e.metaKey || e.altKey) return false;
-    if (e.key === 'Escape') closeReferencePicker();
-    else if (['Enter','Tab'].includes(e.key) && !e.shiftKey && picker.items.length) chooseReference(picker.items[picker.active].id);
+    if (['Enter','Tab'].includes(e.key) && !e.shiftKey && picker.items.length) chooseReference(picker.items[picker.active].id);
     else if (['ArrowDown','ArrowUp'].includes(e.key) && !e.shiftKey && picker.items.length) {
       const options = $('#block-picker').children;
       options[picker.active].setAttribute('aria-selected','false');
@@ -7743,7 +8915,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     };
   }
 
-  function addCode(line) {
+  function addCode(line, before) {
     const { lines } = parsed(), n = editorNode(line);
     if (!n) return;
     const prefix = n.whitespace + '  ', next = lines.slice();
@@ -7751,7 +8923,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     next.splice(n.bodyEnd + 1, 0, prefix + '~~~', prefix, prefix + '~~~');
     closeDialog();
     applyPlan({ lines: next, line: n.bodyEnd + 2, character: prefix.length,
-      origins:spliceOrigins(lines.length, n.bodyEnd + 1, 0, 3) }, {line, col:n.content.length});
+      origins:spliceOrigins(lines.length, n.bodyEnd + 1, 0, 3) }, before || {line, col:n.content.length});
   }
 
   function continueCode(start) {
@@ -7824,29 +8996,6 @@ function createEditor(scope, kind = 'main', initial = null) {
     return html;
   }
 
-  function itemMenu(line, task) {
-    const block = parsed().starts.get(line);
-    if (!block) return;
-    if (systemAt(line)) return showShareMenu(block.id);
-    const actions = [
-      ['row-checkbox','Add or remove checkbox','checkSquare'],
-      ['cycle','Cycle task state','checkSquare'],['plan','Plan task…','clock'],
-      ['nest','Indent branch','tree'],['unnest','Outdent branch','tree'],
-      ['up','Move branch up','tree'],['down','Move branch down','tree'],
-      ['duplicate','Duplicate branch','file'],
-      ['properties','Block properties…','more'],['remove','Delete branch','trash']
-    ];
-    if (!task) {
-      actions.unshift(['branch-item','Focus branch','focus']);
-      actions.splice(-2, 0, ['link','Insert item reference…','link'],['backlinks','Show referring bullets','link'],
-        ['code','Insert code block','text'], ['syntax','Edit item syntax','pen']);
-    }
-    const attachment = task && parsed().tree.byLine.get(line)?.line !== line;
-    showItemActions(doc(), block, attachment ? [['properties','Block properties…','more'], ['remove-attachment','Delete block','trash']] : actions,
-      task ? '' : attachedBlockActions(line));
-    if (task) for (const control of dialog.querySelectorAll('#dialog-body button')) control.dataset.taskItem = task;
-  }
-
   function removeTaskAttachment(line) {
     const file = doc(), previous = parsed(file), block = previous.starts.get(line), owner = previous.tree.byLine.get(line);
     if (!owner || owner.line === line || !block) return;
@@ -7859,31 +9008,44 @@ function createEditor(scope, kind = 'main', initial = null) {
     return '<button class="option" data-action="share-branch" data-block="' + escape(id) + '">' + icon('download') + 'Share branch…</button>';
   }
 
-  function showShareMenu(id) {
-    if (id === rootDoc().attachmentsId || id === rootDoc().favoritesId) return;
-    if (id === rootDoc().tasksId) return showTaskOptions();
-    showDialog('Item actions',shareButton(id));
-    dialog.querySelector('[data-action="share-branch"]').focus();
-  }
-
-  function showItemActions(file, block, actions, extra = '') {
-    const fileActions = (['text','quote'].includes(block.type) ? button('attach-file','Attach file…','upload') : '') +
-      (block.type !== 'table' ? button('make-table','Turn into table','grid') : '');
+  function showItemActions(trigger, file, block, line, task) {
+    const editable = line !== undefined;
+    const attachment = task && parsed(file).tree.byLine.get(line)?.line !== line;
     const sideId = file.id === ROOT ? block.id : referenceIndex().addresses.get(block);
     const outline = parsed(rootDoc()), sideLine = outline.positions.get(sideId);
-    const sideAction = sideLine !== undefined && outline.tree.byLine.get(sideLine)?.line === sideLine
-      ? '<button class="option" data-action="open-side-outline" data-block="' + sideId + '">' + icon('panelRight') + 'Open in Side Outline</button>' + shareButton(sideId) : '';
-    showDialog('Item actions', sideAction +
-      button('favorite', block.properties.favorite === true ? 'Remove from favorites' : 'Add to favorites', 'star') +
-      fileActions + '<div data-menu-block="' + escape(block.id) + '">' + actions.map(args => button(...args)).join('') + '</div>' + extra);
-    const favorite = dialog.querySelector('[data-action="favorite"]');
-    favorite.dataset.block = block.id;
-    favorite.dataset.file = file.id;
-    const attach = dialog.querySelector('[data-action="attach-file"]');
-    if (attach) { attach.dataset.file = file.id; attach.dataset.block = block.id; }
-    const convert = dialog.querySelector('[data-action="make-table"]');
-    if (convert) { convert.dataset.file = file.id; convert.dataset.block = block.id; }
-    favorite.focus();
+    const shareable = sideLine !== undefined && outline.tree.byLine.get(sideLine)?.line === sideLine;
+    const quick = (editable && !task ? '<button data-action="branch-item" aria-label="Focus branch">' + icon('focus') + 'Focus</button>' : '') +
+      (shareable ? '<button data-action="open-side-outline" data-block="' + escape(sideId) + '" aria-label="Open in Side Outline">' + icon('panelRight') + 'Side Outline</button>' : '');
+    const favorite = button('favorite',block.properties.favorite === true ? 'Remove from favorites' : 'Add to favorites','star');
+    const groups = [];
+    if (editable && !attachment) {
+      groups.push(['tasks','Tasks','checkSquare',
+        button('plan','Plan task…','clock') + button('row-checkbox','Add or remove checkbox','checkSquare') + button('cycle','Cycle task state','lucide-rotate-cw')]);
+      groups.push(['organize','Organize branch','tree',
+        button('nest','Indent branch','lucide-list-indent-increase') + button('unnest','Outdent branch','lucide-list-indent-decrease') +
+        button('up','Move branch up','lucide-arrow-up') + button('down','Move branch down','lucide-arrow-down') + button('duplicate','Duplicate branch','lucide-copy')]);
+    }
+    const content = (['text','quote'].includes(block.type) ? button('attach-file','Attach file…','paperclip') : '') +
+      (editable && !task ? button('link','Insert item reference…','link') + button('backlinks','Show referring bullets','tree') : '') +
+      (block.type !== 'table' ? button('make-table','Turn into table','grid') : '') +
+      (editable && !task ? button('code','Insert code block','text') + button('syntax','Edit item syntax','pen') : '') +
+      (editable ? button('properties','Block properties…','sliders') : '') +
+      (editable && !task ? attachedBlockActions(line) : '');
+    if (content) groups.push(['content','Content & links','link',content]);
+    const links = groups.map(([id,label,glyph]) => '<button data-item-group="' + id + '" aria-haspopup="menu" aria-expanded="false">' +
+      icon(glyph) + escape(label) + icon('lucide-chevron-right') + '</button>').join('') + (shareable ? shareButton(sideId) : '');
+    const remove = editable ? button(attachment ? 'remove-attachment' : 'remove',attachment ? 'Delete block' : 'Delete branch','trash','item-danger') : '';
+    const home = '<div data-item-home><div class="item-section">' + (quick ? '<div class="item-quick">' + quick + '</div>' : '') + favorite + '</div>' +
+      (links ? '<div class="item-section">' + links + '</div>' : '') + (remove ? '<div class="item-section">' + remove + '</div>' : '') + '</div>';
+    const panels = groups.map(([id,label,,actions]) => '<div data-item-panel="' + id + '" hidden><button data-item-back="' + id +
+      '" aria-label="Back to item actions">' + icon('lucide-arrow-left') + escape(label) + '</button>' + actions + '</div>').join('');
+    itemActions.show(trigger,'<div data-menu-block="' + escape(block.id) + '">' + home + panels + '</div>');
+    const menu = $('#item-actions');
+    for (const control of menu.querySelectorAll('[data-action="favorite"],[data-action="attach-file"],[data-action="make-table"]')) {
+      control.dataset.block = block.id;
+      control.dataset.file = file.id;
+    }
+    if (task) for (const control of menu.querySelectorAll('[data-action]')) control.dataset.taskItem = task;
   }
 
   function openItemContextMenu(target) {
@@ -7891,21 +9053,27 @@ function createEditor(scope, kind = 'main', initial = null) {
       showTaskOptions();
       return true;
     }
-    const taskRow = target.closest('[data-task-source]');
-    if (taskRow) {
-      itemMenu(parsed().positions.get(taskRow.dataset.taskSource), taskRow.dataset.taskSource);
-      return true;
-    }
-    const tagged = target.closest('.tagged-item');
+    const trigger = target.closest('button.zoom-marker, .zoom-root :is(.branch-title,.document-title,.system-title,.block-table th)') ||
+      (target.matches('.zoom-root') ? target : null);
+    if (!trigger) return false;
+    const tagged = trigger.closest('.tagged-item');
     if (tagged) {
       const file = rootDoc(), block = file.origins.get(tagged.dataset.tagSource)?.item;
       if (!block) return false;
-      showItemActions(file, block, []);
+      showItemActions(trigger,file,block);
       return true;
     }
-    const row = target.closest('[data-row]');
-    if (view !== 'outline' || !row) return false;
-    itemMenu(+row.dataset.row);
+    const row = trigger.closest('[data-task-source],[data-row]');
+    if (!row) return false;
+    const task = row.dataset.taskSource, file = doc();
+    if (!task && view !== 'outline') return false;
+    const line = task ? parsed(file).positions.get(task) : +row.dataset.row;
+    const block = parsed(file).starts.get(line);
+    if (!block) return false;
+    if (systemAt(line)) {
+      if (block.id === rootDoc().attachmentsId || block.id === rootDoc().favoritesId) return false;
+      itemActions.show(trigger,shareButton(block.id));
+    } else showItemActions(trigger,file,block,line,task);
     return true;
   }
   let hold, heldMenu = false;
@@ -8264,32 +9432,39 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (localDate(key)) openDoc(ensureDay(key).id);
   }
 
-  function handleItemClick(el, toSide) {
-    const {action, jumpBlock, favorite, doc:docId, tag, ref, hit} = el.dataset;
+  function handleItemClick(el, otherPanel) {
+    const {action, jumpBlock, favorite, doc:docId, tag, ref, hit, searchBlock} = el.dataset;
+    if (el.hasAttribute('data-crumb') && dialog.contains(el)) closeDialog();
+    const sourcePane = inset?.parent || editor;
     function destination() {
       closeDialog();
-      return toSide ? mainEditor.sideOutline() : mainEditor;
+      if (!otherPanel) return sourcePane;
+      return sourcePane === mainEditor ? mainEditor.sideOutline() : mainEditor;
     }
     function openBlock(id, fromTag = null) {
       const pane = destination();
-      pane.openDoc(ROOT, undefined, {blockId:id, zoom:true, fromTag:pane === (inset?.parent || editor) ? fromTag : null});
+      pane.openDoc(ROOT, undefined, {blockId:id, zoom:true, fromTag:otherPanel ? null : fromTag});
     }
     function openLocation(file, line, fromTag = null) {
       if (!file) return;
-      if (!toSide) return destination().openDoc(file.id,line,{fromTag:panel ? null : fromTag});
-      if (line === undefined) return openBlock(rootDoc().sections.get(file.id));
+      const pane = destination();
+      if (pane === mainEditor) return pane.openDoc(file.id,line,{fromTag:otherPanel ? null : fromTag});
+      if (line === undefined) return pane.open(rootDoc().sections.get(file.id));
       const id = workspaceBlockId(parsed(file).starts.get(line),file);
-      if (id) openBlock(id);
+      if (id) pane.open(id);
     }
 
-    if (jumpBlock) {
-      if (el.matches('.panel-pick')) return openBranch(jumpBlock);
-      return openBlock(jumpBlock, el.matches('.block-reference') ? activeTag : null);
-    }
+    if (jumpBlock) return openBlock(jumpBlock, el.matches('.block-reference') ? activeTag : null);
     if (favorite) return openBlock(favorite);
     if (docId) return openLocation(fileById(docId),undefined,el.closest('.tagged-item') ? activeTag : null);
     if (tag) return destination().openTag(tag);
     if (ref) return followRef(ref, fileById(el.dataset.file), openBlock);
+    if (searchBlock) {
+      const root = rootDoc();
+      if (!root.origins.has(searchBlock)) return notify('This item is no longer in the workspace.');
+      if (root.systems.get(searchBlock)?.kind === 'diary') ensureDay(dayKey(new Date()));
+      return openBlock(searchBlock);
+    }
     if (hit) {
       const file = fileById(hit), line = +el.dataset.line;
       const pickItem = el.closest('#results')?.pickItem;
@@ -8301,14 +9476,14 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
     switch (action) {
       case 'root':
-        if (!toSide && el.closest('#breadcrumbs')) return openDoc(ROOT);
+        if (!otherPanel && el.hasAttribute('data-crumb')) return openDoc(ROOT);
         return openBlock(null);
       case 'full':
-        if (toSide) return openLocation(doc());
+        if (otherPanel) return openLocation(doc());
         break;
       case 'branch': {
         const line = Number(el.dataset.line ?? el.closest('[data-row]').dataset.row);
-        if (!toSide && (!panel || el.closest('#breadcrumbs'))) return focusBranch(line);
+        if (!otherPanel) return focusBranch(line);
         if (systemAt(line)?.kind === 'diary') ensureDay(dayKey(new Date()));
         return openBlock(workspaceBlockId(parsed().starts.get(line)));
       }
@@ -8320,17 +9495,16 @@ function createEditor(scope, kind = 'main', initial = null) {
         if (localDate(key)) return openLocation(ensureDay(key));
         return;
       }
-      case 'back-to-tag':
-        if (toSide) return destination().openTag(activeTag);
-        return openTag(activeTag);
+      case 'back-to-tag': return destination().openTag(activeTag);
       case 'zoom-tagged': return openBlock(el.closest('.tagged-item').dataset.tagSource,activeTag);
       case 'open-task': {
         const id = el.closest('[data-task-source]').dataset.taskSource;
-        if (toSide) return openBlock(id);
+        const pane = destination();
+        if (pane !== mainEditor) return pane.open(id);
         const root = rootDoc(), position = parsed(root).positions.get(id);
         if (position === undefined) return;
         const {file, line} = sourceAt(root,position);
-        return destination().openDoc(file.id, undefined, {blockId:parsed(file).starts.get(line).id});
+        return pane.openDoc(file.id, undefined, {blockId:parsed(file).starts.get(line).id});
       }
     }
     if (action) handleAction(action,el);
@@ -8369,15 +9543,14 @@ function createEditor(scope, kind = 'main', initial = null) {
     const line = menuBlock ? positions.get(menuBlock) : Number(el.dataset.line ?? el.closest('[data-row]')?.dataset.row);
     if (menuBlock && line === undefined) return closeDialog();
     switch (action) {
+      case 'breadcrumb-parents': return showBreadcrumbParents();
       case 'favorite': {
         const file = fileById(el.dataset.file);
         const target = file?.blocks.find(block => block.id === el.dataset.block);
         closeDialog();
         if (!target) return;
-        const properties = { ...target.properties };
-        if (properties.favorite === true) delete properties.favorite;
-        else properties.favorite = true;
-        storeBlocks(file, file.blocks.map(block => block === target ? {...block, properties} : block), caret());
+        const updated = setBlockProperty(target,'favorite',target.properties.favorite !== true);
+        storeBlocks(file, file.blocks.map(block => block === target ? updated : block), caret());
         render();
         const resultRow = page.querySelector('[data-task-source="' + target.id + '"], [data-tag-source="' + target.id + '"]');
         focusRow(resultRow || page.querySelector('[data-row="' + parsed().positions.get(target.id) + '"]'));
@@ -8472,16 +9645,21 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (!panel && e.target.closest('.panel-outline')) return;
     const target = e.target.closest('.favorite-directory .row[data-jump-block]') || e.target.closest('a,button,[data-action]');
     if ($('#export-menu')?.hidden === false && target?.dataset.action !== 'export-menu') toggleExport(false);
-    if (drawerOpen && target && target.dataset.action !== 'sidebar') closeDrawer();
-    if (!target || target.matches('a')) return;
-    if (target.dataset.references) {
+    if (!target) return;
+    if (target.matches('a')) { if (drawerOpen) closeDrawer(); return; }
+    if (target.dataset.references) return fadeView(() => {
       const id = target.dataset.references;
       if (openReferenceTargets.has(id)) openReferenceTargets.delete(id); else openReferenceTargets.add(id);
       refreshBacklinks([target.closest('[data-row]')]);
-      return;
-    }
+    });
     if (target.dataset.jumpBlock) e.preventDefault();
-    handleItemClick(target,e.button === 0 && e.shiftKey);
+    const activate = () => {
+      if (drawerOpen && target.dataset.action !== 'sidebar') closeDrawer();
+      handleItemClick(target,e.button === 0 && e.shiftKey);
+    };
+    if (viewActions.has(target.dataset.action) || target.matches('[data-jump-block],[data-favorite],[data-doc],[data-tag],[data-ref],[data-hit],[data-search-block]')) {
+      fadeView(activate);
+    } else activate();
   });
   function inspectDay(cell, select) {
     const detail = $('#day-detail');
@@ -8515,7 +9693,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   scope.addEventListener('keydown', e => {
     if (!panel && e.target.closest('.panel-outline')) return;
     if (e.isComposing || e.keyCode === 229) return;
-    if (pickerKey(e)) return;
+    if (caretMenu.key(e) || pickerKey(e)) return;
     const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
     if (dialog.open) {
       if (e.target.matches('#results button') && ['ArrowDown','ArrowUp'].includes(e.key)) {
@@ -8531,7 +9709,16 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (mod && key === 's') { e.preventDefault(); save(); if (view === 'outline' && !e.target.dataset.task) exportOutline(); return; }
     if (e.key === 'Escape') {
       if ($('#export-menu')?.hidden === false) { toggleExport(false); $('[data-action="export-menu"]').focus(); return; }
-      if (drawerOpen) { closeDrawer(); return; }
+      if (drawerOpen) { fadeView(closeDrawer); return; }
+      if (page.contains(e.target)) {
+        e.preventDefault();
+        closeReferencePicker();
+        page.focus({preventScroll:true});
+        clearRowSelection();
+        endEditing();
+        (scope.getSelection?.() || document.getSelection())?.removeAllRanges();
+        return;
+      }
     }
     if (view === 'home' && e.target.matches('[data-day]')) {
       const cells = [...page.querySelectorAll('[data-day]')], i = cells.indexOf(e.target);
@@ -8543,17 +9730,30 @@ function createEditor(scope, kind = 'main', initial = null) {
       return undo(key === 'y' || e.shiftKey);
     }
     if (inspector?.contains(e.target)) return;
-    if (key === 'enter' && !e.shiftKey && (mod || e.altKey) && e.target.matches('[data-action="task-status"]')) {
-      e.preventDefault();
-      return changeTaskCheck(e.target,mod ? {cycle:true} : {checkbox:true});
+    if (key === 'enter' && !e.shiftKey && (mod || e.altKey)) {
+      const options = mod ? {cycle:true} : {checkbox:true};
+      if (e.target.matches('[data-action="task-status"]')) {
+        e.preventDefault();
+        return changeTaskCheck(e.target, options);
+      }
+      if (e.target.matches('.tag-input,.cell-editor')) {
+        const table = e.target.closest('[data-table-block]');
+        const file = table ? tableSource(table).file : rootDoc();
+        const id = table?.dataset.tableBlock ?? e.target.closest('[data-tag-source]').dataset.tagSource;
+        const outline = parsed(file), line = outline.positions.get(id);
+        if (line !== undefined && outline.tree.byLine.get(line)?.line === line && !systemAt(line,file)) {
+          e.preventDefault();
+          return toggleTask(file,line,options);
+        }
+      }
     }
     if (e.target.matches('.cell-editor') && !mod && !e.altKey) {
-      if (['Enter','Tab','Escape'].includes(e.key) && moveCell(e.target,e.key,e.shiftKey)) e.preventDefault();
+      if (['Enter','Tab'].includes(e.key) && moveCell(e.target,e.key,e.shiftKey)) e.preventDefault();
       return;
     }
-    if (e.target.matches('.tag-input') && (key === 'escape' || key === 'enter')) {
+    if (e.target.matches('.tag-input') && key === 'enter') {
       e.preventDefault();
-      if (key === 'enter' && e.shiftKey) {
+      if (e.shiftKey) {
         return insertSoftBreak(e.target);
       }
       return finishTagEditing(e.target);
@@ -8563,10 +9763,10 @@ function createEditor(scope, kind = 'main', initial = null) {
     const field = e.target, selected = field.matches('.selection-input');
     const row = field.closest('[data-row]');
     if ((mod && !e.altKey && !e.shiftKey && key === ',') || (e.altKey && key === 'arrowleft')) {
-      if (panel || branch !== null || !atRoot || (row && e.altKey)) { e.preventDefault(); widenBranch(); return; }
+      if (panel || branch !== null || !atRoot || (row && e.altKey)) { e.preventDefault(); fadeView(widenBranch); return; }
     }
     if (row && (mod && !e.altKey && !e.shiftKey && key === '.' || e.altKey && key === 'arrowright')) {
-      e.preventDefault(); return focusBranch(+row.dataset.row);
+      e.preventDefault(); return fadeView(() => focusBranch(+row.dataset.row));
     }
     if (mod && key === 'a' && (selected || !field.matches('markdown-field,textarea,input') ||
         field.matches('.writing,.code-editor') && field.selectionStart === 0 && field.selectionEnd === field.value.length)) {
@@ -8581,9 +9781,6 @@ function createEditor(scope, kind = 'main', initial = null) {
         if (selectNeighbor(anchor, head, up ? -1 : 1)) { e.preventDefault(); return; }
       }
     }
-    if (selected && e.key === 'Escape') {
-      e.preventDefault(); const line = +field.dataset.head; clearRowSelection(); return resume({line, col:0});
-    }
     if (e.target.matches('.code-editor, .code-language')) return codeKey(e, e.target);
     if (e.target.classList.contains('writing')) return editKey(e, e.target);
   });
@@ -8597,9 +9794,20 @@ function createEditor(scope, kind = 'main', initial = null) {
     const swap = $('[data-action="swap"]');
     if (swap) swap.disabled = !enabled || (view !== 'outline' && view !== 'tasks');
   }
+  function revisit(entry) {
+    closeDialog();
+    closeDrawer();
+    if (!$('#export-menu').hidden) toggleExport(false);
+    activeElement().blur();
+    save();
+    const spot = restorePage(entry);
+    scroller.scrollTop = 0;
+    render(spot);
+    if (!page.contains(activeElement())) page.focus({preventScroll:true});
+  }
   const editor = {refresh, saved, open:openBranch, openSide:openSideOutline, sideOutline, swap:swapOutlines, setSwapEnabled,
-    target:mainOutlineTarget, scroller, openDoc, openReferencedBlock, openTag, workspaceTasks,
-    dispose() { lifetime.abort(); editors.delete(editor); clearTimeout(midnightTimer); },
+    target:mainOutlineTarget, scroller, openDoc, openReferencedBlock, openTag, workspaceTasks, revisit,
+    dispose() { itemActions.close(); caretMenu.close(); lifetime.abort(); editors.delete(editor); clearTimeout(midnightTimer); },
     refreshVisits() { if (view === 'home') render(); }};
   editors.add(editor);
   profile.watchAssets(store,disk.name,signal,scroller,dialog);
@@ -8635,23 +9843,27 @@ function createEditor(scope, kind = 'main', initial = null) {
       const line = parsed(rootDoc()).positions.get(profile.session.sharedBranch);
       if (line !== undefined) { atRoot = true; view = 'outline'; branch = line; }
     }
-    if (window.history.state?.workspace === storageKey) restorePage(window.history.state);
+    // Browser chrome is outside the document. Remember the most recent pane
+    // interaction so toolbar clicks also work after the pointer leaves the page.
+    function trackPane(event) {
+      if (inspector.contains(event.target)) sideActive = true;
+      else if (event.type !== 'pointermove' || event.target.closest('#scroller, #sidebar, #breadcrumbs')) sideActive = false;
+    }
+    for (const type of ['pointermove','pointerdown','focusin','keydown']) {
+      document.addEventListener(type,trackPane,true);
+    }
     window.addEventListener('popstate', event => {
       if (event.state?.workspace !== storageKey) {
         if (new URLSearchParams(location.hash.slice(1)).get('workspace') !== disk.name) location.reload();
         return;
       }
-      closeDialog();
-      closeDrawer();
-      if (!$('#export-menu').hidden) toggleExport(false);
-      activeElement().blur();
-      save();
-      const spot = restorePage(event.state);
-      scroller.scrollTop = 0;
-      render(spot);
-      if (!page.contains(activeElement())) page.focus({preventScroll:true});
+      const selected = sideActive && !inspector.hidden && panels.has(panelTab) ? panelTab : 'main';
+      const entry = pageHistory.traverse(event.state,selected);
+      if (entry) fadeView(() => (panels.get(selected) || editor).revisit(entry));
     });
   }
+  const remembered = !inset && pageHistory.current(kind);
+  if (remembered) restorePage(remembered);
   render();
   return editor;
 }
