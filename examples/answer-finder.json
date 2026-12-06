@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "active": "visit",
+  "docs": [
+    {
+      "id": "visit", "name": "Visitor questions", "eol": "\n", "bom": false, "color": 0,
+      "blocks": [
+        {"id":"cycling","rootId":"cycling","type":"text","text":"Where can I park my bicycle?","indent":"","properties":{"question":true},"format":{"bullet":"- "}},
+        {"id":"garden","rootId":"garden","type":"text","text":"When does the rooftop garden open?","indent":"","properties":{"question":true},"format":{"bullet":"- "}}
+      ]
+    },
+    {
+      "id": "tour", "name": "Site visit", "eol": "\n", "bom": false, "color": 1,
+      "blocks": [
+        {"id":"racks","type":"text","text":"Bike racks are beside the east entrance. Cyclists can lock up there.","indent":"","properties":{"answerTo":"cycling"},"format":{"bullet":"- "}},
+        {"id":"garden-hours","type":"text","text":"The rooftop garden opens at nine on weekdays.","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"park","type":"text","text":"The park closes at sunset for wildlife surveys.","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"map","type":"text","text":"Print a map of the sculpture park for the welcome desk.","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"lunch","type":"text","text":"Catering will deliver lunch at noon.","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"projector","type":"text","text":"The Cedar room has a spare projector.","indent":"","properties":{},"format":{"bullet":"- "}}
+      ]
+    }
+  ]
+}

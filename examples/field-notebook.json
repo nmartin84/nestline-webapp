@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "active": "field-notes",
+  "docs": [
+    {
+      "id": "field-notes", "name": "Field notes", "eol": "\n", "bom": false, "color": 0,
+      "blocks": [
+        {"id":"field-notes-1","type":"text","indent":"","text":"From the trail #fieldwork","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-2","type":"text","indent":"  ","text":"The ridge was quiet just after sunrise.","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-3","type":"text","indent":"  ","text":"A narrow stream follows the path through the pines.","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-4","type":"text","indent":"    ","text":"Come back to sketch the bend where the water slows.","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-5","type":"text","indent":"","text":"Ideas to explore #ideas","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-6","type":"text","indent":"  ","text":"A small field guide to the places I keep returning to.","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-7","type":"text","indent":"  ","text":"Collect a sound, a color, and a line of writing from each walk.","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-8","type":"text","indent":"","text":"Before the next walk #planning","properties":{},"format":{"bullet":"- "}},
+        {"id":"field-notes-9","type":"text","indent":"  ","text":"Pack the pocket notebook and a softer pencil.","properties":{"task":{"state":"todo"}},"format":{"bullet":"- ","taskMarker":"[ ] "}},
+        {"id":"field-notes-10","type":"text","indent":"  ","text":"Look up the name of the fern by the footbridge.","properties":{"task":{"state":"todo"}},"format":{"bullet":"- ","taskMarker":"[ ] "}},
+        {"id":"field-notes-11","type":"text","indent":"  ","text":"Mark the trailhead on the map.","properties":{"task":{"state":"done"}},"format":{"bullet":"- ","taskMarker":"[x] "}}
+      ]
+    },
+    {
+      "id": "project-ideas", "name": "Project ideas", "eol": "\n", "bom": false, "color": 1,
+      "blocks": [
+        {"id":"project-ideas-1","type":"text","indent":"","text":"A pocket field guide #ideas","properties":{},"format":{"bullet":"- "}},
+        {"id":"project-ideas-2","type":"text","indent":"  ","text":"Pair each sketch with a short observation.","properties":{},"format":{"bullet":"- "}},
+        {"id":"project-ideas-3","type":"text","indent":"  ","text":"Draft the first spread.","properties":{"task":{"state":"todo"}},"format":{"bullet":"- ","taskMarker":"[ ] "}},
+        {"id":"project-ideas-4","type":"text","indent":"","text":"A neighborhood sound map","properties":{},"format":{"bullet":"- "}},
+        {"id":"project-ideas-5","type":"text","indent":"  ","text":"Start with the walk to the library.","properties":{},"format":{"bullet":"- "}}
+      ]
+    },
+    {
+      "id": "reading-list", "name": "Reading list", "eol": "\n", "bom": false, "color": 2,
+      "blocks": [
+        {"id":"reading-list-1","type":"text","indent":"","text":"On the shelf","properties":{},"format":{"bullet":"- "}},
+        {"id":"reading-list-2","type":"text","indent":"  ","text":"A Sand County Almanac — Aldo Leopold","properties":{},"format":{"bullet":"- "}},
+        {"id":"reading-list-3","type":"text","indent":"  ","text":"The Living Mountain — Nan Shepherd","properties":{},"format":{"bullet":"- "}},
+        {"id":"reading-list-4","type":"text","indent":"","text":"In the margins #ideas","properties":{},"format":{"bullet":"- "}},
+        {"id":"reading-list-5","type":"text","indent":"  ","text":"Which details bring a landscape to life?","properties":{},"format":{"bullet":"- "}}
+      ]
+    },
+    {
+      "id": "weekly-plan", "name": "Weekly plan", "eol": "\n", "bom": false, "color": 3,
+      "blocks": [
+        {"id":"weekly-plan-1","type":"text","indent":"","text":"This week #planning","properties":{},"format":{"bullet":"- "}},
+        {"id":"weekly-plan-2","type":"text","indent":"  ","text":"Set aside an afternoon to write.","properties":{"task":{"state":"todo"}},"format":{"bullet":"- ","taskMarker":"[ ] "}},
+        {"id":"weekly-plan-3","type":"text","indent":"  ","text":"Choose a route for the weekend.","properties":{"task":{"state":"todo"}},"format":{"bullet":"- ","taskMarker":"[ ] "}},
+        {"id":"weekly-plan-4","type":"text","indent":"","text":"At the end of the week","properties":{},"format":{"bullet":"- "}},
+        {"id":"weekly-plan-5","type":"text","indent":"  ","text":"Read through the field notes.","properties":{},"format":{"bullet":"- "}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "active": "workshop",
+  "docs": [
+    {
+      "id": "workshop", "name": "Workshop setup", "eol": "\n", "bom": false, "color": 0,
+      "blocks": [
+        {"id":"display","rootId":"display","type":"text","text":"Get the projector working for Thursday’s workshop","indent":"","properties":{"task":{"state":"todo","priority":"high"}},"format":{"bullet":"- "}},
+        {"id":"symptom","type":"text","text":"The laptop is connected but the wall display is blank.","indent":"  ","properties":{},"format":{"bullet":"- "}}
+      ]
+    },
+    {
+      "id": "handover", "name": "Room handover", "eol": "\n", "bom": false, "color": 1,
+      "blocks": [
+        {"id":"previous","rootId":"previous","type":"text","text":"Restore the meeting-room display","indent":"","properties":{"task":{"state":"done"}},"format":{"bullet":"- "}},
+        {"id":"hdmi","rootId":"hdmi","type":"text","text":"Switch the projector to HDMI 2 on the wall panel, then reconnect the laptop.","indent":"  ","properties":{},"format":{"bullet":"- "}},
+        {"id":"av","type":"text","text":"For audiovisual support, call the facilities desk on extension 214.","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"chairs","type":"text","text":"The storage cupboard holds ten folding chairs.","indent":"","properties":{},"format":{"bullet":"- "}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "active": "plan",
+  "docs": [
+    {
+      "id": "plan", "name": "Open house", "eol": "\n", "bom": false, "color": 0,
+      "blocks": [
+        {"id":"route","rootId":"route","text":"Visitor route #planning","type":"text","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"welcome","rootId":"welcome","text":"Welcome desk","type":"text","indent":"  ","properties":{},"format":{"bullet":"- "}},
+        {"id":"cards","rootId":"cards","text":"Set out the printed route cards.","type":"text","indent":"    ","properties":{"task":{"state":"done"}},"format":{"bullet":"- "}},
+        {"id":"sign","rootId":"sign","text":"Put the welcome sign by the east door.","type":"text","indent":"    ","properties":{"task":{"state":"todo"}},"format":{"bullet":"- "}},
+        {"id":"map","rootId":"map","text":"Garden map","type":"text","indent":"  ","properties":{},"format":{"bullet":"- "}},
+        {"id":"key","rootId":"key","text":"Mark the lift, the stairs and the rooftop beds.","type":"text","indent":"    ","properties":{},"format":{"bullet":"- "}},
+        {"id":"qa","rootId":"qa","text":"Visitor questions","type":"text","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"bike","rootId":"bike","text":"Where can I park my bicycle?","type":"text","indent":"  ","properties":{"question":true},"format":{"bullet":"- "}},
+        {"id":"roof","rootId":"roof","text":"When does the rooftop garden open?","type":"text","indent":"  ","properties":{"question":true},"format":{"bullet":"- "}}
+      ]
+    },
+    {
+      "id": "visit", "name": "Site visit", "eol": "\n", "bom": false, "color": 0,
+      "blocks": [
+        {"id":"racks","rootId":"racks","text":"Bike racks are beside the east entrance. Cyclists can lock up there.","type":"text","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"hours","rootId":"hours","text":"The rooftop garden opens at nine on weekdays.","type":"text","indent":"","properties":{"answerTo":"roof"},"format":{"bullet":"- "}},
+        {"id":"queue","rootId":"queue","text":"The queue at reception peaks at nine.","type":"text","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"map-visit","rootId":"map-visit","text":"Keep a garden map at the welcome desk.","type":"text","indent":"","properties":{},"format":{"bullet":"- "}}
+      ]
+    },
+    {
+      "id": "handover", "name": "Volunteer handover", "eol": "\n", "bom": false, "color": 0,
+      "blocks": [
+        {"id":"arrival","rootId":"arrival","text":"A volunteer can greet riders by the racks.","type":"text","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"map-brief","rootId":"map-brief","text":"Give each tour leader a copy of the garden map.","type":"text","indent":"","properties":{},"format":{"bullet":"- "}},
+        {"id":"take-bike","rootId":"take-bike","text":"Meet cyclists at the east entrance.","type":"text","indent":"","properties":{"takeaway":["racks","arrival"]},"format":{"bullet":"- "}},
+        {"id":"take-roof","rootId":"take-roof","text":"Open the roof tour with a second host at reception.","type":"text","indent":"","properties":{"takeaway":["hours","queue"]},"format":{"bullet":"- "}}
+      ]
+    }
+  ]
+}
