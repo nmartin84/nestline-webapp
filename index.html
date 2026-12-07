@@ -207,8 +207,12 @@ svg { width: 18px; height: 18px; display: block; flex: none; }
 .setup-actions .primary { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding-inline:18px; }
 .setup-actions .primary:disabled { opacity:.6; cursor:wait; }
 #reopen-folder:not([hidden]) + #choose-folder { color:var(--ink); background:var(--surface); border:1px solid var(--input-border); }
-.setup-copy p[role="status"] { font-size:.9rem; margin:14px 0 0; }
+.setup-copy p[role="status"] { font-size:.9rem; margin:14px 0 0; overflow-wrap:anywhere; }
 .setup-copy p[role="status"]:empty { margin:0; }
+#folder-setup[data-loading] .preview-excerpt { visibility:hidden; }
+#folder-setup[data-loading] .preview-paper { min-height:210px; background:linear-gradient(var(--widget-border),var(--widget-border)) 24px 76px / 60% 14px no-repeat,
+  linear-gradient(var(--widget-border),var(--widget-border)) 24px 110px / 42% 10px no-repeat,
+  linear-gradient(var(--widget-border),var(--widget-border)) 24px 134px / 54% 10px no-repeat,var(--paper); }
 .folder-help { margin-top:26px; font-size:.875rem; color:var(--muted); max-width:40ch; }
 .folder-help summary { cursor:pointer; width:fit-content; text-underline-offset:3px; }
 .folder-help summary:hover { text-decoration:underline; }
@@ -492,15 +496,17 @@ article { padding:var(--outline-top) 0 64px; outline:none; }
 .zoom-marker { border-radius: 50%; }
 .zoom-marker:hover { background:transparent; color:var(--ink); }
 .bullet { width:7px; height:7px; border-radius:50%; background:currentColor; }
-.disclose[aria-expanded="false"] + .zoom-marker > .bullet,
-.favorite-directory .folded > .zoom-marker > .bullet,
-.task-outline details:not([open]) > .task-group > .zoom-marker > .bullet {
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--bullet) 34%,transparent);
+.marker { --glyph-opacity:.60; --collapse-ring-opacity:.15; }
+.marker > .bullet { grid-area:1 / 1; opacity:var(--glyph-opacity); }
+:is(.row,.outline-context):focus-within > .marker,
+.row.selected > .marker { --glyph-opacity:1; --collapse-ring-opacity:.35; }
+.disclose[aria-expanded="false"] + .zoom-marker::before,
+.favorite-directory .folded > .zoom-marker::before,
+.task-outline details:not([open]) > .task-group > .zoom-marker::before,
+:host([data-answers-folded]) .root > .zoom-marker::before {
+  content:''; grid-area:1 / 1; width:7px; height:7px; border-radius:50%; pointer-events:none;
+  box-shadow:0 0 0 4px var(--bullet); opacity:var(--collapse-ring-opacity);
 }
-#page:has(.row:focus-within) .row:not(:focus-within) > .zoom-marker .bullet,
-.outline[data-selection-focus] > .row:not(.selection-head) > .zoom-marker .bullet { opacity: .68; }
-.row:focus-within > .zoom-marker,
-.outline[data-selection-focus] > .selection-head > .zoom-marker { color: var(--ink); }
 .disclose { position: absolute; left: calc(var(--marker) / 2 - var(--indent)); transform: translateX(-50%); opacity: 0; }
 .disclose { width: 18px; top: 0; z-index: 1; }
 .disclose:hover { background-color: transparent; }
@@ -585,11 +591,11 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .tag-3, .tint-3, .cover-3 { --tone:var(--chart-purple); }
 .tag, .stat-tile { --tint-ink:color-mix(in srgb,var(--tone) 60%,var(--ink)); --tint-bg:color-mix(in srgb,var(--tone) 12%,var(--paper)); color:var(--tint-ink); background:var(--tint-bg); }
 .tag-directory { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
-.outline > :is(.tag-directory,.attachment-directory,.favorite-directory:has(.tag-empty)) { margin:2px 0 8px calc(var(--indent) + var(--marker)); }
-.outline > .zoom-title + :is(.tag-directory,.attachment-directory,.favorite-directory:has(.tag-empty)) { margin-left:0; }
+.outline > :is(.tag-directory,.attachment-directory) { margin:2px 0 8px calc(var(--indent) + var(--marker)); }
+.outline > .zoom-title + :is(.tag-directory,.attachment-directory) { margin-left:0; }
 .favorite-directory { --depth:1; }
 .zoom-title + .favorite-directory { --depth:0; }
-.favorite-directory .row { cursor:pointer; }
+.favorite-directory [data-jump-block] { cursor:pointer; }
 :is(.favorite-directory,.tag-parent) .code-preview { position:static; display:block; min-height:1lh; max-height:18lh; overflow:auto; }
 .attachment-directory summary { width:fit-content; max-width:100%; padding:3px 5px; border-radius:4px; cursor:pointer; overflow-wrap:anywhere; }
 .attachment-directory summary::marker, .attachment-directory summary small { color:var(--muted); }
@@ -604,7 +610,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .tag-link { display:inline-flex; align-items:center; gap:5px; max-width:100%; min-height:28px; padding:2px; }
 .tag-link .tag { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .tag-count { flex:none; min-width:2ch; padding:0 .35em; border:1px solid color-mix(in srgb,currentColor 45%,transparent); border-radius:5px; background:transparent; color:var(--muted); font:500 .75rem/1.4 var(--sans); font-variant-numeric:tabular-nums; }
-.tag-empty { margin:0; color:var(--muted); font-size:.875rem; }
+p.tag-empty { margin:0; color:var(--muted); font-size:.875rem; }
 .row.selected { background: var(--selected); }
 .row.drop-before::after, .row.drop-after::after { content: ''; position: absolute; height: 2px; background: var(--ring); left: 8px; right: 0; }
 .row.drop-before::after { top: -1px; }
@@ -705,6 +711,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 }
 .reference-inset { --source-guide:var(--guide-width) solid color-mix(in srgb,var(--chart-orange) 72%,transparent); }
 .source-inset[data-supporting] { --source-guide:var(--guide-width) dashed var(--takeaway-color); }
+[data-summarized-by] .qa-link { min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:start; }
 .zoom-title:has(+ .source-inset:not([hidden])), .editor-workbench > .scroller .zoom-title:has(+ .source-inset:not([hidden])) { margin-bottom:4px; }
 .zoom-title + .source-inset { margin-bottom:12px; }
 .source-inset > * { display:block; position:relative; min-width:0; padding-inline-start:var(--indent); }
@@ -780,6 +787,9 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .statusbar #word-count::before { content: '·'; padding-right: 8px; }
 .statusbar #word-count:empty { display:none; }
 .save-status.warn { color:var(--warning); }
+#retry-save { color:var(--ink); min-block-size:44px; padding-inline:.55rem; text-decoration:underline; }
+#retry-save[aria-disabled="true"] { cursor:wait; }
+.statusbar:has(#retry-save:not([hidden])) { flex-wrap:wrap; }
 .focus-mode .statusbar:not(:has(.warn)), .focus-mode .document-title { display: none; }
 dialog { padding: 17px; width: min(470px, 92vw); max-height: 78dvh; }
 dialog::backdrop { background:#0004; }
@@ -900,12 +910,14 @@ dialog:has(.branch-search) .search-escape, .search-footer kbd {
 .shortcut { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
 kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); border-radius: 4px; white-space: nowrap; }
 .task-outline, .task-outline ul, .outline-empty-list { margin:0; padding:0; list-style:none; }
-.tasks-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
-.tasks-heading h1 { margin:0; }
-.outline.tasks-heading { align-items:flex-end; flex-wrap:wrap; gap:6px; margin-bottom:0; }
-.tasks-heading button svg { width:15px; height:15px; }
+.tasks-heading { display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.tasks-heading > .row { flex:1; min-width:0; }
+.workspace-reading .outline-empty-list { display:none; }
+.outline > :is(.tag-directory,.attachment-directory):has(.outline-empty) { margin:0; }
+:is(.tag-directory,.attachment-directory,.favorite-directory) { --group-depth:1; }
+.zoom-title + :is(.tag-directory,.attachment-directory,.favorite-directory) { --group-depth:0; }
 .task-results { --group-depth:0; }
-.inline-tasks .task-results, .outline.tasks-heading + .task-results { --group-depth:1; }
+.inline-tasks .task-results, .tasks-heading:has(.focus-bullet) + .task-results { --group-depth:1; }
 .outline-empty { --depth:var(--group-depth); color:var(--muted); line-height:var(--text-line); }
 .outline-empty .bullet { background:transparent; border:1px solid currentColor; }
 .task-group { --depth:var(--group-depth); cursor:pointer; list-style:none; }
@@ -942,7 +954,7 @@ kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); bord
   details:not([open]) > .task-group .plan-headings { visibility:hidden; }
   .row-inner:has(> .node-plan) { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.45rem; }
   .row-inner:has(> .node-plan) > :first-child { flex:1 1 7rem; min-width:0; }
-  .row-inner:has(> .node-plan) > :not(:first-child,.node-plan,.task-source,.reference-count,.qa-find) { flex-basis:100%; min-width:0; }
+  .row-inner:has(> .node-plan) > :not(:first-child,.node-plan,.task-source,.reference-count,.qa-find,.finder-target-label) { flex-basis:100%; min-width:0; }
   .row-inner:has(> .node-plan) > .node-plan {
     flex:0 1 var(--plan-width); max-width:100%; margin:0 0 0 auto;
   }
@@ -1150,27 +1162,65 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
 .qa-question > .qa-status { display:flex; align-items:center; min-height:var(--row-height); white-space:nowrap; }
 .qa-question:hover .qa-status .disclose, .qa-status:focus-visible .disclose { opacity:1; }
 .qa-status[aria-expanded="false"] svg { transform:rotate(-90deg); }
-:host([data-answers-folded]) .root > .zoom-marker .bullet { box-shadow:0 0 0 4px color-mix(in srgb,var(--bullet) 34%,transparent); }
 /* A source with ordinary children keeps its own disclosure in the bullet gutter. */
 .linked-editor[data-source-children] + .qa-status .disclose { position:static; transform:none; opacity:1; }
 .qa-status, .qa-picker-source { color: var(--muted); font-size: .78rem; }
 .qa-find { flex:none; align-self:flex-start; height:var(--row-height); padding:0 5px; color:var(--muted); }
 .qa-find svg { width:14px; height:14px; }
-dialog:has(.answer-comparison) { width:min(800px,94vw); }
-.finder-question { margin:0 0 16px; overflow-wrap:anywhere; }
-.answer-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
-.answer-comparison section { border-top:1px solid var(--line); }
-.answer-comparison h3 { margin:12px 0 8px; font-size:.95rem; }
-.answer-comparison p, .answer-comparison small { color:var(--muted); font-size:.78rem; }
-.answer-comparison ol { margin:0; padding-left:1.5rem; }
-.answer-comparison li { padding:4px 0 10px; }
-.answer-comparison li::marker { color:var(--muted); font-size:.8rem; }
-.answer-comparison li small { display:block; margin:2px 0; overflow-wrap:anywhere; }
-.finder-source { text-align:left; padding:0; overflow-wrap:anywhere; }
-.answer-comparison :is([data-link-answer],[data-create-backlink],[data-draft-step]) { color:var(--accent); padding:2px 0; font-size:.78rem; }
-.answer-comparison button:hover { text-decoration:underline; }
-@media (max-width:600px) { .answer-comparison { grid-template-columns:minmax(0,1fr); gap:8px; } }
+#note-finder { flex:0 0 clamp(185px,21%,244px); min-width:0; overflow:auto; overscroll-behavior:contain; align-self:stretch; padding:12px; margin-left:var(--panel-gap); background:var(--paper); border:1px solid var(--widget-border); border-radius:12px; }
+#note-finder header,.finder-actions { display:flex; gap:6px; align-items:center; }
+#note-finder header { justify-content:space-between; }
+#finder-title { margin:0; font-size:1rem; }
+#note-finder small,.finder-preview small { color:var(--muted); font:400 .75rem/1.45 var(--sans); }
+.finder-target { display:grid; gap:2px; margin:9px 0 14px; overflow-wrap:anywhere; }
+.finder-target strong { font-size:.86rem; font-weight:550; }
+.finder-methods { display:flex; padding:3px; margin-bottom:14px; border-radius:7px; background:var(--code-bg); }
+.finder-methods button { flex:1; padding:5px; color:var(--muted); font-size:.8rem; }
+.finder-methods button[aria-pressed="true"] { color:var(--ink); background:var(--paper); box-shadow:inset 0 0 0 1px var(--widget-border); }
+#note-finder ol { margin:5px 0; padding:0; list-style:none; counter-reset:finder-result; }
+#note-finder li { counter-increment:finder-result; }
+.finder-source { display:grid; grid-template-columns:1.1rem minmax(0,1fr); width:100%; gap:2px 4px; padding:8px 5px; text-align:left; overflow-wrap:anywhere; border:1px solid transparent; }
+.finder-source::before { content:counter(finder-result) "."; color:var(--muted); font-size:.75rem; }
+.finder-source span,.finder-source small { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
+.finder-source span { -webkit-line-clamp:2; font-size:.83rem; }
+.finder-source small { grid-column:2; -webkit-line-clamp:1; }
+.finder-source[aria-pressed="true"] { background:var(--menu-selection); border-color:var(--accent); }
+#note-finder section p { color:var(--muted); font-size:.82rem; overflow-wrap:anywhere; }
+#note-finder section > button { display:block; padding:4px 0; font-size:.81rem; color:var(--link); }
+.finder-target-row > .zoom-marker .bullet { color:var(--accent); outline:1px solid currentColor; outline-offset:2px; }
+.finder-target-label { margin:2px 6px; padding:1px 6px; border-radius:4px; background:var(--code-bg); color:var(--muted); font:500 .7rem/1.5 var(--sans); }
+.row:has(> .finder-preview) { flex-wrap:wrap; }
+.row > .finder-preview, .row-inner > .finder-preview { flex-basis:100%; min-width:0; }
+.finder-source-row { background:var(--menu-selection); box-shadow:inset 2px 0 var(--accent); }
+.finder-preview { display:block; padding:6px 9px 10px; overflow-wrap:anywhere; font:400 .85rem/1.45 var(--sans); color:var(--ink); }
+.finder-preview > small { display:block; }
+.finder-external { background:var(--menu-selection); border-inline-start:2px solid var(--accent); border-radius:4px; margin-block:6px; }
+#scroller > .finder-external { width:min(calc(100% - 2 * var(--gutter)),var(--column)); margin:12px auto; }
+.finder-excerpt { margin:4px 0; max-height:8em; overflow:auto; white-space:pre-wrap; font-family:var(--body-font); }
+.finder-actions { flex-wrap:wrap; margin-top:5px; }
+.finder-actions button { min-height:28px; padding:4px 9px; font:500 .79rem/1.4 var(--sans); }
+.finder-preview form { margin-top:6px; }
+.finder-preview label { display:grid; gap:4px; font-size:.8rem; }
+.finder-preview input { width:100%; min-width:0; }
+@container (max-width:480px) {
+  .finder-target-row[data-task-source] .finder-target-label { display:none; }
+}
+@media (max-width:600px) {
+  #note-finder { flex:0 1 auto; max-height:36%; margin-inline:var(--panel-gap); padding:8px 12px; }
+  #note-finder header { float:left; gap:4px; margin-right:10px; }
+  .finder-target { margin:3px 0 8px; }
+  .finder-methods { clear:both; margin-bottom:6px; }
+  #note-finder ol { margin-block:2px; }
+  .finder-source { padding-block:5px; }
+}
 .qa-status button { font-size: inherit; }
+#note-finder:has([data-return]) button { min-height:44px; min-width:44px; overflow-wrap:anywhere; white-space:normal; }
+.qa-status .qa-link { max-width:100%; overflow-wrap:anywhere; white-space:normal; text-align:start; }
+@media (pointer:coarse) {
+  .qa-status .qa-link { min-height:44px; min-width:44px; }
+}
+#note-finder:has([data-return]) header { float:none; }
+#note-finder:has([data-return]) button:focus-visible, .qa-link:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 .qa-status:empty { display: none; }
 /* Reserve the bulb's width on the last line so it wraps with the last word. */
 .row-inner:has(> .takeaway-toggle):not(:has(> .node-plan)) { display:block; line-height:var(--text-line); }
@@ -1191,6 +1241,13 @@ dialog:has(.answer-comparison) { width:min(800px,94vw); }
 #takeaway-count { margin-inline-start:auto; color:var(--rail-muted); font-variant-numeric:tabular-nums; }
 .source-choice[aria-pressed="true"] > svg { color:var(--accent); }
 .dialog-actions { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:8px; }
+
+.backlink-list { overflow-wrap:anywhere; }
+.row-inner > .reference-path { flex-basis:100%; }
+.backlink-list .backlink-text, .backlink-list .reference-path { display:block; }
+.backlink-list .reference-path > svg { margin-inline-end:4px; vertical-align:middle; }
+.backlink-list .option { display:block; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; min-height:44px; height:auto; }
+.backlink-list button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
 </style>
 </head>
 <body>
@@ -1285,6 +1342,7 @@ dialog:has(.answer-comparison) { width:min(800px,94vw); }
         </div>
       </header>
       <div class="editor-workbench">
+        <aside id="note-finder" aria-labelledby="finder-title" hidden></aside>
         <div class="scroller" id="scroller">
           <div class="outline-filter-bar" hidden>
             <div class="outline-filter-tools">
@@ -1339,7 +1397,7 @@ dialog:has(.answer-comparison) { width:min(800px,94vw); }
           <div id="panel-scratch" class="panel-outline" role="tabpanel" aria-labelledby="tab-scratch" hidden></div>
         </aside>
       </div>
-      <footer class="statusbar"><span class="save-status" id="save-status" role="status"></span><span id="word-count"></span></footer>
+      <footer class="statusbar"><span class="save-status" id="save-status" role="status"></span><button type="button" id="retry-save" hidden>Retry save</button><span id="word-count"></span></footer>
     </main>
   </div>
   <dialog id="dialog" aria-labelledby="dialog-title">
@@ -1382,8 +1440,10 @@ const modules = {"web/answer-finder": function(module, require, exports) {
 'use strict';
 
 const {label} = require("src/references");
-const {isQuestion,answerTarget} = require("web/blocks");
+const {isQuestion} = require("web/blocks");
+const {icon} = require("web/icons");
 const {escapeHtml} = require("web/inline");
+const {titleMentionPattern} = require("web/block-references");
 const miniLM = require("web/minilm");
 const minilmWorker = require("web/minilm-worker");
 
@@ -1409,19 +1469,27 @@ function taskQuery(view,index,task) {
 }
 
 function hasSourceStep(view,index,taskNode,sourceId) {
-  const referring = index.incoming.get(sourceId);
+  const referring = index.incomingText.get(sourceId);
   return !!referring && taskNode.children.some(child => child.task && referring.has(view.starts.get(child.line).id));
+}
+
+function isDescendantLine(line,ancestor) {
+  return line > ancestor.line && line <= ancestor.end;
 }
 
 function noteCandidates(root,view,index,targetId,mode) {
   const candidates = [];
   const backlinks = mode === 'backlinks', incoming = index.incoming.get(targetId);
-  const taskNode = mode === 'task' && view.tree.byLine.get(index.targets.get(targetId).line);
+  const target = index.targets.get(targetId), targetNode = view.tree.byLine.get(target.line);
+  const mentionPattern = backlinks && titleMentionPattern(target.label);
+  const taskNode = mode === 'task' && targetNode;
   for (const item of index.targets.values()) {
     const origin = root.origins.get(item.id), block = origin.item;
     if (item.id === targetId || root.systems.has(item.id) || !['text','quote'].includes(block.type) ||
         (!origin.block && !origin.file.heading) || !block.text.trim()) continue;
-    if (backlinks ? incoming?.has(item.id) : isQuestion(block)) continue;
+    if (backlinks) {
+      if (incoming?.has(item.id) || isDescendantLine(item.line,targetNode)) continue;
+    } else if (isQuestion(block)) continue;
     const node = view.tree.byLine.get(item.line);
     if (taskNode && ((item.line <= taskNode.end && node.end >= taskNode.line) ||
         (block.properties.task && block.properties.task.state !== 'done'))) continue;
@@ -1430,8 +1498,9 @@ function noteCandidates(root,view,index,targetId,mode) {
     const context = heading && heading.id !== targetId && !isQuestion(heading) && !root.systems.has(heading.id) ? index.targets.get(heading.id)?.label : '';
     const text = label(block.text);
     if (!text) continue;
-    candidates.push({id:item.id,text,trail:item.trail,linked:answerTarget(block),
-      hasStep:taskNode && hasSourceStep(view,index,taskNode,item.id), completed:block.properties.task?.state === 'done',
+    candidates.push({id:item.id,text,trail:item.trail,parentLabel:context,
+      directMention:!!mentionPattern && mentionPattern.test(text.normalize('NFKC')),
+      completed:block.properties.task?.state === 'done',
       input:text.slice(0,2000) + (context ? '\n' + context.slice(0,160) : '')});
   }
   return candidates;
@@ -1488,66 +1557,130 @@ function semanticSearch(files,query,notes,receive) {
     stopWorker();
     receive({error:event.message || 'The local model worker could not start.'});
   };
-  worker.postMessage({files,query,notes:notes.map(({id,input}) => ({id,input}))});
+  worker.postMessage({files,query,notes:notes.map(({id,input,directMention}) => ({id,input,directMention}))});
   return () => { if (running === receive) stopWorker(); };
 }
 
-function openNoteFinder(dialog,showDialog,target,notes,mode,link,query = label(target.text).slice(0,2000)) {
+function openNoteFinder(rail,target,notes,mode,{scroller,locate,inspect,answers,apply,close},query = label(target.text).slice(0,2000)) {
   const backlinks = mode === 'backlinks', task = mode === 'task';
+  const title = task ? 'Find task help' : backlinks ? 'Find backlinks' : 'Find answers';
   const byId = new Map(notes.map(note => [note.id,note]));
-  const title = task ? 'Find help for this task' : backlinks ? 'Find possible backlinks' : 'Find possible answers in my notes';
-  const instruction = task ? '<p>Open a note or a past solution to see how it can help with this task.</p>' :
-    backlinks ? '<p>Choose a source note to add a reference to this bullet.</p>' : '';
-  showDialog(title,'<p class="finder-question">' + escapeHtml(target.text) +
-    '</p>' + instruction + '<div class="answer-comparison"><section><h3>MiniLM</h3><div data-semantic></div></section>' +
-    '<section><h3>Keyword search <small>BM25</small></h3><div data-keyword></div></section></div>');
-  const comparison = dialog.querySelector('.answer-comparison');
-  const semantic = comparison.querySelector('[data-semantic]'), keyword = comparison.querySelector('[data-keyword]');
+  const lifetime = new AbortController(), {signal} = lifetime;
+  rail.innerHTML = '<header><h2 id="finder-title">' + title + '</h2>' +
+    '<button type="button" class="icon-btn" data-close-finder aria-label="Close finder" title="Close finder (Esc)">' + icon('close') + '</button></header>' +
+    '<div class="finder-target"><small>Target bullet</small><strong></strong></div>' +
+    '<div class="finder-methods" role="group" aria-label="Search method">' +
+    '<button type="button" data-method="semantic">MiniLM</button><button type="button" data-method="keyword">Keyword</button></div>' +
+    '<section data-semantic aria-label="MiniLM results"></section><section data-keyword aria-label="Keyword search results"></section>';
+  rail.querySelector('.finder-target strong').textContent = label(target.text);
+  rail.hidden = false;
+  const semantic = rail.querySelector('[data-semantic]'), keyword = rail.querySelector('[data-keyword]');
   const status = document.createElement('p');
   status.setAttribute('role','status');
   semantic.append(status);
+  const preview = document.createElement('section');
+  preview.className = 'finder-preview';
+  preview.setAttribute('aria-label','Selected source');
+  const targetLabel = document.createElement('small');
+  targetLabel.className = 'finder-target-label';
+  targetLabel.textContent = 'Target';
+  let method = miniLM.enabled ? 'semantic' : 'keyword', selected, markedSource, markedTarget, previousMarkup;
+  function clearPreview() {
+    preview.remove();
+    markedSource?.classList.remove('finder-source-row');
+    markedSource = null;
+    previousMarkup = undefined;
+  }
+  function refresh(scroll = false) {
+    if (mode === 'answers') {
+      const linked = new Set(answers().filter(item => byId.has(item.id)).map(item => item.id));
+      for (const summary of rail.querySelectorAll('.finder-answer-count')) {
+        const hits = [...summary.parentElement.querySelectorAll('[data-source]')].filter(el => linked.has(el.dataset.source)).length;
+        summary.hidden = !linked.size;
+        summary.textContent = hits + ' of ' + linked.size + (linked.size === 1 ? ' linked answer' : ' linked answers') + ' in the top 3';
+      }
+    }
+    const targetRow = locate(target.id);
+    if (markedTarget !== targetRow) {
+      markedTarget?.classList.remove('finder-target-row');
+      targetLabel.remove();
+      targetRow?.classList.add('finder-target-row');
+      const taskTrail = targetRow?.querySelector(':scope > .row-inner > .task-source');
+      if (taskTrail) taskTrail.before(targetLabel);
+      else targetRow?.append(targetLabel);
+      markedTarget = targetRow;
+    }
+    const note = byId.get(selected);
+    if (!note) return clearPreview();
+    const details = inspect(note);
+    const row = details && locate(note.id);
+    const previewHost = el => el?.querySelector(':scope > .row-inner') || (el?.matches('.qa-question,.qa-answer') ? el : null);
+    const inline = previewHost(row);
+    if (markedSource !== row) {
+      markedSource?.classList.remove('finder-source-row');
+      row?.classList.add('finder-source-row');
+      markedSource = row;
+    }
+    preview.classList.toggle('finder-external',!inline);
+    const markup = !details ? '<p role="status">This source is no longer available.</p>' :
+      '<small>Selected source' + (details.trail ? ' · ' + escapeHtml(details.trail) : '') + '</small>' +
+      (inline ? '' : '<p class="finder-excerpt">' + escapeHtml(details.text) + '</p>') +
+      '<div class="finder-actions">' + (details.action ? '<button type="button" class="primary" data-' +
+        (task ? 'draft-step' : backlinks ? 'create-backlink' : 'link-answer') + '="' + escapeHtml(note.id) + '">' + details.action + '</button>' : '') +
+      (details.status ? '<small role="status">' + escapeHtml(details.status) + '</small>' : '') +
+      '<button type="button" class="quiet" data-search-block="' + escapeHtml(note.id) + '">Open source</button></div>';
+    if (previousMarkup !== markup) {
+      previousMarkup = markup;
+      preview.innerHTML = markup;
+    }
+    const anchor = inline || previewHost(targetRow);
+    if (anchor) {
+      if (preview.parentNode !== anchor) anchor.append(preview);
+    } else if (preview.parentNode !== scroller) scroller.prepend(preview);
+    if (scroll) (inline?.closest('.row') || preview).scrollIntoView({block:'nearest'});
+  }
+  function select(id,scroll) {
+    if (selected !== id) clearPreview();
+    selected = id;
+    for (const el of rail.querySelectorAll('[data-source]')) el.setAttribute('aria-pressed',String(el.dataset.source === id));
+    refresh(scroll);
+  }
+  function switchMethod(next,scroll) {
+    method = next;
+    for (const el of rail.querySelectorAll('[data-method]')) el.setAttribute('aria-pressed',String(el.dataset.method === method));
+    semantic.hidden = method !== 'semantic';
+    keyword.hidden = method !== 'keyword';
+    const rows = [...(semantic.hidden ? keyword : semantic).querySelectorAll('[data-source]')];
+    select(rows.find(el => el.dataset.source === selected)?.dataset.source || rows[0]?.dataset.source,scroll);
+  }
   function results(panel,matches) {
     const rows = matches.map(({id}) => {
       const note = byId.get(id);
-      let action;
-      if (task) {
-        action = '';
-        if (note.hasStep) action = '<small>Already used in a subtask</small>';
-        else if (['todo','progress'].includes(target.properties.task.state)) {
-          action = '<button type="button" data-draft-step="' + escapeHtml(id) + '">Draft next step</button>';
-        }
-      } else if (backlinks) action = '<button type="button" data-create-backlink="' + escapeHtml(id) + '">Create backlink</button>';
-      else if (note.linked) action = '<small>' + (note.linked === target.id ? 'Linked answer' : 'Linked to another question') + '</small>';
-      else action = '<button type="button" data-link-answer="' + escapeHtml(id) + '">Link as answer</button>';
-      return '<li><button type="button" class="finder-source" data-search-block="' + escapeHtml(id) + '">' +
-        escapeHtml(note.text.slice(0,300)) + (note.text.length > 300 ? '…' : '') + '</button><small>' +
-        (task && note.completed ? 'Completed task · ' : '') + escapeHtml(note.trail) + '</small>' + action + '</li>';
+      const heading = note.text.length > 48 && note.parentLabel;
+      return '<li><button type="button" class="finder-source" data-source="' + escapeHtml(id) + '" title="' + escapeHtml(note.text) + '">' +
+        '<span>' + escapeHtml(heading || note.text) + '</span><small>' + (task && note.completed ? 'Completed task · ' : '') +
+        escapeHtml(heading ? note.text : note.trail) + '</small></button></li>';
     });
-    const empty = panel === keyword ? 'No matching keywords.' : 'No close matches found.';
-    panel.innerHTML = rows.length ? '<ol>' + rows.join('') + '</ol>' : '<p>' + empty + '</p>';
-    if (mode !== 'answers') return;
-    const known = notes.filter(note => note.linked === target.id).length;
-    if (known) {
-      const hits = matches.filter(match => byId.get(match.id).linked === target.id).length;
-      const summary = document.createElement('p');
-      summary.textContent = hits + ' of ' + known + (known === 1 ? ' linked answer' : ' linked answers') + ' in the top 3';
-      panel.append(summary);
-    }
+    panel.innerHTML = rows.length ? '<small>' + (panel === keyword ? 'BM25' : backlinks ? 'Direct mentions first' : 'Possible sources') +
+      '</small><ol>' + rows.join('') + '</ol>' : '<p>' + (panel === keyword ? 'No matching keywords.' : 'No close matches found.') + '</p>';
+    if (mode === 'answers') panel.insertAdjacentHTML('beforeend','<p class="finder-answer-count" hidden></p>');
+    if (!panel.hidden) switchMethod(method,rail.contains(document.activeElement));
+    else if (mode === 'answers') refresh();
   }
-  comparison.onclick = event => {
-    const button = event.target.closest('[data-link-answer],[data-create-backlink],[data-draft-step]');
-    const id = button?.dataset.linkAnswer || button?.dataset.createBacklink || button?.dataset.draftStep;
-    if (id) link(byId.get(id));
-  };
-  if (!notes.length || !query.trim()) {
-    status.textContent = keyword.textContent = notes.length ? 'Add text to the bullet first.' :
-      backlinks ? 'No other eligible notes to link from.' : 'No note bullets to search.';
-    return;
-  }
-  results(keyword,keywordMatches(query,notes));
+  rail.addEventListener('click',event => {
+    const button = event.target.closest('button');
+    if (button?.hasAttribute('data-close-finder')) close();
+    else if (button?.dataset.method) switchMethod(button.dataset.method,true);
+    else if (button?.dataset.source) select(button.dataset.source,true);
+  },{signal});
+  preview.addEventListener('click',event => {
+    if (event.target.closest('[data-create-backlink],[data-link-answer],[data-draft-step]')) apply(byId.get(selected),preview);
+  },{signal});
   function settings(message,offerReconnect = false) {
+    if (signal.aborted) return;
     status.textContent = message;
     semantic.replaceChildren(status);
+    if (method === 'semantic') select(undefined,false);
     if (offerReconnect) {
       const connect = document.createElement('button');
       connect.type = 'button';
@@ -1555,7 +1688,7 @@ function openNoteFinder(dialog,showDialog,target,notes,mode,link,query = label(t
       connect.onclick = async () => {
         connect.disabled = true;
         try {
-          if (await miniLM.reconnect() && visible()) return start();
+          if (await miniLM.reconnect() && !signal.aborted) return start();
           settings('Allow folder access or choose another folder in Settings.');
         } catch (error) { settings(error.message); }
       };
@@ -1567,7 +1700,6 @@ function openNoteFinder(dialog,showDialog,target,notes,mode,link,query = label(t
     button.textContent = 'Open Settings';
     semantic.append(button);
   }
-  const visible = () => comparison.isConnected && dialog.open;
   async function start() {
     if (!miniLM.enabled) return settings('Enable MiniLM in Settings to compare results.');
     semantic.replaceChildren(status);
@@ -1575,24 +1707,38 @@ function openNoteFinder(dialog,showDialog,target,notes,mode,link,query = label(t
     try {
       if (running) stopWorker();
       const files = worker ? undefined : await miniLM.getFiles();
-      if (!visible() || !miniLM.enabled) return;
+      if (signal.aborted || !miniLM.enabled) return;
       const cancel = semanticSearch(files,query,notes,data => {
-        if (!visible()) return;
-        if (data.matches) results(semantic,mode === 'answers' ? data.matches : data.matches.filter(match => match.score >= 0.3));
+        if (signal.aborted) return;
+        if (data.matches) results(semantic,mode === 'answers' ? data.matches : data.matches.filter(match => match.directMention || match.score >= 0.3));
         else status.textContent = data.error ? 'MiniLM could not finish. ' + data.error : data.status;
       });
-      dialog.addEventListener('close',cancel,{once:true});
+      signal.addEventListener('abort',cancel,{once:true});
     } catch (error) {
-      if (visible()) settings('MiniLM could not start. ' + error.message,error.name === 'NotAllowedError');
+      settings('MiniLM could not start. ' + error.message,error.name === 'NotAllowedError');
     }
   }
-  const reset = () => { if (visible()) settings('MiniLM settings changed. Reopen this search to compare results.'); };
-  miniLM.changes.addEventListener('reset',reset);
-  dialog.addEventListener('close',() => miniLM.changes.removeEventListener('reset',reset),{once:true});
-  start();
+  switchMethod(method,false);
+  if (!notes.length || !query.trim()) {
+    status.textContent = keyword.textContent = notes.length ? 'Add text to the bullet first.' :
+      backlinks ? 'No other eligible notes to link from.' : 'No note bullets to search.';
+  } else {
+    results(keyword,keywordMatches(query,notes));
+    miniLM.changes.addEventListener('reset',() => settings('MiniLM settings changed. Reopen this search to compare results.'),{signal});
+    start();
+  }
+  rail.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  return {refresh,dispose() {
+    lifetime.abort();
+    clearPreview();
+    markedTarget?.classList.remove('finder-target-row');
+    targetLabel.remove();
+    rail.hidden = true;
+    rail.replaceChildren();
+  }};
 }
 
-module.exports = {noteCandidates,keywordMatches,openNoteFinder,taskQuery,hasSourceStep};
+module.exports = {noteCandidates,keywordMatches,openNoteFinder,taskQuery,hasSourceStep,isDescendantLine};
 
 },
 "web/minilm": function(module, require, exports) {
@@ -1852,9 +1998,9 @@ module.exports = function minilmWorker() {
         const embedding = vectors.get(note.input);
         let score = 0;
         for (let i = 0; i < question.length; i++) score += question[i] * embedding[i];
-        return {id:note.id,score};
+        return {id:note.id,score,directMention:note.directMention};
       });
-      matches.sort((a,b) => b.score - a.score);
+      matches.sort((a,b) => Number(b.directMention) - Number(a.directMention) || b.score - a.score);
       self.postMessage({matches:matches.slice(0,3)});
     } catch (error) {
       self.postMessage({error:error.message || String(error)});
@@ -1984,7 +2130,6 @@ const { readPlan } = require("src/task-content");
 const TASK_STATES = ['todo', 'progress', 'cancelled', 'done'];
 const TASK_MARKERS = { todo: ' ', progress: '/', cancelled: 'c', done: 'x' };
 
-// Pure text transformations: no VS Code dependency, one plan = one undo step.
 function indentWidth(text, tabSize = 2) {
   let width = 0;
   for (const char of text) width += char === '\t' ? tabSize - width % tabSize : 1;
@@ -2488,37 +2633,7 @@ function preparePaste(lines, start, pasted, { tabSize = 2, insertSpaces = true, 
   return { text: normalized.join(eol), prefixEdit };
 }
 
-function createPasteProvider(vscode, options) {
-  const kind = vscode.DocumentDropOrPasteEditKind.Text.append('outline');
-  return {
-    kind,
-    async provideDocumentPasteEdits(document, ranges, transfer, context, token) {
-      if (ranges.length !== 1 || token.isCancellationRequested || context.only && !context.only.contains(kind)) return;
-      if (!vscode.workspace.getConfiguration('outline', document.uri).get('indentPastedText', true)) return;
-      const text = await transfer.get('text/plain')?.asString();
-      if (text === undefined || token.isCancellationRequested) return;
-      const start = ranges[0].start;
-      const plan = preparePaste(document.getText().split(/\r?\n/), start, text, {
-        ...options(document), end: ranges[0].end, eol: document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n'
-      });
-      if (!plan) return;
-      const end = ranges[0].end;
-      const range = new vscode.Range(start.line, plan.prefixEdit?.start ?? start.character, end.line, plan.endCharacter ?? end.character);
-      const replacement = (plan.prefixEdit?.text || '') + plan.text;
-      // Paste insertText goes through snippet indentation. Apply an explicit
-      // whitespace-preserving snippet edit so the editor cannot indent it twice.
-      const insertion = vscode.SnippetTextEdit.replace(range, new vscode.SnippetString().appendText(replacement).appendTabstop(0));
-      insertion.keepWhitespace = true;
-      const edit = new vscode.DocumentPasteEdit('', 'Paste at Current Bullet Depth', kind);
-      edit.yieldTo = [new vscode.DocumentDropOrPasteEditKind('image.outline')];
-      edit.additionalEdit = new vscode.WorkspaceEdit();
-      edit.additionalEdit.set(document.uri, [insertion]);
-      return [edit];
-    }
-  };
-}
-
-module.exports = { preparePaste, createPasteProvider };
+module.exports = { preparePaste };
 
 },
 "web/task-details": function(module, require, exports) {
@@ -3411,6 +3526,7 @@ module.exports = {questionCommands, questionChoices, indexQuestions, questionSta
 const {takeawaySources} = require("web/blocks");
 
 const takeawayCommands = {
+  setTakeaway:['Set as takeaway for…','lightbulb','summarize conclusion supporting block'],
   takeaway:['Mark as takeaway','lightbulb','conclusion insight lesson'],
   answerTakeaway:['Answer a takeaway…','reply','takeaway-answer takeawayanswer source supporting note link'],
   linkSources:['Link supporting notes…','link','takeaway sources evidence'],
@@ -3418,7 +3534,85 @@ const takeawayCommands = {
 };
 
 function takeawayChoices(block) {
-  return takeawaySources(block) ? ['linkSources','unmarkTakeaway','answerTakeaway'] : ['takeaway','answerTakeaway'];
+  return takeawaySources(block) ? ['linkSources','setTakeaway','unmarkTakeaway','answerTakeaway'] : ['takeaway','setTakeaway','answerTakeaway'];
+}
+
+function openTakeawayPicker(panel,{choices,save,close}) {
+  panel.hidden = false;
+  panel.innerHTML = '<header><h2 id="finder-title">Which block does this takeaway summarize?</h2></header>' +
+    '<button type="button" data-return>Return to outline</button><div role="status"></div>' +
+    '<button type="button" data-retry hidden>Retry</button><ol></ol>';
+  const back = panel.querySelector('[data-return]'), status = panel.querySelector('[role=status]');
+  const retry = panel.querySelector('[data-retry]'), list = panel.querySelector('ol');
+  const items = new Map();
+  let timer, loadVersion = 0, disposed = false, saving = false, attempted;
+  back.onclick = () => close();
+  back.focus();
+  async function load(message = '') {
+    const version = ++loadVersion;
+    clearTimeout(timer);
+    items.clear();
+    list.replaceChildren();
+    status.textContent = message || 'Loading blocks…';
+    retry.hidden = !message || !attempted;
+    try {
+      const candidates = await choices();
+      if (disposed || version !== loadVersion) return;
+      const iterator = candidates[Symbol.iterator]();
+      function batch() {
+        for (let i = 0; i < 50; i++) {
+          const {value,done} = iterator.next();
+          if (done) {
+            status.textContent = message || (items.size ? '' : 'A takeaway needs another block to summarize.');
+            return;
+          }
+          items.set(value.id,value);
+          const row = document.createElement('li'), button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'finder-source';
+          button.dataset.takeawayFor = value.id;
+          const label = document.createElement('span'), trail = document.createElement('small');
+          label.textContent = value.label;
+          trail.textContent = value.trail;
+          button.append(label,trail);
+          row.append(button);
+          list.append(row);
+        }
+        timer = setTimeout(batch,0);
+      }
+      timer = setTimeout(batch,0);
+    } catch {
+      if (disposed || version !== loadVersion) return;
+      status.textContent = message || 'Could not load blocks. Retry to refresh the choices.';
+      if (!message) attempted = null;
+      retry.hidden = false;
+    }
+  }
+  async function choose(item) {
+    if (saving || disposed || !item) return;
+    attempted = item;
+    saving = true;
+    loadVersion++;
+    clearTimeout(timer);
+    list.inert = true;
+    retry.hidden = true;
+    status.textContent = 'Saving takeaway for ' + item.label + '…';
+    try {
+      await save(item.id);
+      if (!disposed) close(true);
+    } catch (error) {
+      if (!disposed) load('Could not save takeaway for ' + item.label + '. ' + error.message);
+    } finally {
+      saving = false;
+      list.inert = false;
+    }
+  }
+  retry.onclick = () => attempted ? choose(attempted) : load();
+  list.onclick = event => choose(items.get(event.target.closest('[data-takeaway-for]')?.dataset.takeawayFor));
+  load();
+  return {
+    dispose() { disposed = true; clearTimeout(timer); panel.hidden = true; panel.replaceChildren(); }
+  };
 }
 
 function indexTakeaways(root, targets) {
@@ -3426,13 +3620,18 @@ function indexTakeaways(root, targets) {
   for (const block of root.blocks) {
     const links = takeawaySources(block), item = targets.get(block.id);
     if (!links || !item || root.systems.has(item.id)) continue;
-    const sources = [...new Set(links)].filter(id => id !== item.id && !root.systems.has(id) && targets.has(id));
-    items.set(item.id,{...item,sources:sources.map(id => targets.get(id))});
+    const sources = [], unavailable = [];
+    for (const id of new Set(links)) {
+      if (id === item.id || root.systems.has(id)) continue;
+      if (targets.has(id)) sources.push(targets.get(id));
+      else unavailable.push(id);
+    }
+    items.set(item.id,{...item,sources,unavailable});
   }
   return items;
 }
 
-module.exports = {takeawayCommands,takeawayChoices,indexTakeaways};
+module.exports = {takeawayCommands,takeawayChoices,indexTakeaways,openTakeawayPicker};
 
 },
 "web/caret-menu": function(module, require, exports) {
@@ -3669,7 +3868,6 @@ module.exports = { scopeTerms, searchOutline, rankedOutlineSearch };
 },
 "src/tasks": function(module, require, exports) {
 'use strict';
-const { label } = require("src/references");
 const { readPlan, localDay, dueGroup, priorities } = require("src/planning");
 
 function groupTasks(tree, grouping = 'parent', openOnly = false, today = localDay()) {
@@ -3698,55 +3896,7 @@ function groupTasks(tree, grouping = 'parent', openOnly = false, today = localDa
   return [...groups.values()].sort((a, b) => order ? order.indexOf(a.bucket || a.state) - order.indexOf(b.bucket || b.state) : (a.line ?? -1) - (b.line ?? -1));
 }
 
-function createTaskProvider(vscode, getTree, onDidChangeTreeData, getGrouping = () => 'parent', getOpenOnly = () => false) {
-  let previous, previousView, groups = [];
-  function current() {
-    const tree = getTree(), grouping = getGrouping(), openOnly = getOpenOnly(), today = localDay();
-    const view = [grouping, openOnly, today].join('/');
-    if (tree !== previous || view !== previousView) { previous = tree; previousView = view; groups = tree ? groupTasks(tree, grouping, openOnly, today) : []; }
-    return groups;
-  }
-  const names = { todo: 'To do', progress: 'In progress', cancelled: 'Cancelled', done: 'Done' };
-  const icons = { todo: 'circle-large-outline', progress: 'sync', cancelled: 'circle-slash', done: 'pass' };
-  const title = node => label(node.task ? readPlan(node.label).title : node.label) || '(empty item)';
-  function ancestry(node) {
-    const parts = [];
-    for (let item = node; item; item = item.parent) parts.unshift(title(item));
-    return parts.join(' › ');
-  }
-  return {
-    onDidChangeTreeData,
-    getChildren(entry) {
-      const roots = current();
-      if (!entry) return roots;
-      return entry.kind === 'taskGroup' ? roots.find(group => group.key === entry.key)?.children || [] : [];
-    },
-    getParent(entry) { return entry.kind === 'task' && entry.groupKey !== undefined ? current().find(group => group.key === entry.groupKey) : undefined; },
-    getTreeItem(entry) {
-      const group = entry.kind === 'taskGroup', node = entry.node;
-      const filename = entry.uri && entry.uri.scheme !== 'untitled' ? vscode.workspace.asRelativePath(entry.uri) : undefined;
-      const bucket = entry.bucket && entry.bucket[0].toUpperCase() + entry.bucket.slice(1);
-      const item = new vscode.TreeItem(node ? title(node) : bucket || names[entry.state] || 'Top-level tasks', group ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.None);
-      item.id = `${entry.uri}:${entry.kind}:${group ? entry.key : entry.line}`;
-      item.contextValue = group ? 'outlineTaskGroup' : 'outlineTask';
-      if (group) {
-        item.description = `${entry.children.length} task${entry.children.length === 1 ? '' : 's'}${filename ? ` · ${filename}` : ''}`;
-        item.tooltip = node ? ancestry(node) : bucket || (entry.state ? `Tasks marked ${names[entry.state]}` : 'Tasks without a parent bullet');
-        item.iconPath = new vscode.ThemeIcon(icons[entry.state] || 'list-tree');
-      } else {
-        const { due, repeat, remind, priority } = readPlan(node.label).values;
-        item.description = [names[node.state], due && 'Due ' + due, priority && priority + ' priority', filename].filter(Boolean).join(' · ');
-        item.tooltip = [ancestry(node), item.description, repeat && 'Repeats ' + repeat.split(':')[0], remind && 'Reminder ' + remind].filter(Boolean).join('\n');
-        item.iconPath = new vscode.ThemeIcon(icons[node.state], node.done ? new vscode.ThemeColor('testing.iconPassed') : node.state === 'progress' ? new vscode.ThemeColor('editorWarning.foreground') : undefined);
-      }
-      if (filename && group) item.tooltip += `\n${filename}`;
-      if (node) item.command = { command: 'outline.reveal', title: group ? 'Go to parent bullet' : 'Go to task', arguments: [entry] };
-      return item;
-    }
-  };
-}
-
-module.exports = { groupTasks, createTaskProvider };
+module.exports = { groupTasks };
 
 },
 "src/reminder-engine": function(module, require, exports) {
@@ -4887,7 +5037,9 @@ function validBlock(block) {
 function capture(lines, line, fence, previous, id) {
   const raw = lines[line], node = model.parseLine(raw, line);
   const properties = { ...previous?.properties };
-  const format = { bullet: node.bullet ? raw.slice(node.whitespace.length, node.prefixEnd) : '' };
+  const format = {...previous?.format};
+  for (const key of ['taskMarker','taskSuffix','marker','info','margin','closing','emptyBody','unprefixed','quote']) delete format[key];
+  format.bullet = node.bullet ? raw.slice(node.whitespace.length, node.prefixEnd) : '';
   let type = 'text', text = node.content;
   if (node.task) {
     const plan = readPlan(text);
@@ -5225,12 +5377,24 @@ function remapCopiedLinks(copies,targets) {
       copy.rootId = copy.id;
       return copy.id;
     });
+    for (const field of ['blockReferences','outlineReferences']) {
+      const links = block.properties[field];
+      if (!Array.isArray(links)) continue;
+      block.properties[field] = links.map(link => {
+        const copy = targets.get(link?.target);
+        if (!copy) return link;
+        copy.rootId = copy.id;
+        return {...link,target:copy.id};
+      });
+    }
   }
 }
 
 function copyBlock(block,targets,address) {
   const result = { ...block, id:uid(), properties:{...block.properties} };
   delete result.rootId;
+  delete result.createdAt;
+  delete result.modifiedAt;
   delete result.properties.favorite;
   if (isQuestion(block)) result.rootId = result.id;
   targets.set(address || block.rootId || block.id,result);
@@ -5337,6 +5501,37 @@ function placeList(view, incoming, {line, lastLine, selectedIds, from, to, zoom,
 module.exports = { readList, placeList };
 
 },
+"web/backlinks": function(module, require, exports) {
+'use strict';
+const {joinWorkspace} = require("web/system-nodes");
+const {project} = require("web/blocks");
+const {buildReferenceIndex} = require("web/block-references");
+
+function partialIndex(records) {
+  const root = joinWorkspace(records);
+  const index = buildReferenceIndex(root,project(root.blocks,root.sections),() => undefined,true);
+  return {root,index};
+}
+
+function entries({root,index},id) {
+  return [...(index.backlinks.get(id) || [])].map(address => {
+    const {file,item} = root.origins.get(address);
+    const path = [];
+    let parent = index.targets.get(address).parentId;
+    while (parent && parent !== root.sections.get(file.id)) {
+      const ancestor = index.targets.get(parent);
+      path.push(ancestor.label);
+      parent = ancestor.parentId;
+    }
+    path.push(file.name);
+    path.reverse();
+    return {address,file:file.id,text:item.text,path,context:path.join(' › ')};
+  });
+}
+
+module.exports = {partialIndex,entries};
+
+},
 "web/block-references": function(module, require, exports) {
 'use strict';
 
@@ -5347,8 +5542,27 @@ const {project, uid, takeawaySources} = require("web/blocks");
 const {joinWorkspace} = require("web/system-nodes");
 
 const key = label => label.normalize('NFC').trim().toLowerCase();
-const bindings = block => Array.isArray(block?.properties.blockReferences) ? block.properties.blockReferences : [];
+const bindings = (block, field = 'blockReferences') => Array.isArray(block?.properties[field]) ? block.properties[field] : [];
 const spelling = label => '[[' + label.replace(/[\\\[\]]/g, '\\$&') + ']]';
+const anchorKey = ref => ref.destination + '#' + ref.id;
+const proseBlock = block => ['text','quote','table'].includes(block?.type);
+const linkName = file => file.linkName || file.name;
+
+function resolveReferenceFile(source, destination, files) {
+  if (!destination) return source;
+  let decoded;
+  try { decoded = decodeURIComponent(destination); } catch { return; }
+  const parts = linkName(source).split('/').slice(0,-1);
+  for (const part of decoded.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part && part !== '.') parts.push(part);
+  }
+  const path = parts.join('/').toLowerCase();
+  const direct = files.find(file => linkName(file).toLowerCase() + '.outline' === path);
+  if (direct) return direct;
+  const matches = files.filter(file => file.name.toLowerCase() + '.outline' === path);
+  if (matches.length === 1) return matches[0];
+}
 
 function referenceDraft(value, caret) {
   const before = value.slice(0, caret);
@@ -5360,9 +5574,10 @@ function referenceDraft(value, caret) {
   return {start:match.index, end:caret + (rest?.[0].length || 0), query:match[1]};
 }
 
-function buildReferenceIndex(root, view, referenceFile) {
+function buildReferenceIndex(root, view, referenceFile, partial = false) {
+  const backlinks = new Map(), unbound = new Set();
   const targets = new Map(), titles = new Map(), addresses = new WeakMap(), incoming = new Map();
-  const anchors = new Map(), originalTitles = new Map();
+  const anchors = new Map(), originalTitles = new Map(), incomingText = new Map();
   const record = (map, title, item) => map.set(title, map.has(title) ? null : item);
   for (const node of view.tree.nodes) {
     const block = view.starts.get(node.line), origin = root.origins.get(block.id), section = origin.file;
@@ -5371,7 +5586,7 @@ function buildReferenceIndex(root, view, referenceFile) {
     const label = block.type === 'code' ? originalLabel : markdownLabel(block.text,block) || 'Untitled item';
     const parent = node.parent && targets.get(view.starts.get(node.parent.line).id);
     const trail = parent ? (parent.trail ? parent.trail + ' / ' : '') + parent.label : '';
-    const item = {id:block.id, label, trail, line:node.line, section};
+    const item = {id:block.id, label, trail, parentId:parent?.id, line:node.line, section};
     targets.set(block.id, item);
     addresses.set(origin.block || block, block.id);
     const title = key(label);
@@ -5395,30 +5610,51 @@ function buildReferenceIndex(root, view, referenceFile) {
   }
   function resolve(block, label) {
     const pinned = bindings(block).find(link => link?.label === label);
-    return pinned ? targets.get(pinned.target) : lookupTitle(label);
+    return pinned ? targets.get(pinned.target) : partial ? undefined : lookupTitle(label);
+  }
+  function resolveAnchor(block, ref, source) {
+    const pinned = bindings(block,'outlineReferences').find(link => link?.anchor === anchorKey(ref));
+    if (pinned) return targets.get(pinned.target);
+    const section = source && referenceFile(source,ref.destination);
+    return section && anchors.get(section.id + '/' + ref.id);
+  }
+  function addIncoming(source,target,text = false) {
+    if (!target) return;
+    if (!incoming.has(target.id)) incoming.set(target.id, new Set());
+    incoming.get(target.id).add(source);
+    if (text) {
+      if (!incomingText.has(target.id)) incomingText.set(target.id,new Set());
+      incomingText.get(target.id).add(source);
+    }
   }
   for (const [line, block] of view.starts) {
-    if (!['text','quote','table'].includes(block.type) || !block.text.includes('[')) continue;
+    const origin = root.origins.get(block.id);
+    addresses.set(origin.block || block,block.id);
     const owner = view.tree.byLine.get(line);
     if (!owner) continue;
     const source = view.starts.get(owner.line).id;
+    for (const id of takeawaySources(block) || []) {
+      if (id !== source && !root.systems?.has(id)) addIncoming(source,targets.get(id));
+    }
+    if (!proseBlock(block) || !block.text.includes('[')) continue;
     for (const part of workspaceParts(block.text, block)) {
       let target;
-      if (part.type === 'wiki') target = resolve(block, part.label);
-      if (part.type === 'ref') {
-        const ref = refs.occurrences(part.text)[0];
-        if (ref) {
-          const section = referenceFile(root.origins.get(block.id).file, ref.destination);
-          if (section) target = anchors.get(section.id + '/' + ref.id);
+      if (part.type === 'wiki') {
+        target = resolve(block, part.label);
+        if (target) {
+          if (!bindings(block).some(link => link?.label === part.label)) unbound.add(origin.file);
+          if (!backlinks.has(target.id)) backlinks.set(target.id,new Set());
+          backlinks.get(target.id).add(source);
         }
       }
-      if (target) {
-        if (!incoming.has(target.id)) incoming.set(target.id, new Set());
-        incoming.get(target.id).add(source);
+      if (part.type === 'ref') {
+        const ref = refs.occurrences(part.text)[0];
+        if (ref) target = resolveAnchor(block,ref,origin.file);
       }
+      addIncoming(source,target,true);
     }
   }
-  return {targets, addresses, incoming, resolve, lookupTitle};
+  return {backlinks, unbound, targets, addresses, incoming, incomingText, resolve, resolveAnchor, lookupTitle};
 }
 
 // Keep bindings only for tokens still present in prose. A pinned link with
@@ -5435,7 +5671,7 @@ function bindReferences(block, index, chosen, createMissing) {
       target = match?.id;
       if (match === undefined && part.label.trim()) target = createMissing?.(part.label.trim());
     }
-    if (target) links.set(part.label, {label:part.label, target});
+    if (target) links.set(part.label, {...saved,label:part.label,target});
   }
   const next = [...links.values()];
   if (JSON.stringify(next) === JSON.stringify(bindings(block))) return block;
@@ -5445,9 +5681,30 @@ function bindReferences(block, index, chosen, createMissing) {
   return {...block, properties};
 }
 
+function bindOutlineReferences(block, file, index) {
+  const previous = bindings(block,'outlineReferences');
+  const links = new Map();
+  for (const part of workspaceParts(block.text,block)) {
+    if (part.type !== 'ref') continue;
+    const ref = refs.occurrences(part.text)[0];
+    if (!ref) continue;
+    const anchor = anchorKey(ref);
+    if (links.has(anchor)) continue;
+    const saved = previous.find(link => link?.anchor === anchor);
+    const target = saved?.target || index.resolveAnchor(block,ref,file)?.id;
+    if (target) links.set(anchor,{...saved,anchor,target});
+  }
+  const next = [...links.values()];
+  if (JSON.stringify(next) === JSON.stringify(previous)) return block;
+  const properties = {...block.properties};
+  if (next.length) properties.outlineReferences = next;
+  else delete properties.outlineReferences;
+  return {...block,properties};
+}
+
 // Resolve against the proposed workspace so a target pasted in the same edit
 // can be used immediately. Only edited prose participates in target creation.
-function bindWorkspaceEdit(before, docs, referenceFile) {
+function bindWorkspaceEdit(before, docs, referenceFile, createTargets = true) {
   const prior = new Map(before.map(file => [file.id, file]));
   let root, index;
   const created = new Map();
@@ -5464,8 +5721,8 @@ function bindWorkspaceEdit(before, docs, referenceFile) {
     if (old === file) return file;
     let priorBlocks;
     function bind(block, heading = false) {
-      if (!block || !['text','quote','table'].includes(block.type) ||
-          !(block.text.includes('[[') && block.text.includes(']]') || bindings(block).length)) return block;
+      if (!proseBlock(block) || !(block.text.includes('[[') || block.text.includes('@[') ||
+          bindings(block).length || bindings(block,'outlineReferences').length)) return block;
       if (!heading && !priorBlocks) priorBlocks = new Map(old?.blocks.map(b => [b.id,b]));
       const previous = heading ? old?.heading : priorBlocks.get(block.id);
       if (previous?.type === block.type && previous.text === block.text) return block;
@@ -5473,7 +5730,7 @@ function bindWorkspaceEdit(before, docs, referenceFile) {
         root = joinWorkspace(docs);
         index = buildReferenceIndex(root, project(root.blocks, root.sections), referenceFile);
       }
-      return bindReferences(block, index, undefined, create);
+      return bindOutlineReferences(bindReferences(block,index,undefined,createTargets ? create : undefined),file,index);
     }
     const heading = bind(file.heading, true), blocks = file.blocks.map(block => bind(block));
     if (heading === file.heading && blocks.every((block,i) => block === file.blocks[i])) return file;
@@ -5484,7 +5741,31 @@ function bindWorkspaceEdit(before, docs, referenceFile) {
     const updated = {...scratch, blocks:scratch.blocks.concat([...created.values()])};
     return linked.filter(file => file !== scratch).concat(updated);
   }
-  return linked;
+  return linked.every((file,i) => file === docs[i]) ? docs : linked;
+}
+
+function bindSavedReferences(workspace) {
+  const docs = bindWorkspaceEdit([],workspace.docs,
+    (source,destination) => resolveReferenceFile(source,destination,workspace.docs),false);
+  return docs === workspace.docs ? workspace : {...workspace,docs};
+}
+
+function rewriteOutlinePaths(block, pathFor) {
+  if (!proseBlock(block) || !block.text.includes('@[')) return block;
+  let text = block.text;
+  const renamed = new Map();
+  for (const ref of refs.occurrences(text).reverse()) {
+    const destination = pathFor(ref);
+    if (destination === undefined || destination === ref.destination) continue;
+    const end = ref.end - ref.id.length - 2;
+    text = text.slice(0,end - ref.destination.length) + destination + text.slice(end);
+    renamed.set(anchorKey(ref),anchorKey({...ref,destination}));
+  }
+  if (!renamed.size) return block;
+  const links = bindings(block,'outlineReferences');
+  const properties = links.some(link => renamed.has(link?.anchor)) ? {...block.properties,
+    outlineReferences:links.map(link => renamed.has(link?.anchor) ? {...link,anchor:renamed.get(link.anchor)} : link)} : block.properties;
+  return {...block,text,properties};
 }
 
 function remapReferenceTargets(block, ids) {
@@ -5496,10 +5777,14 @@ function remapReferenceTargets(block, ids) {
   if (question && ids.has(question) && ids.get(question) !== question) {
     block = {...block,properties:{...block.properties,answerTo:ids.get(question)}};
   }
-  const links = bindings(block);
-  if (!links.some(link => ids.has(link?.target) && ids.get(link.target) !== link.target)) return block;
-  return {...block, properties:{...block.properties, blockReferences:links.map(link =>
-    ids.has(link?.target) ? {...link, target:ids.get(link.target)} : link)}};
+  for (const field of ['blockReferences','outlineReferences']) {
+    const links = bindings(block,field);
+    if (links.some(link => ids.has(link?.target) && ids.get(link.target) !== link.target)) {
+      block = {...block,properties:{...block.properties,[field]:links.map(link =>
+        ids.has(link?.target) ? {...link,target:ids.get(link.target)} : link)}};
+    }
+  }
+  return block;
 }
 
 function completeReference(block, draft, item, index) {
@@ -5526,7 +5811,61 @@ function appendBacklink(block, target, index) {
   return bindings(next).some(link => link.target === target.id) ? next : null;
 }
 
-module.exports = {referenceDraft, buildReferenceIndex, bindReferences, bindWorkspaceEdit, completeReference, appendBacklink, remapReferenceTargets, spelling};
+function titleMentionPattern(title) {
+  const phrase = title.normalize('NFKC').trim();
+  if (!/[\p{L}\p{N}]/u.test(phrase)) return null;
+  const literal = phrase.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+  // Match a standalone mention, including beside punctuation, and skip pipe-delimited aliases.
+  return new RegExp('(?<![\\p{L}\\p{M}\\p{N}_|])' + literal + '(?![\\p{L}\\p{M}\\p{N}_|])','iu');
+}
+
+function* titleMentions(text,pattern) {
+  const normalized = text.normalize('NFKC');
+  let offsets;
+  for (const match of normalized.matchAll(new RegExp(pattern,'giu'))) {
+    // Normalization can compose accents or expand ligatures. Edit only whole original graphemes.
+    if (text !== normalized && !offsets) {
+      offsets = new Map([[0,0]]);
+      let position = 0;
+      for (const {index,segment} of new Intl.Segmenter().segment(text)) {
+        position += segment.normalize('NFKC').length;
+        offsets.set(position,index + segment.length);
+      }
+    }
+    const after = match.index + match[0].length;
+    const start = offsets ? offsets.get(match.index) : match.index;
+    const end = offsets ? offsets.get(after) : after;
+    if (start !== undefined && end !== undefined) yield {start,end};
+  }
+}
+
+function createBacklink(block,target,index) {
+  const pattern = titleMentionPattern(target.label);
+  const syntax = ['wiki','ref','link','image','code','codespan','html','tag','escape','def'];
+  const original = workspaceParts(block.text,block,syntax);
+  const wiki = original.filter(part => part.type === 'wiki');
+  if (wiki.some(part => index.resolve(block,part.label)?.id === target.id)) return block;
+  const anchor = refs.anchor(block.text);
+  for (const {start,end} of pattern ? titleMentions(block.text,pattern) : []) {
+    const label = block.text.slice(start,end);
+    if (/[\r\n]/.test(label) || isEscaped(block.text,start) || (anchor && start < anchor.end && end > anchor.start)) continue;
+    // Each spelling in a block has a single pinned target. Keep existing bindings intact.
+    if (wiki.some(part => part.label === label)) continue;
+    const text = block.text.slice(0,start) + spelling(label) + block.text.slice(end);
+    const next = {...block,text};
+    const parts = workspaceParts(text,next,syntax);
+    const added = parts.findIndex(part => part.type === 'wiki' && part.label === label);
+    // Accept one new wiki token only when the parser preserves every existing link and literal.
+    if (added < 0 || parts.length !== original.length + 1) continue;
+    parts.splice(added,1);
+    if (original.every((part,i) => part.type === parts[i].type && part.raw === parts[i].raw)) {
+      return bindReferences(next,index,{label,target:target.id});
+    }
+  }
+  return appendBacklink(block,target,index);
+}
+
+module.exports = {referenceDraft, buildReferenceIndex, bindReferences, bindWorkspaceEdit, bindSavedReferences, resolveReferenceFile, rewriteOutlinePaths, completeReference, appendBacklink, createBacklink, titleMentionPattern, remapReferenceTargets, spelling};
 
 },
 "web/activity": function(module, require, exports) {
@@ -5638,8 +5977,11 @@ function writingPreview(root, outline, location) {
   return {branch:head.id, title:label(head), path, rows, target:focused?.id || rows[0]?.id || head.id};
 }
 
-function writingHeader(preview, hint, chart, now) {
+function writingHeader(preview, hint, chart, now, firstBlock) {
   const date = '<time datetime="' + chart.today + '">' + longDate.format(now) + '</time>';
+  if (firstBlock && !preview) return '<header class="home-start"><h1>Your workspace is empty</h1>' +
+    '<p>Add a block to start your outline.</p><button class="today-button resume-button" data-first-block="' + escapeHtml(firstBlock) +
+    '">' + icon('pen') + 'Add first block</button></header>';
   if (!preview) return '<header class="home-start"><div class="home-path">' + icon('calendar') + date + '</div><h1>Today’s note</h1>' +
     '<button class="today-button resume-button" data-action="today">' + icon('pen') + 'Start writing</button></header>';
   const rows = preview.rows.map(row => {
@@ -5682,13 +6024,13 @@ function writingChart({ days, today }) {
     [0,1,2,3,4].map(n => '<i class="day-cell level-' + n + '"></i>').join('') + ' More</span></div></div></section>';
 }
 
-function renderHome({docs, branches, visits, tasks, activity, preview, hint, activityOpen, escape, checkButton, now = new Date()}) {
+function renderHome({docs, branches, visits, tasks, activity, preview, hint, activityOpen, escape, checkButton, firstBlock, now = new Date()}) {
   const chart = calendar(activity, now);
   const stats = [
     ['flame', plural(chart.streak, 'day'), 'writing streak'], ['tree', branches, branches === 1 ? 'note outline' : 'note outlines'],
     ['pen', docs.reduce((sum, file) => sum + wordCount(file) + wordCount({blocks:[file.heading || {text:file.name}]}), 0), 'words'], ['checkSquare', tasks.length, tasks.length === 1 ? 'open task' : 'open tasks']
   ];
-  let html = writingHeader(preview,hint,chart,now);
+  let html = writingHeader(preview,hint,chart,now,firstBlock);
   html += '<div class="home-library"><section class="home-section"><div class="section-line"><h2>Recent outlines</h2><button data-action="root">Workspace outline</button></div><div class="recent-cards">';
   const recent = docs.slice().sort((a,b) => (visits[b.id] || 0) - (visits[a.id] || 0)).slice(0, 6);
   const glyphs = ['book','pen','file','calendar'];
@@ -5724,15 +6066,73 @@ module.exports = { renderHome, writingPreview, wordCount };
 
 const palette = ['#1a7f37', '#bc4c00', '#0969da', '#8250df'];
 const { uid, identifier, validBlock, validTaskProgress, blocksFromLines, decodeOutline, reindentBlock } = require("web/blocks");
-const { splitRoot } = require("web/root-outline");
+const { childId, splitRoot } = require("web/root-outline");
 const { indentWidth } = require("src/model");
 const refs = require("src/references");
 const { validActivity, mergeActivity } = require("web/activity");
 const { organizeSystemFiles } = require("web/diary");
-const { remapReferenceTargets } = require("web/block-references");
+const { remapReferenceTargets, rewriteOutlinePaths } = require("web/block-references");
 
 function makeDoc(name, text, color = 0) {
-  return { id: uid(), name, blocks: blocksFromLines(decodeOutline(text)), eol: '\n', bom: false, color };
+  const doc = { id:uid(), name, blocks:blocksFromLines(decodeOutline(text)), eol:'\n', bom:false, color };
+  return dateBlocks([], [doc])[0];
+}
+
+const savedDate = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : undefined;
+
+function dateBlock(block, previous, now = new Date().toISOString()) {
+  if (block === previous) return block;
+  const createdAt = savedDate(previous?.createdAt ?? block.createdAt) ??
+    savedDate(previous?.modifiedAt ?? block.modifiedAt) ?? now;
+  let modifiedAt = savedDate(previous?.modifiedAt ?? block.modifiedAt) ?? createdAt;
+  const text = previous && previous.text !== block.text ? refs.anchor(block.text) : undefined;
+  const addedAnchor = text?.id.startsWith('o-') && !refs.anchor(previous.text) &&
+    previous.text.trimEnd() === block.text.slice(0,text.start).trimEnd() && !block.text.slice(text.end).trim();
+  if (previous && (previous.text !== block.text && !addedAnchor || previous.type !== block.type ||
+      previous.format.info !== block.format.info || previous.properties !== block.properties &&
+      JSON.stringify(previous.properties) !== JSON.stringify(block.properties))) {
+    const next = new Date(Math.max(Date.parse(now),Date.parse(modifiedAt) + 1));
+    modifiedAt = Number.isFinite(next.getTime()) ? next.toISOString() : now;
+  }
+  return block.createdAt === createdAt && block.modifiedAt === modifiedAt ? block : {...block, createdAt, modifiedAt};
+}
+
+function dateBlocks(before, docs, now = new Date().toISOString()) {
+  const oldFiles = new Map(before.map(file => [file.id,file]));
+  const address = (file, block) => block.rootId || childId(file, block);
+  let addresses;
+  function movedBlock(id) {
+    if (!addresses) {
+      addresses = new Map();
+      for (const file of before) {
+        if (file.heading) addresses.set(file.heading.id,file.heading);
+        for (const block of file.blocks) addresses.set(address(file,block),block);
+      }
+    }
+    return addresses.get(id);
+  }
+  let changed = false;
+  const dated = docs.map(file => {
+    const previous = oldFiles.get(file.id);
+    if (previous === file) return file;
+    const heading = file.heading && dateBlock(file.heading,previous?.heading?.id === file.heading.id ?
+      previous.heading : movedBlock(file.heading.id),now);
+    const oldBlocks = new Map(previous?.blocks.map(block => [block.id,block]));
+    const blocks = file.blocks.map(block => {
+      const old = oldBlocks.get(block.id);
+      const prior = block.rootId && (!old || address(file,old) !== block.rootId) ? movedBlock(block.rootId) : old;
+      return dateBlock(block,prior,now);
+    });
+    if (heading === file.heading && blocks.every((block, i) => block === file.blocks[i])) return file;
+    changed = true;
+    return {...file, blocks, ...(heading && {heading})};
+  });
+  return changed ? dated : docs;
+}
+
+function withWorkspaceDates(workspace, now) {
+  const docs = dateBlocks([], workspace.docs, now);
+  return docs === workspace.docs ? workspace : {...workspace, docs};
 }
 
 function starter() {
@@ -5761,6 +6161,25 @@ function validDocuments(state) {
   return Array.isArray(state?.docs) && state.docs.length > 0 &&
     state.docs.every(doc => doc && identifier(doc.id) && typeof doc.name === 'string' && doc.name.trim() &&
       ['\n','\r\n','\r'].includes(doc.eol)) && new Set(state.docs.map(doc => doc.id)).size === state.docs.length;
+}
+
+// Never pass these records to the editor or save path.
+function scanDocuments(state) {
+  if (state?.version !== 3 || !Array.isArray(state.docs)) return [];
+  const seen = new Map(), conflicts = new Set();
+  function claim(key,file) {
+    if (seen.has(key)) { conflicts.add(file); conflicts.add(seen.get(key)); }
+    seen.set(key,file);
+  }
+  for (const file of state.docs) {
+    if (typeof file?.id !== 'string') continue;
+    claim('file:' + file.id,file);
+    const prefix = file.id.length + '_' + file.id;
+    claim('item:' + (file.heading?.id || 'h' + prefix),file);
+    for (const block of Array.isArray(file.blocks) ? file.blocks : [])
+      claim('item:' + (block?.rootId || 'b' + prefix + '_' + block?.id),file);
+  }
+  return state.docs.filter(file => !conflicts.has(file) && validWorkspace({version:3,docs:[file]}));
 }
 
 function validWorkspace(state) {
@@ -5792,8 +6211,17 @@ function loadWorkspace(state) {
 }
 
 function migrateWorkspace(state) {
-  if (state?.version === 3) return loadWorkspace(state);
-  if (state?.version === 2) return loadWorkspace({...state, version:3});
+  if (state?.version === 3 || state?.version === 2) {
+    if (!validDocuments(state)) throw new Error('Unrecognized or damaged Nestline workspace.');
+    const defaults = block => block && block.properties === undefined ? {...block,properties:{}} : block;
+    const docs = state.docs.map(file => {
+      if (!Array.isArray(file.blocks)) return file;
+      const blocks = file.blocks.map(defaults), heading = defaults(file.heading);
+      if (heading === file.heading && blocks.every((block,i) => block === file.blocks[i])) return file;
+      return {...file,blocks,...(heading && {heading})};
+    });
+    return loadWorkspace({...state,version:3,docs});
+  }
   if (state?.version !== 1 || !validActivity(state.activity) || !validDocuments(state) || !state.docs.every(doc => typeof doc.text === 'string')) {
     throw new Error('Unrecognized or damaged Nestline workspace.');
   }
@@ -5835,20 +6263,11 @@ function branchWorkspace(root, outline, id, name, collapsed, referenceFile) {
     const origin = root.origins.get(outline.starts.get(n.line).id);
     anchors.add(origin.file.id + '/' + n.id);
   }
-  const blocks = entries.map(original => {
-    const block = reindentBlock(original,rebase);
-    if (['text','quote','table'].includes(block.type)) {
-      for (const ref of refs.occurrences(block.text).reverse()) {
-        if (!ref.destination) continue;
-        const dest = referenceFile(root.origins.get(block.id).file,ref.destination);
-        if (!dest || !anchors.has(dest.id + '/' + ref.id)) continue;
-        // Keep the caption and anchor, removing only the original file path.
-        const hash = ref.end - ref.id.length - 2;
-        block.text = block.text.slice(0,hash-ref.destination.length) + block.text.slice(hash);
-      }
-    }
-    return block;
-  });
+  const blocks = entries.map(block => rewriteOutlinePaths(reindentBlock(block,rebase),ref => {
+    if (!ref.destination) return;
+    const dest = referenceFile(root.origins.get(block.id).file,ref.destination);
+    if (dest && anchors.has(dest.id + '/' + ref.id)) return '';
+  }));
   // Treat the selected bullet as a new section heading. Its descendants retain
   // their public addresses, including the targets of wiki links and folds.
   const [file] = splitRoot({origins:new Map()},blocks);
@@ -5954,7 +6373,7 @@ function mergeWorkspace(base, current, external) {
   return {state, conflicts:copies.length, conflictCopies:copies};
 }
 
-module.exports = { palette, uid, makeDoc, starter, validWorkspace, loadWorkspace, migrateWorkspace, uniqueName, branchWorkspace, copySection, mergeWorkspace };
+module.exports = { scanDocuments, palette, uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, starter, validWorkspace, loadWorkspace, migrateWorkspace, uniqueName, branchWorkspace, copySection, mergeWorkspace };
 
 },
 "web/root-outline": function(module, require, exports) {
@@ -6057,7 +6476,7 @@ function splitRoot(root, blocks) {
   return docs;
 }
 
-module.exports = { ROOT, joinRoot, splitRoot };
+module.exports = { ROOT, childId, joinRoot, splitRoot };
 
 },
 "web/diary": function(module, require, exports) {
@@ -6387,7 +6806,8 @@ module.exports = { readFence, replaceCode, setLanguage, indentCode };
 },
 "web/disk-store": function(module, require, exports) {
 'use strict';
-const {loadWorkspace, migrateWorkspace, validWorkspace, makeDoc} = require("web/workspace");
+const {migrateWorkspace, validWorkspace, makeDoc, withWorkspaceDates} = require("web/workspace");
+const {bindSavedReferences} = require("web/block-references");
 const {markdownLinks, imageLinks} = require("src/markdown-links");
 
 const assetRef = /^assets\/([0-9a-f]{64})\/([^/\s?#]+)$/;
@@ -6412,6 +6832,28 @@ async function optional(result) {
   catch (error) { if (error.name !== 'NotFoundError') throw error; }
 }
 const serialize = workspace => new Blob([JSON.stringify(workspace,null,2) + '\n'],{type:'application/json'});
+const manifest = 'workspace.json';
+
+function emptyWorkspace() {
+  const doc = makeDoc('Untitled','- ');
+  return {version:3, docs:[doc], active:doc.id};
+}
+
+async function readManifest(file) {
+  let raw;
+  try {
+    raw = JSON.parse(await file.text());
+    const workspace = migrateWorkspace(raw);
+    if (raw.version === 3 && require("web/workspace").scanDocuments(raw).length !== raw.docs.length)
+      throw new Error('Conflicting workspace identities.');
+    return bindSavedReferences(withWorkspaceDates(workspace,new Date(file.lastModified).toISOString()));
+  } catch (cause) {
+    if (cause instanceof DOMException) throw cause;
+    const error = new Error('The saved workspace could not be read. Its file was kept intact.',{cause});
+    error.records = require("web/workspace").scanDocuments(raw);
+    throw error;
+  }
+}
 
 async function newChild(parent,name,kind,created) {
   const get = kind === 'directory' ? 'getDirectoryHandle' : 'getFileHandle';
@@ -6504,7 +6946,7 @@ async function prepareWorkspace(input, writeAsset, checkAsset) {
     restored.set(destination,ref);
     return ref;
   });
-  return workspace;
+  return bindSavedReferences(withWorkspaceDates(workspace));
 }
 
 function prepareImport(dir,input,created = []) {
@@ -6530,36 +6972,51 @@ class DiskStore {
   async list() {
     const names = [];
     for await (const dir of this.root.values()) {
-      if (dir.kind === 'directory' && await optional(dir.getFileHandle('workspace.json'))) names.push(dir.name);
+      if (dir.kind === 'directory' && await optional(dir.getFileHandle(manifest))) names.push(dir.name);
     }
     return names.sort((a,b) => a.localeCompare(b));
   }
   folder(name) { return this.root.getDirectoryHandle(filename(name)); }
+  async accessibleFolder(name) {
+    if (this.root.queryPermission && await this.root.queryPermission({mode:'read'}) !== 'granted')
+      throw new DOMException('Folder permission required.','NotAllowedError');
+    try { return await this.folder(name); }
+    catch (error) {
+      if (error.name === 'NotFoundError') error.folderLost = true;
+      throw error;
+    }
+  }
   locked(name, operation) {
     return navigator.locks.request('nestline-files-' + name.toLowerCase(),operation);
   }
-  async create(name, input) {
+  async create(name, input, {reuse = false} = {}) {
     filename(name);
     return this.locked(name,async () => {
-      if (await optional(this.folder(name))) throw new Error('That workspace folder already exists.');
+      if (await optional(this.folder(name))) {
+        if (reuse) return;
+        throw new Error('That workspace folder already exists.');
+      }
       if (input !== undefined) migrateWorkspace(input);
       const dir = await this.root.getDirectoryHandle(name,{create:true});
       const created = [[this.root,dir]];
       try {
         await newChild(dir,'assets','directory',created);
-        const doc = input === undefined && makeDoc('Untitled','- ');
-        const workspace = doc ? {version:3,docs:[doc],active:doc.id} : await prepareImport(dir,input,created);
-        await write(await newChild(dir,'workspace.json','file',created),serialize(workspace));
+        const workspace = input === undefined ? emptyWorkspace() : await prepareImport(dir,input,created);
+        await write(await newChild(dir,manifest,'file',created),serialize(workspace));
       } catch (error) {
         await rollback(created);
         throw error;
       }
     });
   }
-  async read(name) {
-    const dir = await this.folder(name), handle = await dir.getFileHandle('workspace.json');
+  async read(name, {allowEmpty = false} = {}) {
+    const dir = await this.accessibleFolder(name), handle = await optional(dir.getFileHandle(manifest));
+    if (!handle) {
+      if (allowEmpty) return {workspace:emptyWorkspace(), revision:null};
+      throw new Error('The saved workspace file is unavailable. Restore the file and try again.');
+    }
     const file = await handle.getFile();
-    return {workspace:loadWorkspace(JSON.parse(await file.text())), revision:await digest(file)};
+    return {workspace:await readManifest(file), revision:await digest(file)};
   }
   async notifications(name, update) {
     const dir = await this.folder(name);
@@ -6582,21 +7039,36 @@ class DiskStore {
   }
   async save(name, workspace, revision) {
     if (!validWorkspace(workspace)) throw new Error('Invalid workspace.');
+    const bytes = serialize(withWorkspaceDates(workspace));
+    const nextRevision = await digest(bytes);
     return this.locked(name,async () => {
-      const dir = await this.folder(name), handle = await dir.getFileHandle('workspace.json');
+      const dir = await this.accessibleFolder(name);
+      let handle = await optional(dir.getFileHandle(manifest)), stream, created = false;
+      if (!handle && revision !== null) throw new Error('The saved workspace file is unavailable. Restore the file and try again.');
       // An exclusive writable stream also serializes writers from other file origins.
-      const stream = await handle.createWritable({mode:'exclusive'});
       try {
-        const current = await handle.getFile(), actual = await digest(current);
+        if (!handle) {
+          handle = await dir.getFileHandle(manifest,{create:true});
+          created = true;
+        }
+        stream = await handle.createWritable({mode:'exclusive'});
+        const current = await handle.getFile(), actual = created && !current.size ? null : await digest(current);
         if (actual !== revision) {
-          const remote = loadWorkspace(JSON.parse(await current.text()));
+          const remote = await readManifest(current);
           await stream.abort();
           return {conflict:true,workspace:remote,revision:actual};
         }
-        const bytes = serialize(workspace);
         await stream.write(bytes); await stream.close();
-        return {revision:await digest(bytes)};
-      } catch (error) { await stream.abort().catch(() => {}); throw error; }
+        return {revision:nextRevision};
+      } catch (error) {
+        if (stream) await stream.abort().catch(() => {});
+        if (created) {
+          // A failed initial write can leave a zero-byte directory entry.
+          const file = await handle.getFile().catch(() => null);
+          if (file?.size === 0) await dir.removeEntry(manifest).catch(() => {});
+        }
+        throw error;
+      }
     });
   }
   async attach(name,file) { return storeAsset(await this.folder(name),file.name,file); }
@@ -6943,16 +7415,29 @@ async function start() {
   const shared = identifier(seed.branch) && identifier(seed.key) && seed.workspace;
   if (importSeed) status.textContent = shared && !chooseAgain ? 'Opening your editable branch…' :
     'This HTML file includes a workspace snapshot. Choose a folder to import a copy.';
+  let selectedRoot, selectedName, importedRoot, importedName;
   async function open(store,root,remembered) {
-    const browserCopy = !root, names = await store.list();
-    const desired = chooseAgain ? null : params.get('workspace');
-    let name = names.includes(desired) ? desired : names.includes(remembered) ? remembered : names[0];
+    const browserCopy = !root;
+    let name = remembered;
     if (importSeed && !browserCopy) {
-      name = await importSnapshot(store,seed.name || 'Imported workspace',seed.workspace);
+      if (importedRoot !== root) {
+        importedName = await importSnapshot(store,seed.name || 'Imported workspace',seed.workspace);
+        importedRoot = root;
+      }
+      name = importedName;
     }
-    if (!name) { name = 'Default'; await store.create(name); }
-    const {workspace,revision} = await store.read(name);
-    if (!browserCopy) await bookmark({root,name,snapshot:seed.key}).catch(() => {});
+    if (!name) name = (await store.list())[0];
+    if (!name) {
+      name = 'Default';
+      await store.create(name,undefined,{reuse:true});
+    }
+    status.textContent = 'Opening ' + name + '…';
+    if (!browserCopy) {
+      selectedName = name;
+      if (!importSeed) await bookmark({root,name,snapshot:seed.key}).catch(() => {});
+    }
+    const {workspace,revision} = await store.read(name,{allowEmpty:true});
+    if (!browserCopy && importSeed) await bookmark({root,name,snapshot:seed.key}).catch(() => {});
     if (chooseAgain || params.get('workspace') !== name) {
       window.history.replaceState(null,'','#' + new URLSearchParams({workspace:name}));
     }
@@ -6967,19 +7452,38 @@ async function start() {
     await miniLM.initialize(root);
     await fadeView(() => {
       document.querySelector('.shell').hidden = false;
+      const moveFocus = setup.contains(document.activeElement) || document.activeElement === document.body;
       require("web/app");
       setup.remove();
+      if (moveFocus) document.querySelector('#page')?.focus({preventScroll:true});
     });
   }
-  async function connect(getRoot,remembered) {
+  async function connect(getRoot,remembered,label) {
     choose.disabled = reopen.disabled = true;
     try {
+      if (label) status.textContent = 'Opening ' + label + '…';
       const root = await getRoot();
+      selectedRoot = root;
+      selectedName = remembered;
+      setup.dataset.loading = '';
+      status.textContent = 'Opening ' + (remembered || root.name) + '…';
       await open(new DiskStore(root),root,remembered);
     }
     catch (error) {
-      status.textContent = error.name === 'AbortError' ? 'Choose a folder to open your workspaces.' : error.message;
-    } finally { choose.disabled = reopen.disabled = false; }
+      if (error.name === 'AbortError') status.textContent = 'Choose a folder to open your workspaces.';
+      else {
+        console.warn('Workspace open failed.',error.name,error.cause?.name);
+        const detail = error.name === 'NotFoundError' ? 'The workspace folder is unavailable.' :
+          error.name === 'NotAllowedError' ? 'Allow access to open the workspace folder.' : error.message;
+        status.textContent = detail + ' Try again or choose another folder.';
+        reopen.hidden = !selectedRoot;
+        reopen.textContent = 'Retry opening ' + (selectedName || selectedRoot?.name || label || 'workspace');
+      }
+    } finally {
+      delete setup.dataset.loading;
+      choose.disabled = reopen.disabled = false;
+      if (setup.isConnected && document.activeElement === document.body) (reopen.hidden ? choose : reopen).focus();
+    }
   }
   if (shared && importSeed && !chooseAgain) {
     try {
@@ -7001,15 +7505,23 @@ async function start() {
     return;
   }
   choose.onclick = () => connect(() => window.showDirectoryPicker({id:'nestline-workspaces',mode:'readwrite'}));
+  reopen.onclick = () => {
+    const root = selectedRoot;
+    return connect(async () => {
+      if (await root.requestPermission({mode:'readwrite'}) !== 'granted') throw new Error('Allow write access to reopen this folder.');
+      return root;
+    },selectedName,selectedName || root.name);
+  };
   if (saved?.root && !chooseAgain) {
+    selectedRoot = saved.root;
+    selectedName = params.get('workspace') || saved.name;
     reopen.hidden = false;
-    reopen.textContent = 'Reopen ' + saved.root.name;
-    reopen.onclick = () => connect(async () => {
-      if (await saved.root.requestPermission({mode:'readwrite'}) !== 'granted') throw new Error('Allow write access to reopen this folder.');
-      return saved.root;
-    },saved.name);
-    if (!importSeed && await saved.root.queryPermission({mode:'readwrite'}).catch(() => 'prompt') === 'granted')
-      await connect(() => saved.root,saved.name);
+    reopen.textContent = 'Reopen ' + (selectedName || saved.root.name);
+    if (!importSeed) {
+      if (await saved.root.queryPermission({mode:'readwrite'}).catch(() => 'prompt') === 'granted') {
+        await connect(() => saved.root,selectedName,selectedName || saved.root.name);
+      } else status.textContent = 'Allow folder access to reopen ' + (selectedName || saved.root.name) + '.';
+    }
   }
 }
 module.exports = {start};
@@ -7176,7 +7688,7 @@ const { readList, placeList } = require("web/list-paste");
 const { createTaskReminders } = require("src/reminder-engine");
 const { createNotifications } = require("web/notifications");
 const { renderMarkdown, renderSql, markdownLabel, wikiLabel, tagKey, tagsOf, escapeHtml:escape } = require("web/inline");
-const { referenceDraft, buildReferenceIndex, bindWorkspaceEdit, completeReference, appendBacklink, remapReferenceTargets, spelling } = require("web/block-references");
+const { referenceDraft, buildReferenceIndex, bindWorkspaceEdit, resolveReferenceFile, rewriteOutlinePaths, completeReference, appendBacklink, createBacklink, remapReferenceTargets, spelling } = require("web/block-references");
 const { groupTasks } = require("src/tasks");
 const { readFence, replaceCode, setLanguage, indentCode } = require("web/fenced-code");
 const { chooseTheme, toggleColorful, registerColorfulControl, openSettings, outlineLayoutKey, getOutlineLayout } = require("web/theme");
@@ -7190,8 +7702,8 @@ const { createOutlineFilter, highlightFilter } = require("web/outline-filter");
 const { createItemActions } = require("web/item-actions");
 const { createCaretMenu } = require("web/caret-menu");
 const {questionCommands, questionChoices, indexQuestions, questionStatus, questionDirectory} = require("web/questions");
-const {noteCandidates,openNoteFinder,taskQuery,hasSourceStep} = require("web/answer-finder");
-const {takeawayCommands, takeawayChoices, indexTakeaways} = require("web/takeaways");
+const {noteCandidates,openNoteFinder,taskQuery,hasSourceStep,isDescendantLine} = require("web/answer-finder");
+const {takeawayCommands, takeawayChoices, indexTakeaways, openTakeawayPicker} = require("web/takeaways");
 const {syncLinkedRows} = require("web/linked-outlines");
 const { createPanelHost } = require("web/panel-outline");
 const profile = require("web/profile");
@@ -7202,12 +7714,12 @@ const { createPaneHistory } = require("web/pane-history");
 const {fadeView} = require("web/motion");
 const { localDate, offsetDay, diaryWeek, longDate, organizeSystemFiles } = require("web/diary");
 const { joinWorkspace, splitWorkspace, systemIcons, userNode } = require("web/system-nodes");
-const { uid, makeDoc, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
+const { uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
 const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, validTaskProgress, copyBlocks, moveBranch, isQuestion, answerTarget, takeawaySources } = require("web/blocks");
 const taskStateLabels = {todo:'Todo', progress:'In-Progress', cancelled:'Canceled', done:'Done'};
 const viewActions = new Set(['home','root','full','branch','branch-item','today','diary-day','diary','notes',
   'favorites','questions','takeaways','tags','attachments','scratch','tasks','back-to-tag','leave-tag','zoom-tagged','open-task',
-  'backlinks','open-side-outline','swap','inspector','sidebar','focus','zoom-out','fold-focus','fold','fold-all','fold-task-row']);
+  'wiki-backlinks','backlinks','open-side-outline','swap','inspector','sidebar','focus','zoom-out','fold-focus','fold','fold-all','fold-task-row']);
 
 function nodeTitle(node) {
   return refs.label(node.task ? planning.readPlan(node.label).title : node.label);
@@ -7225,8 +7737,24 @@ const storageKey = disk.browserCopy ? 'nestline.shared.' + disk.browserCopy + '.
 const pageHistory = createPaneHistory(window.history, storageKey, uid);
 document.querySelector('#workspace-name').textContent = 'Workspaces · ' + disk.name;
 
-let state = loadWorkspace(workspace);
-let diskSaving = null, storageFailed = false;
+let state = withWorkspaceDates(loadWorkspace(workspace));
+const backlinkView = require("web/backlinks");
+let reading, recovery, partial;
+function updateLists() {
+  for (const pane of [...editors]) pane.updateList();
+}
+function suspend(error) {
+  clearTimeout(timer);
+  partial = null;
+  recovery = error.folderLost || ['NotAllowedError','SecurityError'].includes(error.name) ? 'lost' : 'error';
+  if (recovery === 'error' && error.records?.length) {
+    try { partial = backlinkView.partialIndex(error.records); recovery = 'partial'; }
+    catch { /* An unusable collection has no trustworthy entries. */ }
+  }
+  rootCache = null;
+  updateLists();
+}
+let diskSaving = null, storageFailed = '', readFailed = '', retryingStorage = false;
 const changes = typeof BroadcastChannel === 'function' ? new BroadcastChannel(storageKey) : null;
 let rootCache;
 function rootDoc() {
@@ -7251,7 +7779,7 @@ function readVisits() {
 }
 const history = new Map(), cache = new WeakMap();
 const editors = new Set();
-let mainEditor;
+let mainEditor, finder;
 let draggedBlock = null, dropRow = null;
 function clearDrop() {
   dropRow?.classList.remove('drop-before', 'drop-child', 'drop-after');
@@ -7322,10 +7850,42 @@ function keptSection(source) {
 
 function saveLabel() {
   const el = document.querySelector('#save-status');
-  const message = storageFailed ? 'Could not save to workspace' : dirty || diskSaving ? 'Saving…' : disk.browserCopy ? 'Saved in this browser' : 'Saved to workspace';
+  const retry = document.querySelector('#retry-save');
+  const failure = storageFailed || readFailed;
+  const message = diskSaving ? 'Saving…' : failure || (dirty ? 'Saving…' :
+    disk.revision === null ? 'No saved outline yet' : disk.browserCopy ? 'Saved in this browser' : 'Saved to workspace');
   if (el.textContent !== message) el.textContent = message;
-  el.classList.toggle('warn', storageFailed);
+  el.classList.toggle('warn', Boolean(failure));
+  retry.hidden = !failure;
+  retry.textContent = storageFailed ? 'Retry save' : 'Retry reading';
+  retry.setAttribute('aria-disabled',String(Boolean(diskSaving || retryingStorage)));
 }
+
+function storageError(error) {
+  if (error.name === 'NotFoundError') return 'The workspace folder is unavailable.';
+  if (error.name === 'NotAllowedError') return 'Allow access to the workspace folder.';
+  return error.message || 'The workspace folder could not be accessed.';
+}
+
+document.querySelector('#retry-save').onclick = async function () {
+  if (diskSaving || retryingStorage) return;
+  retryingStorage = true;
+  saveLabel();
+  try {
+    if (store.root && await store.root.requestPermission({mode:'readwrite'}) !== 'granted') {
+      throw new DOMException('Workspace access is required.','NotAllowedError');
+    }
+    if (recovery) await syncWorkspace();
+    if (dirty) await save();
+    else await syncWorkspace();
+    if (this.hidden && document.activeElement === document.body) document.querySelector('#page').focus({preventScroll:true});
+  } catch (error) {
+    notify(storageError(error));
+  } finally {
+    retryingStorage = false;
+    saveLabel();
+  }
+};
 
 function noteEdited(file, id = file.id) {
   const day = dayKey(new Date());
@@ -7388,27 +7948,19 @@ function linkNameTaken(name, files) {
 }
 
 function referenceFile(source, destination, files = state.docs) {
-  if (!destination) return source;
-  let decoded;
-  try { decoded = decodeURIComponent(destination); } catch { return; }
-  const parts = linkName(source).split('/').slice(0, -1);
-  for (const part of decoded.split('/')) {
-    if (part === '..') parts.pop();
-    else if (part && part !== '.') parts.push(part);
-  }
-  const path = parts.join('/').toLowerCase();
-  const direct = files.find(file => linkName(file).toLowerCase() + '.outline' === path);
-  if (direct) return direct;
-  const matches = files.filter(file => file.name.toLowerCase() + '.outline' === path);
-  if (matches.length === 1) return matches[0];
+  return resolveReferenceFile(source,destination,files);
 }
 
 function save() {
   clearTimeout(timer);
+  if (reading) return reading.then(() => recovery ? undefined : save());
+  if (recovery) return;
   if (diskSaving || !dirty) return diskSaving;
   diskSaving = flushWorkspace().catch(error => {
-    dirty = true; storageFailed = true;
-    notify(error.message);
+    dirty = true;
+    suspend(error);
+    console.warn('Workspace save failed.',error.name,error.cause?.name);
+    storageFailed = 'Could not save. ' + storageError(error) + ' Your edits are available to retry.';
   }).finally(() => { diskSaving = null; saveLabel(); });
   saveLabel();
   return diskSaving;
@@ -7424,13 +7976,15 @@ function scheduleSave() {
 const pendingConflictCopies = [];
 const pendingImports = [];
 async function flushWorkspace() {
+  const name = disk.name;
   while (dirty) {
     const importCount = pendingImports.length;
     const snapshot = structuredClone(workspaceSnapshot());
     state.activity = snapshot.activity;
     pendingWriting.clear();
     dirty = false;
-    const result = await store.save(disk.name,snapshot,disk.revision);
+    const result = await store.save(name,snapshot,disk.revision);
+    disk.revision = result.revision;
     if (result.conflict) {
       const remote = loadWorkspace(result.workspace);
       const merged = mergeWorkspace(base, state, remote);
@@ -7460,8 +8014,7 @@ async function flushWorkspace() {
         await notifications.add(records,records.length === 1 ? 'Both versions of the outline were kept.' : 'Both versions were kept for ' + records.length + ' outlines.');
       }
     }
-    disk.revision = result.revision;
-    storageFailed = false;
+    storageFailed = readFailed = '';
   }
 }
 
@@ -7573,7 +8126,15 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function referenceIndex() {
     const root = rootDoc();
-    return rootCache.references ??= buildReferenceIndex(root, parsed(root), referenceFile);
+    if (!rootCache.references) {
+      rootCache.references = buildReferenceIndex(root, parsed(root), referenceFile);
+      if (recovery) {
+        rootCache.references.backlinks.clear();
+        rootCache.references.incoming.clear();
+        rootCache.references.incomingText.clear();
+      }
+    }
+    return rootCache.references;
   }
 
   function workspaceBlockId(block, file = doc()) {
@@ -7645,6 +8206,24 @@ function createEditor(scope, kind = 'main', initial = null) {
   // because edits in a preceding outline can shift its physical line.
   function queueSave() {
     scheduleSave();
+    // Pin newly unique historical titles before a subsequent rename.
+    if (!recovery && (rootCache?.docs !== state.docs || !rootCache.pinned)) {
+      const index = referenceIndex();
+      for (const file of index.unbound) {
+        const pin = block => block?.text.includes('[[') && ['text','quote','table'].includes(block.type)
+          ? require("web/block-references").bindReferences(block,index) : block;
+        const heading = pin(file.heading);
+        const blocks = file.blocks.map(pin);
+        if (heading !== file.heading || blocks.some((block,i) => block !== file.blocks[i])) {
+          if (heading) file.heading = heading;
+          file.blocks = blocks;
+          rootCache = null;
+        }
+      }
+      rootDoc();
+      rootCache.pinned = true;
+    }
+    queueMicrotask(updateLists);
     renderedRoot = rootDoc();
     renderedOutline = parsed();
     refreshAttachmentDirectory();
@@ -7696,8 +8275,9 @@ function createEditor(scope, kind = 'main', initial = null) {
     // Another pane can rename a target while this field keeps its selection.
     for (const field of page.querySelectorAll('markdown-field:has([data-reference-source])')) field.format();
     refreshTakeaways();
-    if (inset) return;
+    if (inset) { refreshQuestions(); return; }
     renderSide(); stats(); refreshBacklinks(); refreshDiaryCalendar(); refreshTaskResults(); refreshQuestions();
+    if (finder?.owner === editor) finder.refresh?.();
   }
   function storeBlocks(file, blocks, spot = null, group = null) {
     const sections = file.id === ROOT ? splitWorkspace(file, blocks) :
@@ -7710,7 +8290,8 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function storeSections(file, sections, spot = null, group = null, systemProgress = state.systemProgress) {
-    const linked = bindWorkspaceEdit(state.docs, sections, referenceFile);
+    const bound = bindWorkspaceEdit(state.docs,sections,(source,destination) => referenceFile(source,destination,sections));
+    const linked = dateBlocks(state.docs,bound);
     const oldScratch = state.docs.find(section => section.system === 'scratch');
     const scratch = linked.find(section => section.system === 'scratch');
     const addedToScratch = file.id !== ROOT && file !== oldScratch && scratch !== oldScratch;
@@ -7758,11 +8339,11 @@ function createEditor(scope, kind = 'main', initial = null) {
     const previous = parsed(file), rootId = previous.starts.get(branch)?.id;
     if (file.id === ROOT) {
       state.systemProgress = snap.systemProgress;
-      replaceSections(snap.docs);
+      replaceSections(dateBlocks(state.docs,snap.docs));
     } else {
       history.delete(ROOT);
       noteEdited(file);
-      file.blocks = snap.blocks;
+      file.blocks = dateBlocks(state.docs,[{...file,blocks:snap.blocks}])[0].blocks;
       rootCache = null;
       if (snap.scratch) {
         const {expected, restore} = snap.scratch;
@@ -7874,7 +8455,8 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function updateTakeawayToggle(toggle) {
     const id = toggle.dataset.takeawayLinks;
-    const count = workspaceTakeaways().get(id)?.sources.length || 0;
+    const item = workspaceTakeaways().get(id);
+    const count = item ? item.sources.length + item.unavailable.length : 0;
     const open = openTakeawaySources.has(id);
     const label = count ? (open ? 'Hide ' : 'Show ') + count + (count === 1 ? ' source' : ' sources') : 'Link sources';
     if (toggle.getAttribute('aria-label') === label) return;
@@ -7921,34 +8503,70 @@ function createEditor(scope, kind = 'main', initial = null) {
       }
     }
     for (const toggle of page.querySelectorAll('[data-takeaway-links]')) updateTakeawayToggle(toggle);
+    const root = rootDoc();
+    if (!rootCache.summaries) {
+      const summaries = new Map(), targets = referenceIndex().targets;
+      for (const block of root.blocks) {
+        for (const id of takeawaySources(block) || []) {
+          if (id === block.id || !targets.has(id) || root.systems.has(block.id)) continue;
+          if (!summaries.has(id)) summaries.set(id,new Map());
+          summaries.get(id).set(block.id,targets.get(block.id) || {id:block.id,label:inspectorLabel(block)});
+        }
+      }
+      rootCache.summaries = summaries;
+    }
+    for (const slot of page.querySelectorAll('[data-summarized-by]')) {
+      const links = [...(rootCache.summaries.get(slot.dataset.summarizedBy)?.values() || [])];
+      const markup = links.map(item => relationshipLink('Takeaway',item)).join(' ');
+      if (slot.markup !== markup) { slot.innerHTML = markup; slot.markup = markup; }
+      slot.hidden = !links.length;
+    }
     for (const group of page.querySelectorAll('[data-supporting]')) {
       const id = group.dataset.supporting, item = workspaceTakeaways().get(id);
-      const visible = item?.sources.length && openTakeawaySources.has(id);
+      const visible = (item?.sources.length || item?.unavailable.length) && openTakeawaySources.has(id);
       group.hidden = !visible;
       if (!visible) {
         if (group.firstChild) group.replaceChildren();
       } else if (group.item !== item || !group.firstChild) {
+        for (const row of group.querySelectorAll(':scope > [data-unavailable-source]')) row.remove();
         syncLinkedRows(group,item.sources,'supporting-note',(host,source) => mountSourceEditor(host,source,new Map()));
+        for (const source of item.unavailable) {
+          const row = document.createElement('li');
+          row.dataset.unavailableSource = source;
+          row.className = 'unresolved-mention';
+          row.textContent = 'Supporting note unavailable';
+          group.append(row);
+        }
       }
       group.item = item;
     }
   }
 
+  function relationshipLink(role,item) {
+    return '<button type="button" role="link" class="block-reference qa-link" data-jump-block="' +
+      escape(item.id) + '">' + role + ' · ' + escape(item.label) + '</button>';
+  }
+
+  function qaReference(role,item) {
+    return '<button type="button" role="link" class="block-reference qa-link" data-jump-block="' +
+      escape(item.id) + '" aria-label="' + role + ' · ' + escape(item.label) + '">' + escape(item.label) + '</button>';
+  }
+
   function qaContent(block,id) {
     if (!block) return '';
     if (isQuestion(block)) {
-      const q = workspaceQuestions().get(id);
-      return q ? 'Question · ' + questionStatus(q) : '';
+      const question = workspaceQuestions().get(id);
+      if (!question) return '';
+      const inDirectory = inset?.directory === 'questions' && id === inset.source;
+      return inDirectory ? '' : 'Question · ' + questionStatus(question);
     }
-    const target = answerTarget(block), q = workspaceQuestions().get(target);
-    return q ? 'Answers <button class="block-reference" data-jump-block="' + escape(q.id) + '">' + escape(q.label) + '</button>' :
-      target ? 'Answer · question unavailable' : '';
+    const target = answerTarget(block), question = workspaceQuestions().get(target);
+    return question ? 'Answers ' + qaReference('Question',question) : target ? 'Answer · question unavailable' : '';
   }
 
   function qaBadge(block,file) {
     if (!isQuestion(block) && !answerTarget(block)) return '';
     const id = workspaceBlockId(block,file);
-    if (inset?.directory === 'questions' && id === inset.source) return '';
     return id ? '<div class="qa-status" data-qa-source="' + escape(id) + '">' + qaContent(block,id) + '</div>' : '';
   }
 
@@ -7984,6 +8602,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         badge.qaContent = html;
       }
     }
+
   }
 
   function refreshFavoriteDirectory() {
@@ -7991,7 +8610,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (!directory || directory.items === workspaceFavorites()) return;
     directory.items = workspaceFavorites();
     const focused = directory.previousElementSibling.classList.contains('zoom-root');
-    directory.innerHTML = favoriteList(directory.items, 'tag-empty', ({id,label,trail,line,owner}) => {
+    directory.innerHTML = favoriteList(directory.items, emptyOutlineRow('No favorites yet','favorite'), ({id,label,trail,line,owner}) => {
       const node = owner?.line === line ? owner : null;
       const path = escape([trail,label].filter(Boolean).join(' / '));
       const classes = (focused ? 'root' : 'branch-child') + (node?.children.length ? ' folded' : '') + ' task-' + (node?.state || 'none');
@@ -8002,8 +8621,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     });
   }
 
-  function favoriteList(items, hintClass, renderItem) {
-    if (!items.length) return '<p class="' + hintClass + '">Right-click a bullet to add a favorite.</p>';
+  function favoriteList(items, empty, renderItem) {
+    if (!items.length) return empty;
     return '<ul class="favorite-items">' + items.map(item => '<li>' + renderItem(item) + '</li>').join('') + '</ul>';
   }
 
@@ -8042,7 +8661,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       return '<details data-attachment="' + escape(path) + '"' + (expandedAttachments.has(path) ? ' open' : '') +
         '><summary>' + attachmentLabel(entries,i,true) + ' <span class="tag-count">' + count + '</span></summary>' +
         '<div class="ref-sources">' + buttons + '</div></details>';
-    }).join('') || '<p class="tag-empty">Attach a file or paste an image into a bullet to see it here.</p>';
+    }).join('') || emptyOutlineRow('No attachments yet','attachment');
   }
 
   function tagButtons() {
@@ -8054,20 +8673,23 @@ function createEditor(scope, kind = 'main', initial = null) {
       buttons.push('<button class="tag-link" data-tag="' + escape(name) + '" aria-label="' + label + ', ' + description + '"' + current +
         '><span class="tag tag-' + color + '">' + label + '</span><span class="tag-count">' + count + '</span></button>');
     }
-    return buttons.join('') || '<p class="tag-empty">Add a #tag to a bullet to see it here.</p>';
+    return buttons.join('');
   }
 
   function tagDirectory() {
-    return '<section class="tag-directory" aria-label="Workspace tags">' + tagButtons() + '</section>';
+    return '<section class="tag-directory" aria-label="Workspace tags">' + (tagButtons() || emptyOutlineRow('No tags yet','tag')) + '</section>';
   }
 
   function renderSide() {
     const root = rootDoc(), tags = tagButtons();
-    for (const list of scope.querySelectorAll('.tag-directory')) {
-      if (list.innerHTML !== tags) list.innerHTML = tags;
+    for (const list of page.querySelectorAll('.tag-directory')) {
+      const contents = tags || emptyOutlineRow('No tags yet','tag');
+      if (list.innerHTML !== contents) list.innerHTML = contents;
     }
     if (panel) return;
-    $('#tag-list').parentElement.hidden = !workspaceTags().size;
+    const tagList = $('#tag-list');
+    tagList.parentElement.hidden = !tags;
+    if (tagList.innerHTML !== tags) tagList.innerHTML = tags;
     for (const [id, destination] of [['#home-link','home'],['#tasks-link','tasks']]) {
       const link = $(id);
       if (view === destination) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
@@ -8087,7 +8709,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     else $('#diary-link').removeAttribute('aria-current');
     if (view === 'outline' && atRoot && branch !== null && branch >= positions.get(root.scratchId)) $('#scratch-link').setAttribute('aria-current','page');
     else $('#scratch-link').removeAttribute('aria-current');
-    $('#favorite-list').innerHTML = favoriteList(workspaceFavorites(), 'favorite-hint', ({id,label,trail}) =>
+    $('#favorite-list').innerHTML = favoriteList(workspaceFavorites(), '<p class="favorite-hint">Right-click a bullet to add a favorite.</p>', ({id,label,trail}) =>
       '<button class="doc-link" data-favorite="' + escape(id) + '" title="' + escape([trail,label].filter(Boolean).join(' / ')) + '"' +
       (id === current ? ' aria-current="page"' : '') + '><i class="bullet" aria-hidden="true"></i><span class="side-label">' + escape(label) + '</span></button>');
   }
@@ -8095,8 +8717,13 @@ function createEditor(scope, kind = 'main', initial = null) {
   function referenceMarkup(token, source, block) {
     if (token.type === 'wiki') return wikiMarkup(token.label, token.raw, referenceIndex().resolve(block, token.label));
     const ref = refs.occurrences(token.raw)[0];
-    return ref ? '<button class="block-reference" data-ref="' + escape(token.raw) + '" data-file="' + escape(source.id) +
-      '" title="Open referenced bullet">' + escape(ref.label) + '</button>' : escape(token.raw);
+    if (!ref) return escape(token.raw);
+    const index = referenceIndex(), target = index.resolveAnchor(block,ref,source);
+    const address = index.addresses.get(block) || block?.id || '';
+    const attrs = ' data-ref-text="' + escape(token.raw) + '" data-file="' + escape(source.id) + '" data-ref-source="' + escape(address) + '"';
+    return target ? '<button class="block-reference" data-ref="' + escape(token.raw) + '"' + attrs +
+      ' data-ref-target="' + escape(target.id) + '" title="Open referenced bullet">' + escape(ref.label) + '</button>' :
+      '<span class="unresolved-mention"' + attrs + '>' + icon('lucide-link-broken') + escape(ref.label) + ' (unavailable)</span>';
   }
 
   function blockField(file, block, inlineOnly = false) {
@@ -8279,8 +8906,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     const attrs = ' data-wiki-label="' + escape(label) + '" data-wiki-text="' + escape(raw) + '"';
     if (target) return '<button class="block-reference wiki-link"' + attrs + ' data-jump-block="' + escape(target.id) +
       '" title="Open referenced bullet">' + escape(target.label) + '</button>';
-    return '<span class="unresolved-mention"' + attrs + ' title="Unresolved block reference">' +
-      icon('lucide-link-broken') + escape(raw) + '</span>';
+    return '<span class="unresolved-mention"' + attrs + '>' +
+      icon('lucide-link-broken') + escape(raw) + ' (unavailable)</span>';
   }
 
   function visibleRows() {
@@ -8485,6 +9112,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     side.scroller.scrollTop = mainScroll;
   }
   function showPanelTab(name) {
+    if (finder && (finder.owner === editor || panelTab !== name)) closeFinder();
     panelTab = name; inspectorOpen = true; panelPinned = true;
     rememberPanel('.inspector','open'); rememberPanel('.panelTab',name,true);
     refreshInspector();
@@ -8512,7 +9140,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const outline = eligible && parsed(), node = outline && outline.tree.byLine.get(branch);
     const block = node && node.line === branch && outline.starts.get(branch);
     inspectorToggle.hidden = document.body.classList.contains('focus-mode');
-    inspector.hidden = inspectorToggle.hidden || !inspectorOpen || !panelPinned && !block;
+    inspector.hidden = (finder && finder.owner === mainEditor) || inspectorToggle.hidden || !inspectorOpen || !panelPinned && !block;
     inspector.toggleAttribute('data-editor',panelTab !== 'properties');
     divider.hidden = inspector.hidden;
     inspectorToggle.setAttribute('aria-expanded', String(!inspector.hidden));
@@ -8788,8 +9416,9 @@ function createEditor(scope, kind = 'main', initial = null) {
       }
       else if (tree.byLine.get(line) === n) html += readLine(line, lines[line].trimStart(), true, false, readOnly);
       if (!readOnly) html += takeawayToggle(block,file);
-      if (showSourcePath) html += referencePath(n);
       if (!readOnly) html += qaBadge(block,file);
+      if (showSourcePath) html += referencePath(n);
+      if (!readOnly && block) html += '<span data-summarized-by="' + escape(workspaceBlockId(block,file)) + '" hidden></span>';
       if (task) html += taskDetails(task);
     }
     return html;
@@ -8813,7 +9442,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       (draggable ? ' draggable="true"' : '') + '><i class="bullet"></i></button>';
   }
 
-  function rowHTML(n, depth) {
+  function rowHTML(n, depth, taskHeading = false) {
     const system = systemAt(n.line);
     const children = hasOutlineChildren(n, system), closed = children && isFolded(n.line);
     const starts = parsed().starts;
@@ -8822,12 +9451,12 @@ function createEditor(scope, kind = 'main', initial = null) {
         hasTaskDetails(starts.get(child.line).properties.task)) ? columnHeadings : '';
     const zoomRoot = !inset && n.line === branch;
     const title = zoomRoot && outlineLayout === 'title';
-    const fold = children && !title ? foldControl(closed) : '';
+    const fold = children && !title ? foldControl(closed, taskHeading ? 'fold-focus' : 'fold') : '';
     const label = escape(branchLabel(n));
-    const dot = title ? '' : zoomRoot ? focusDot(!system) : '<button class="marker zoom-marker" data-action="branch"' + (system ? ' title="Open ' + label + ' · Shift+click to open in the other panel"' : ' draggable="true" title="Zoom in · Shift+click to open in the other panel · Drag to move · Right-click for item actions"') + ' aria-label="Zoom into ' + label + '"><i class="bullet"></i></button>';
+    const dot = title ? '' : zoomRoot && (!system || n.parent) ? focusDot(!system) : '<button class="marker zoom-marker" data-action="branch"' + (system ? ' title="Open ' + label + ' · Shift+click to open in the other panel"' : ' draggable="true" title="Zoom in · Shift+click to open in the other panel · Drag to move · Right-click for item actions"') + ' aria-label="Zoom into ' + label + '"><i class="bullet"></i></button>';
     const row = '<div class="row ' + (zoomRoot || !n.parent || depth === 0 ? 'root' : 'branch-child') + (title ? ' zoom-root zoom-title' : zoomRoot ? ' zoom-root focus-bullet' : '') + (closed ? ' folded' : '') + ' task-' + n.state + '" style="--depth:' + depth + '" data-row="' + n.line + '"' + (zoomRoot ? ' tabindex="-1" aria-current="location"' : '') + (system ? ' data-system="' + system.kind + '"' : '') + '>' + fold + dot + (n.task ? checkButton(n) : '') +
       '<div class="row-inner">' + rowContents(n) + taskCompletion(parsed(),n.line,!closed,branch ?? 0) + '</div>' + headings + '</div>';
-    if (filterView) return row;
+    if (filterView || taskHeading) return row;
     return row + (system?.kind === 'tasks' && !closed ? '<section class="inline-tasks" aria-label="Workspace tasks">' + taskPage(true) + '</section>' : '') +
       (system?.kind === 'favorites' && !closed ? '<section class="favorite-directory" aria-label="Favorite nodes"></section>' : '') +
       (system?.kind === 'questions' && !closed ? '<section class="qa-directory" data-live-group="questions" aria-label="Questions and their answers"></section>' : '') +
@@ -9116,6 +9745,8 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function render(spot, navigating = false) {
+    page.classList.toggle('workspace-reading', Boolean(reading || recovery));
+    if (navigating && (!panel || finder?.owner === editor)) closeFinder();
     itemActions.close();
     caretMenu.close();
     scheduleDateRefresh();
@@ -9195,8 +9826,11 @@ function createEditor(scope, kind = 'main', initial = null) {
         const recent = state.docs.filter(file => visits[file.id]).sort((a,b) => visits[b.id] - visits[a.id])[0];
         if (recent) preview = writingPreview(root,outline,{branch:root.sections.get(recent.id)});
       }
+      const first = state.docs[0];
+      const firstBlock = state.docs.length === 1 && !first.heading && first.blocks.length === 1 &&
+        first.blocks[0].type === 'text' && !first.blocks[0].text && !first.blocks[0].properties.task ? first.id : null;
       page.innerHTML = renderHome({docs:state.docs, branches, visits, tasks, activity:workspaceSnapshot().activity,
-        preview, hint:showWritingHint, activityOpen, escape, checkButton, now});
+        preview, hint:showWritingHint, activityOpen, escape, checkButton, firstBlock, now});
     } else if (view === 'tasks') page.innerHTML = taskPage();
     else if (view === 'tag') page.innerHTML = tagPage(tagged);
     else {
@@ -9218,6 +9852,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     stats(); saveLabel();
     refreshBacklinks();
     highlightFilter(page,parsed(),filterView,kind);
+    if (finder?.owner === editor) finder.refresh?.();
     if (spot?.table && restoreTableCell(spot)) return;
     if (tagged) {
       const row = page.querySelector('[data-tag-source="' + tagged + '"]');
@@ -10057,7 +10692,8 @@ function createEditor(scope, kind = 'main', initial = null) {
       if (e.shiftKey) backlinks(line);
       else {
         const reference = refs.occurrences(field.value).find(ref => ref.start <= field.selectionStart && ref.end >= field.selectionStart);
-        if (reference) followRef(field.value.slice(reference.start, reference.end));
+        const block = parsed().starts.get(line);
+        if (reference) followRef(field.value.slice(reference.start, reference.end),sourceAt(doc(),line).section,block);
       }
     } else if (!mod && !e.altKey && !e.shiftKey && ['ArrowDown','ArrowUp'].includes(key) && field.selectionStart === field.selectionEnd) {
       const up = key === 'ArrowUp';
@@ -10396,8 +11032,8 @@ function createEditor(scope, kind = 'main', initial = null) {
         if (heading?.type === 'table') {
           const data = tableData(heading.text,heading);
           data.rows[0][0] = name;
-          doc().heading = {...heading,text:tableText(data)};
-        } else if (heading) doc().heading = {...heading,text:name};
+          doc().heading = dateBlock({...heading,text:tableText(data)},heading);
+        } else if (heading) doc().heading = dateBlock({...heading,text:name},heading);
         rootCache = null; history.delete(ROOT);
         closeDialog(); queueSave(); render();
       } else {
@@ -10578,15 +11214,11 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function taskPage(inline = false) {
-    const root = rootDoc();
     let heading = '';
     if (!inline) {
-      const label = systemLabel(root.systems.get(root.tasksId), true);
-      heading = outlineLayout !== 'title' ? '<div class="outline tasks-heading"><div class="outline-context zoom-root focus-bullet' +
-        (focusFolded ? ' folded' : '') + '" style="--depth:0" data-system="tasks">' +
-        foldControl(focusFolded,'fold-focus') + focusDot() + '<div class="row-inner">' + label + '</div></div>' :
-        '<div class="tasks-heading">' + label;
-      heading += button('new-task', 'New task', 'plus', 'quiet primary') + '</div>';
+      const node = parsed(rootDoc()).tree.byLine.get(branch);
+      heading = '<div class="outline tasks-heading">' + rowHTML(node,0,true) +
+        button('new-task', 'New task', 'plus', 'quiet primary') + '</div>';
     }
     return heading + (!inline && focusFolded ? '' : '<div class="outline task-results">' + taskResults() + '</div>');
   }
@@ -10708,24 +11340,17 @@ function createEditor(scope, kind = 'main', initial = null) {
     return '../'.repeat(from.length) + to.map(part => encodeURIComponent(part).replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16))).join('/');
   }
 
-  function referenceTarget(raw, source) {
-    const ref = refs.occurrences(raw)[0], target = ref && source && referenceFile(source, ref.destination);
-    const root = rootDoc();
-    const matches = target && parsed(root).tree.nodes.filter(n => n.id === ref.id && sourceAt(root,n.line).section === target);
-    return matches?.length === 1 ? matches[0] : null;
-  }
-
   function openReferencedBlock(id, showSources = false) {
     if (inset) return inset.parent.openReferencedBlock(id,showSources);
     if (showSources) openReferenceTargets.add(id);
     openDoc(ROOT, undefined, {blockId:id, zoom:true, fromTag:activeTag});
   }
 
-  function followRef(raw, source = doc(), openTarget) {
-    const node = referenceTarget(raw,source);
-    if (node) {
-      if (openTarget) return openTarget(parsed(rootDoc()).starts.get(node.line).id,activeTag);
-      const location = sourceAt(rootDoc(), node.line);
+  function followRef(raw, source, block, openTarget) {
+    const ref = refs.occurrences(raw)[0], target = ref && referenceIndex().resolveAnchor(block,ref,source);
+    if (target) {
+      if (openTarget) return openTarget(target.id,activeTag);
+      const location = sourceAt(rootDoc(), target.line);
       openDoc(location.file.id, location.line, { fromTag:activeTag });
     }
     else notify('The reference target is missing or ambiguous in this workspace.');
@@ -10734,19 +11359,13 @@ function createEditor(scope, kind = 'main', initial = null) {
   function renameReferences(oldName, nextName) {
     if (oldName === nextName) return;
     for (const file of state.docs) {
-      const { lines, tree } = parsed(file);
-      const next = lines.map((text, line) => {
-        if (tree.fenceByLine.has(line)) return text;
-        for (const ref of refs.occurrences(text).reverse()) {
-          const target = ref.destination && referenceFile(file, ref.destination);
-          if (target && (target === doc() || file === doc())) {
-            const path = relativeDestination(file === doc() ? nextName : linkName(file), target === doc() ? nextName : linkName(target));
-            text = text.slice(0, ref.start) + refs.reference(ref.label, ref.id, path) + text.slice(ref.end);
-          }
+      const blocks = file.blocks.map(block => rewriteOutlinePaths(block,ref => {
+        const target = ref.destination && referenceFile(file,ref.destination);
+        if (target && (target === doc() || file === doc())) {
+          return relativeDestination(file === doc() ? nextName : linkName(file),target === doc() ? nextName : linkName(target));
         }
-        return text;
-      });
-      change(file, next);
+      }));
+      if (blocks.some((block,i) => block !== file.blocks[i])) storeBlocks(file,blocks);
     }
   }
 
@@ -10788,8 +11407,83 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function backlinks(line) {
     const id = workspaceBlockId(parsed().starts.get(line));
-    if (!referenceIndex().incoming.get(id)?.size) { closeDialog(); notify('No bullets mention this item.'); return; }
-    openReferencedBlock(id,true);
+    showDialog('Backlinks','<div class="backlink-list" aria-live="polite"></div>');
+    const list = dialog.querySelector('.backlink-list');
+    list.dataset.target = id;
+    updateList();
+    syncWorkspace();
+  }
+
+  function updateList() {
+    page.classList.toggle('workspace-reading', Boolean(reading || recovery));
+    if (recovery) {
+      openReferenceTargets.clear();
+      page.querySelectorAll('.reference-inset,.reference-count').forEach(el => el.remove());
+    }
+    const list = dialog?.querySelector('.backlink-list');
+    if (!list) return;
+    if (!dialog.open) { list.remove(); return; }
+    const id = list.dataset.target;
+    const data = recovery ? partial : {root:rootDoc(),index:referenceIndex()};
+    const entries = data ? backlinkView.entries(data,id) : [];
+    const title = data?.index.targets.get(id)?.label;
+    const key = JSON.stringify([title,entries,recovery,!!reading,list.dataset.gone,dirty]);
+    if (list.renderKey === key) return;
+    list.renderKey = key;
+    const focused = list.contains(activeElement()) ? activeElement().dataset.key : null;
+    list.replaceChildren();
+    function note(text) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      list.append(p);
+    }
+    function action(text,run,key = text) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'option'; b.dataset.key = key;
+      b.textContent = text; b.onclick = run; list.append(b);
+      if (focused === key) b.focus({preventScroll:true});
+      return b;
+    }
+    if (title) note(title);
+    if (reading) note('Checking backlinks\u2026');
+    if (recovery) {
+      note({lost:'Workspace folder access was lost',partial:'This list is incomplete.',error:'Backlinks couldn\u2019t load'}[recovery]);
+      if (dirty) note('Unsaved edits are kept in this tab. Saving is paused.');
+      action(recovery === 'lost' ? 'Reopen workspace folder' : 'Retry',async () => {
+        if (recovery === 'lost') {
+          try {
+            if (await store.root.requestPermission({mode:'readwrite'}) !== 'granted') return;
+          } catch { return; }
+        }
+        await syncWorkspace();
+      });
+    } else if (list.dataset.gone) {
+      note('The referring item or its link is gone.');
+      action('Refresh list',() => { delete list.dataset.gone; syncWorkspace(); });
+    } else if (!reading && !entries.length) {
+      note(title ? 'No backlinks yet.' : 'This item is no longer in the workspace.');
+      if (title) note('From another item, select this target from the [[ suggestions or type a complete [[\u2026]] link that resolves to it.');
+    }
+    for (const entry of entries) {
+      const button = action(entry.text,async () => {
+        await syncWorkspace();
+        if (!dialog.open || !list.isConnected || recovery && !partial) return;
+        const current = partial || {root:rootDoc(),index:referenceIndex()};
+        const source = current.root.origins.get(entry.address);
+        if (source?.file.id !== entry.file || !current.index.backlinks.get(id)?.has(entry.address)) {
+          list.dataset.gone = '1'; updateList(); return;
+        }
+        if (partial && rootDoc().origins.get(entry.address)?.item.text !== source.item.text) {
+          notify('Retry loading the complete workspace to open this updated item.'); return;
+        }
+        openDoc(ROOT,undefined,{blockId:entry.address,within:rootDoc().sections.get(entry.file),cursor:{col:0}});
+      },entry.address);
+      button.innerHTML = '<span class="backlink-text">' + escape(entry.text) +
+        '</span><span class="reference-path">' + icon('folder') +
+        entry.path.map(label => '<span>' + escape(label) + '</span>').join(' <span aria-hidden="true">›</span> ') +
+        '</span>';
+    }
+    if (focused && !list.contains(activeElement())) (list.querySelector('button') || dialog.querySelector('button')).focus();
   }
 
   function referenceCaption(item) {
@@ -10861,7 +11555,17 @@ function createEditor(scope, kind = 'main', initial = null) {
           link.outerHTML = wikiMarkup(link.dataset.wikiLabel, link.dataset.wikiText, target);
         }
       }
-      const sources = index.incoming.get(id) || new Set();
+      for (const link of row.querySelectorAll('[data-ref-text]')) {
+        if (link.closest('markdown-field')) continue;
+        const source = rootDoc().origins.get(link.dataset.refSource);
+        if (!source) continue;
+        const ref = refs.occurrences(link.dataset.refText)[0];
+        const target = ref && index.resolveAnchor(source.item,ref,source.file);
+        if (link.dataset.refTarget !== target?.id) {
+          link.outerHTML = referenceMarkup({raw:link.dataset.refText},source.file,source.item);
+        }
+      }
+      const sources = !recovery && index.incoming.get(id) || new Set();
       let group = row.nextElementSibling;
       if (!group?.classList.contains('reference-inset')) group = null;
       if (group && group.dataset.target !== id) { group.remove(); group = null; }
@@ -10981,6 +11685,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       choices.push('duplicate');
     }
     if (branchItem || block.type === 'blank') choices.push(...qaChoices(block,file),...takeawayChoices(block));
+    else choices.push('setTakeaway');
     if (branchItem && block.text.trim()) choices.push('findBacklinks');
     if (branchItem && block.properties.task && block.text.trim()) choices.push('taskHelp');
     return choices;
@@ -11018,6 +11723,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   function runTakeawayCommand(command,file,block,spot) {
     if (!takeawayChoices(block).includes(command)) return;
     const fileId = file.id, blockId = block.id, address = workspaceBlockId(block,file);
+    if (command === 'setTakeaway') return pickTakeawaySource(address,spot);
     if (command === 'answerTakeaway') return pickTakeawayAnswer(block,address,spot);
     function apply(valueFor) {
       const current = fileById(fileId), item = current && parsed(current).starts.get(parsed(current).positions.get(blockId));
@@ -11052,8 +11758,13 @@ function createEditor(scope, kind = 'main', initial = null) {
     const query = $('#query'), results = $('#results');
     function showChoices() {
       const terms = query.value.toLowerCase().trim().split(/\s+/);
-      const root = rootDoc(), choices = [...referenceIndex().targets.values()].filter(item =>
+      const root = rootDoc(), index = referenceIndex(), choices = [...index.targets.values()].filter(item =>
         item.id !== address && !root.systems.has(item.id) && terms.every(word => (item.label + ' ' + item.trail).toLowerCase().includes(word)));
+      for (const id of original) {
+        const label = 'Supporting note unavailable';
+        if ((!index.targets.has(id) || root.systems.has(id) || id === address) &&
+            terms.every(word => label.toLowerCase().includes(word))) choices.push({id,label});
+      }
       choices.sort((a,b) => Number(original.has(b.id)) - Number(original.has(a.id)));
       results.innerHTML = choices.map(item => '<button type="button" class="result source-choice" data-source-choice="' +
         escape(item.id) + '" aria-pressed="' + selected.has(item.id) + '">' + icon(selected.has(item.id) ? 'checkSquare' : 'lucide-square') +
@@ -11133,24 +11844,156 @@ function createEditor(scope, kind = 'main', initial = null) {
     };
   }
 
+  function pickTakeawaySource(address,spot) {
+    closeFinder();
+    closeDialog();
+    const scrollTop = scroller.scrollTop, trigger = activeElement();
+    async function choices() {
+      await syncWorkspace();
+      if (recovery) throw new Error('Workspace unavailable');
+      const root = rootDoc();
+      return [...referenceIndex().targets.values()].filter(item => item.id !== address && !root.systems.has(item.id));
+    }
+    async function assign(id) {
+      if (recovery && store.root?.requestPermission) await store.root.requestPermission({mode:'readwrite'});
+      await syncWorkspace();
+      if (recovery) throw new Error('Restore workspace access and retry.');
+      const root = rootDoc(), source = root.origins.get(address);
+      if (!source || root.systems.has(address)) throw new Error('The initiating block is unavailable.');
+      if (address === id || !referenceIndex().targets.has(id) || root.systems.has(id)) {
+        throw new Error('That block is unavailable. Choose another block.');
+      }
+      const local = source.block && source.file === doc(), file = local ? source.file : root;
+      const block = local ? source.block : source.item, sources = takeawaySources(block) || [];
+      const added = !sources.includes(id);
+      if (added) {
+        const bullet = block.type === 'blank' ? {...block,type:'text',format:{...block.format,bullet:'- '}} : block;
+        const updated = setBlockProperty(bullet,'takeaway',[...sources,id]);
+        if (!storeBlocks(file,file.blocks.map(b => b === block ? updated : b),spot)) throw new Error('Reopen this block and retry.');
+        render();
+      }
+      await save();
+      if (storageFailed || recovery || dirty) {
+        // The workspace keeps failed writes in memory for retry. Remove this
+        // attempt so choosing a different block cannot later save both pairs.
+        const current = rootDoc(), origin = current.origins.get(address);
+        const links = takeawaySources(origin?.item);
+        if (added && links?.includes(id)) {
+          const remaining = links.filter(target => target !== id);
+          const previous = takeawaySources(block);
+          const restored = setBlockProperty(origin.item,'takeaway',remaining.length || previous ? remaining : null);
+          storeBlocks(current,current.blocks.map(item => item === origin.item ? restored : item),spot);
+        }
+        throw new Error('Restore workspace access and retry.');
+      }
+      if (!takeawaySources(rootDoc().origins.get(address)?.item)?.includes(id) || !referenceIndex().targets.has(id)) {
+        throw new Error('The outline changed. Check the blocks and retry.');
+      }
+    }
+    const picker = openTakeawayPicker(document.getElementById('note-finder'),{
+      choices,save:assign,close(success) {
+        closeFinder(true);
+        if (success === true) notify('Takeaway saved.');
+      }
+    });
+    finder = Object.assign(picker,{owner:editor,trigger,scrollTop,restore:() => {
+      const row = finderRow(address) || page.querySelector('[data-row="' + spot?.line + '"]');
+      if (trigger?.isConnected && page.contains(trigger) && trigger.getClientRects().length) trigger.focus({preventScroll:true});
+      else focusRow(row);
+    }});
+    mainEditor.refreshInspector();
+  }
+
+  function closeFinder(restoreFocus = false) {
+    if (!finder) return;
+    const {trigger,scrollTop,owner,restore} = finder;
+    finder.dispose();
+    finder = null;
+    mainEditor.refreshInspector();
+    if (restoreFocus) {
+      owner.scroller.scrollTop = scrollTop;
+      if (restore) return restore();
+      const destination = trigger && trigger !== document.body && trigger.isConnected && trigger.getClientRects().length ? trigger : owner.page;
+      destination.focus({preventScroll:true});
+    }
+  }
+
+  function finderRow(id) {
+    const root = rootDoc(), origin = root.origins.get(id);
+    if (!origin) return;
+    if (view === 'outline' && (atRoot || origin.file === doc())) {
+      const line = parsed().positions.get(atRoot ? id : origin.block?.id);
+      const row = line !== undefined && page.querySelector('.outline > [data-row="' + line + '"]');
+      if (row) return row;
+    }
+    const key = CSS.escape(id);
+    return [...page.querySelectorAll('[data-task-source="' + key + '"],li[data-block="' + key + '"] > .row,[data-tag-source="' + key + '"]')]
+      .find(el => el.getClientRects().length);
+  }
+
+  function beginFinder(target,notes,mode,apply,query) {
+    closeFinder();
+    closeDialog();
+    const trigger = activeElement(), scrollTop = scroller.scrollTop;
+    function inspect(note) {
+      const root = rootDoc(), index = referenceIndex();
+      const source = root.origins.get(note.id)?.item, subject = root.origins.get(target.id)?.item;
+      const ref = index.targets.get(note.id);
+      if (!source || !subject || !ref) return;
+      const details = {text:source.text,trail:ref.trail};
+      if (mode === 'backlinks') {
+        if (index.incoming.get(target.id)?.has(note.id)) details.status = 'Already links to this bullet';
+        else details.action = 'Create backlink';
+      } else if (mode === 'answers') {
+        const linked = answerTarget(source);
+        if (linked) details.status = linked === target.id ? 'Linked answer' : 'Linked to another question';
+        else details.action = 'Link as answer';
+      } else {
+        const outline = parsed(root);
+        const parent = outline.tree.byLine.get(outline.positions.get(target.id));
+        if (parent && hasSourceStep(outline,index,parent,note.id)) details.status = 'Already used in a subtask';
+        else if (['todo','progress'].includes(subject.properties.task?.state)) details.action = 'Draft next step';
+      }
+      return details;
+    }
+    finder = openNoteFinder(document.getElementById('note-finder'),target,notes,mode,{
+      scroller,locate:finderRow,inspect,answers:() => workspaceQuestions().get(target.id)?.answers || [],apply,close:() => closeFinder(true)
+    },query);
+    Object.assign(finder,{owner:editor,trigger,scrollTop});
+    mainEditor.refreshInspector();
+  }
+
   function findTaskHelp(address) {
+    if (inset) { closeDialog(); return inset.parent.findTaskHelp(address); }
     const root = rootDoc(), outline = parsed(root), index = referenceIndex();
     const task = root.origins.get(address)?.item;
     if (!task?.properties.task || !index.targets.has(address) || !task.text.trim()) return notify('Choose a task with a title.');
     const notes = noteCandidates(root,outline,index,address,'task');
-    openNoteFinder(dialog,showDialog,task,notes,'task',note => {
-      draftTaskStep(task,root.origins.get(note.id).item,index.targets.get(note.id));
+    beginFinder(task,notes,'task',(note,preview) => {
+      draftTaskStep(task,root.origins.get(note.id).item,index.targets.get(note.id),preview);
     },taskQuery(outline,index,task));
   }
 
-  function draftTaskStep(task,source,reference) {
-    showDialog('Draft next step','<p>For ' + escape(inspectorLabel(task)) + '</p>' +
-      '<form id="step-form"><label>Next step<input class="field" name="step" required></label>' +
-      '<p>Source · ' + escape(reference.trail) + '</p><p class="step-source"></p>' +
-      '<div class="dialog-actions"><button type="button" data-action="close-dialog">Cancel</button>' +
-      '<button class="primary" type="submit">Add subtask</button></div></form>');
-    const form = $('#step-form'), field = form.elements.step;
-    form.querySelector('.step-source').textContent = source.text;
+  function draftTaskStep(task,source,reference,preview) {
+    const actions = preview.querySelector('.finder-actions');
+    actions.hidden = true;
+    const form = document.createElement('form');
+    form.id = 'step-form';
+    form.innerHTML = '<label>Next step<input class="field" name="step" required></label>' +
+      '<div class="finder-actions"><button class="primary" type="submit">Add subtask</button>' +
+      '<button type="button" class="quiet" data-cancel-step>Cancel</button></div>';
+    preview.append(form);
+    const field = form.elements.step;
+    function cancel() {
+      form.remove();
+      actions.hidden = false;
+      actions.querySelector('button')?.focus({preventScroll:true});
+    }
+    form.querySelector('[data-cancel-step]').onclick = cancel;
+    form.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
+      else if ((e.ctrlKey || e.metaKey) && ['a','y','z'].includes(e.key.toLowerCase())) e.stopPropagation();
+    };
     field.value = reference.label;
     field.select();
     form.onsubmit = event => {
@@ -11165,10 +12008,10 @@ function createEditor(scope, kind = 'main', initial = null) {
           currentSource?.text !== source.text || currentSource.type !== source.type || isQuestion(currentSource) ||
           (currentSource.properties.task && currentSource.properties.task.state !== 'done') ||
           (ref.line >= parent.line && ref.line <= parent.end)) {
-        closeDialog(); return notify('The task or source has changed. Run the search again.');
+        cancel(); return notify('The task or source has changed. Run the search again.');
       }
       if (hasSourceStep(outline,index,parent,source.id)) {
-        closeDialog(); return notify('A subtask already uses this source.');
+        cancel(); return notify('A subtask already uses this source.');
       }
       const file = origin.block && doc() === origin.file && view === 'outline' ? doc() : root;
       const projection = parsed(file), id = file === root ? task.id : origin.block.id;
@@ -11187,7 +12030,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const blocks = file.blocks.slice();
       blocks.splice(after ? blocks.indexOf(after) : blocks.length,0,updated);
       const visibleBranch = view === 'outline' && parsed().starts.get(branch)?.id;
-      closeDialog();
+      cancel();
       if (storeBlocks(file,blocks,caret())) {
         if (visibleBranch) branch = parsed().positions.get(visibleBranch) ?? null;
         render();
@@ -11197,25 +12040,29 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function findNoteLinks(address,mode) {
+    if (inset) { closeDialog(); return inset.parent.findNoteLinks(address,mode); }
     const root = rootDoc(), target = root.origins.get(address)?.item;
     const backlinks = mode === 'backlinks';
     if (!target || root.systems.has(address) || !referenceIndex().targets.has(address) ||
         (!backlinks && !isQuestion(target))) return notify('This bullet has changed.');
     const candidates = noteCandidates(root,parsed(root),referenceIndex(),address,mode);
-    openNoteFinder(dialog,showDialog,target,candidates,mode,note => {
+    beginFinder(target,candidates,mode,note => {
       const current = rootDoc(), origin = current.origins.get(note.id), index = referenceIndex();
       const currentTarget = current.origins.get(address)?.item;
-      closeDialog();
       if (!currentTarget || currentTarget.text !== target.text || currentTarget.type !== target.type || current.systems.has(address) ||
           !index.targets.has(address) || !index.targets.has(note.id) || current.systems.has(note.id) || note.id === address ||
           !['text','quote'].includes(origin?.item.type) || origin.item.text !== root.origins.get(note.id).item.text ||
           (!backlinks && (!isQuestion(currentTarget) || isQuestion(origin.item) || answerTarget(origin.item)))) {
         return notify('A bullet has changed. Run the search again.');
       }
-      if (backlinks && index.incoming.get(address)?.has(note.id)) return notify('This note already links to the bullet.');
+      if (backlinks) {
+        if (index.incoming.get(address)?.has(note.id)) return notify('This note already links to the bullet.');
+        const targetNode = parsed(current).tree.byLine.get(index.targets.get(address).line);
+        if (isDescendantLine(index.targets.get(note.id).line,targetNode)) return notify('This note moved under the bullet. Run the search again.');
+      }
       const file = view === 'outline' && origin.block && origin.file === doc() ? doc() : current;
       const block = file === current ? origin.item : origin.block;
-      const next = backlinks ? appendBacklink(block,index.targets.get(address),index) : setBlockProperty(block,'answerTo',address);
+      const next = backlinks ? createBacklink(block,index.targets.get(address),index) : setBlockProperty(block,'answerTo',address);
       if (!next) return notify('The reference would be inside a Markdown block. Add it in the source note.');
       const destination = file !== doc() && view === 'outline' && (workspaceBlockId(parsed().starts.get(branch)) || current.sections.get(doc().id));
       if (!storeBlocks(file,file.blocks.map(item => item === block ? next : item),caret())) return;
@@ -11453,6 +12300,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const code = block.type === 'code';
       const caption = (code ? 'Code' : 'Block') + ' · ' + (block.text.trim().split('\n',1)[0] || inspectorLabel(block));
       html += '<section class="item-block-actions" data-menu-block="' + escape(block.id) + '"><h3>' + escape(caption) + '</h3>' +
+        (pos !== line ? button('setTakeaway',takeawayCommands.setTakeaway[0],'lightbulb') : '') +
         (code ? button('continue-code','Continue outline') + button('code-language','Change language') : '') +
         (pos !== line ? button('properties','Block properties…') : '') +
         (code ? button('remove-code','Remove code block') : '') + '</section>';
@@ -11488,7 +12336,9 @@ function createEditor(scope, kind = 'main', initial = null) {
         return button(key,label,'lucide-' + glyph);
       });
       groups.push(['qa','Questions & answers',systemIcons.questions,commands.join('') + button('questions','Open Questions & answers',systemIcons.questions)]);
-      const takeaways = takeawayChoices(block).map(key => {
+    }
+    if (sideId && !rootDoc().systems.has(sideId)) {
+      const takeaways = (shareable && !attachment ? takeawayChoices(block) : ['setTakeaway']).map(key => {
         const [label,glyph] = takeawayCommands[key];
         return button(key,label,'lucide-' + glyph);
       });
@@ -11504,7 +12354,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         button('up','Move branch up','lucide-arrow-up') + button('down','Move branch down','lucide-arrow-down') + button('duplicate','Duplicate branch','lucide-copy')]);
     }
     const content = (['text','quote'].includes(block.type) ? button('attach-file','Attach file…','paperclip') : '') +
-      (editable && !task ? button('link','Insert item reference…','link') + button('backlinks','Show referring bullets','tree') : '') +
+      (editable && !task ? button('link','Insert item reference…','link') + button('backlinks','Show referring bullets','tree') : '') + button('wiki-backlinks','Backlinks','tree') +
       (shareable && !rootDoc().systems.has(sideId) && ['text','quote'].includes(block.type) && block.text.trim() ?
         '<button class="option" data-action="findBacklinks" data-block="' + escape(sideId) + '">' + icon('link') + 'Find possible backlinks</button>' : '') +
       (block.type !== 'table' ? button('make-table','Turn into table','grid') : '') +
@@ -11525,9 +12375,9 @@ function createEditor(scope, kind = 'main', initial = null) {
       control.dataset.block = block.id;
       control.dataset.file = file.id;
     }
-    for (const control of menu.querySelectorAll(':is([data-item-panel="qa"],[data-item-panel="takeaways"]) [data-action]')) {
+    for (const control of menu.querySelectorAll(':is([data-item-panel="qa"],[data-item-panel="takeaways"]) [data-action], [data-action="setTakeaway"]')) {
       control.dataset.file = file.id;
-      control.dataset.block = block.id;
+      control.dataset.block = control.closest('[data-menu-block]').dataset.menuBlock;
     }
     if (task) for (const control of menu.querySelectorAll('[data-action]')) control.dataset.taskItem = task;
   }
@@ -11655,17 +12505,28 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   async function chooseWorkspace() {
     try {
-      const names = await store.list();
+      let names = [], listError = '';
+      try { names = await store.list(); }
+      catch (error) { listError = storageError(error); }
       showDialog('Workspaces', '<p>Current folder <code></code></p><div id="workspace-list"></div>' +
         '<form id="workspace-form"><label>New workspace name<input class="field" name="name" required maxlength="180"></label>' +
         '<label>Import a saved copy (optional)<input class="field" type="file" name="copy" accept=".json,.html,.htm"></label>' +
         '<button class="primary">Create workspace</button><p role="alert"></p></form>' +
         '<button id="change-folder" class="option">Choose another workspaces folder…</button>');
       $('#dialog-body code').textContent = disk.folder;
+      if (listError) $('#workspace-form [role="alert"]').textContent = listError;
+      let switching = false;
       async function open(name) {
-        await save();
-        if (dirty || storageFailed) throw new Error('Save the current workspace before switching.');
-        profile.switchWorkspace(name);
+        if (switching) return;
+        switching = true;
+        try {
+          await save();
+          if (dirty || storageFailed) throw new Error('Save the current workspace before switching.');
+          profile.switchWorkspace(name);
+        } catch (error) {
+          switching = false;
+          throw error;
+        }
       }
       const changeFolder = $('#change-folder');
       if (disk.browserCopy) {
@@ -11794,16 +12655,12 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (originals.some(source => source.linkName !== linkName(source.entry))) {
       for (const source of originals) {
         function remapPaths(block) {
-          if (!['text','quote','table'].includes(block.type)) return block;
-          let text = block.text;
-          for (const ref of refs.occurrences(text).reverse()) {
-            const target = ref.destination && referenceFile(source, ref.destination, originals);
+          return rewriteOutlinePaths(block,ref => {
+            const target = ref.destination && referenceFile(source,ref.destination,originals);
             if (target && (source.linkName !== linkName(source.entry) || target.linkName !== linkName(target.entry))) {
-              const path = relativeDestination(linkName(source.entry), linkName(target.entry));
-              text = text.slice(0, ref.start) + refs.reference(ref.label, ref.id, path) + text.slice(ref.end);
+              return relativeDestination(linkName(source.entry),linkName(target.entry));
             }
-          }
-          return text === block.text ? block : {...block, text};
+          });
         }
         source.entry.blocks = source.entry.blocks.map(remapPaths);
         if (source.entry.heading) source.entry.heading = remapPaths(source.entry.heading);
@@ -11952,14 +12809,19 @@ function createEditor(scope, kind = 'main', initial = null) {
       const cursor = writingLocation?.block === blockId ? writingLocation.cursor : null;
       return destination().openDoc(ROOT,undefined,{blockId,within,cursor:cursor || {col:0}});
     }
+    if (el.dataset.firstBlock) return destination().openDoc(el.dataset.firstBlock,0);
     if (jumpBlock) return openBlock(jumpBlock, el.matches('.block-reference,.ancestor-bullet,.ancestor-choice,.note-parent button') ? activeTag : null);
     if (favorite) return openBlock(favorite);
     if (docId) return openLocation(fileById(docId),undefined,el.closest('.tagged-item') ? activeTag : null);
     if (tag) return destination().openTag(tag);
-    if (ref) return followRef(ref, fileById(el.dataset.file), openBlock);
+    if (ref) {
+      const source = rootDoc().origins.get(el.dataset.refSource);
+      return followRef(ref,source?.file || fileById(el.dataset.file),source?.item,openBlock);
+    }
     if (searchBlock) {
       const root = rootDoc();
       if (!root.origins.has(searchBlock)) return notify('This item is no longer in the workspace.');
+      if (el.closest('.finder-preview')) closeFinder();
       if (root.systems.get(searchBlock)?.kind === 'diary') ensureDay(dayKey(new Date()));
       return openBlock(searchBlock);
     }
@@ -12091,6 +12953,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         return mainEditor.openSide(el.dataset.block);
       case 'inspector': {
         inspectorOpen = inspector.hidden;
+        closeFinder();
         panelPinned = inspectorOpen;
         rememberPanel('.inspector',inspectorOpen ? 'open' : 'closed');
         refreshInspector();
@@ -12152,7 +13015,8 @@ function createEditor(scope, kind = 'main', initial = null) {
         closeDialog(); return toggleTask(doc(), line, action === 'cycle' ? { cycle:true } : { checkbox:true });
       case 'plan': return planTask(line);
       case 'link': return insertReference(line);
-      case 'backlinks': return backlinks(line);
+      case 'wiki-backlinks': return backlinks(line);
+      case 'backlinks': return recovery ? backlinks(line) : openReferencedBlock(workspaceBlockId(parsed().starts.get(line)),true);
       case 'code': return addCode(line);
       case 'remove': case 'nest': case 'unnest': case 'duplicate': case 'up': case 'down': {
         const transforms = { remove:'delete', nest:'indent', unnest:'outdent', duplicate:'duplicate', up:'moveUp', down:'moveDown' };
@@ -12166,6 +13030,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const target = e.target.closest('.favorite-directory .row[data-jump-block]') || e.target.closest('a,button,[data-action]');
     if ($('#export-menu')?.hidden === false && target?.dataset.action !== 'export-menu') toggleExport(false);
     if (!target) return;
+    if (!e.shiftKey && target.matches('.zoom-root[data-system] > .zoom-marker[data-action="branch"]')) return;
     if (target.matches('a')) { if (drawerOpen) closeDrawer(); return; }
     if (target.dataset.references) return fadeView(() => {
       const id = target.dataset.references;
@@ -12177,7 +13042,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       if (drawerOpen && target.dataset.action !== 'sidebar') closeDrawer();
       handleItemClick(target,e.button === 0 && e.shiftKey);
     };
-    if (viewActions.has(target.dataset.action) || target.matches('[data-jump-block],[data-favorite],[data-doc],[data-tag],[data-ref],[data-hit],[data-search-block],[data-resume-writing],[data-resume-focus]')) {
+    if (viewActions.has(target.dataset.action) || target.matches('[data-jump-block],[data-favorite],[data-doc],[data-tag],[data-ref],[data-hit],[data-search-block],[data-resume-writing],[data-resume-focus],[data-first-block]')) {
       fadeView(activate);
     } else activate();
   });
@@ -12211,7 +13076,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     const links = e.target.closest('[data-takeaway-links]');
     if (links) {
       const id = links.dataset.takeawayLinks;
-      if (!workspaceTakeaways().get(id)?.sources.length) {
+      const item = workspaceTakeaways().get(id);
+      if (!item?.sources.length && !item?.unavailable.length) {
         const line = Number(links.closest('[data-row]').dataset.row);
         return runTakeawayCommand('linkSources',doc(),parsed().starts.get(line),caret());
       }
@@ -12266,6 +13132,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (e.key === 'Escape') {
       if ($('#export-menu')?.hidden === false) { toggleExport(false); $('[data-action="export-menu"]').focus(); return; }
       if (drawerOpen) { fadeView(closeDrawer); return; }
+      if (finder) { e.preventDefault(); closeFinder(true); return; }
       if (page.contains(e.target)) {
         e.preventDefault();
         closeReferencePicker();
@@ -12356,6 +13223,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (swap) swap.disabled = !enabled || (view !== 'outline' && view !== 'tasks');
   }
   function revisit(entry) {
+    closeFinder();
     closeDialog();
     closeDrawer();
     if (!$('#export-menu').hidden) toggleExport(false);
@@ -12368,7 +13236,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (!page.contains(activeElement())) page.focus({preventScroll:true});
   }
   const editor = {refresh, saved, open:openBranch, openSide:openSideOutline, sideOutline, swap:swapOutlines, setSwapEnabled,
-    target:mainOutlineTarget, scroller, openDoc, openReferencedBlock, openTag, workspaceTasks, revisit,
+    updateList, target:mainOutlineTarget, page, scroller, openDoc, openReferencedBlock, openTag, workspaceTasks, revisit, findTaskHelp, findNoteLinks, refreshInspector,
     dispose() { resetPaneDrag(); itemActions.close(); caretMenu.close(); lifetime.abort(); editors.delete(editor); clearTimeout(midnightTimer); },
     refreshVisits() { if (view === 'home') render(); }};
   editors.add(editor);
@@ -12444,19 +13312,42 @@ window.addEventListener('storage', e => {
     try { readWritingLocation(); mainEditor.refreshVisits(); } catch { /* Ignore incomplete preferences. */ }
   }
 });
-async function syncWorkspace() {
-  if (dirty) { save(); return; }
-  if (diskSaving) return;
+function syncWorkspace() {
+  if (reading) return reading;
+  if (diskSaving) return diskSaving.then(syncWorkspace);
+  clearTimeout(timer);
+  reading = readWorkspace().finally(() => {
+    reading = null;
+    updateLists();
+    if (dirty && !recovery) scheduleSave();
+    saveLabel();
+  });
+  updateLists();
+  return reading;
+}
+async function readWorkspace() {
   const revision = disk.revision;
   try {
-    const result = await store.read(disk.name);
-    if (dirty || diskSaving || revision !== disk.revision || result.revision === revision) return;
+    const result = await store.read(disk.name,{allowEmpty:revision === null});
+    if (store.root?.queryPermission && await store.root.queryPermission({mode:'read'}) !== 'granted')
+      throw new DOMException('Folder permission required.','NotAllowedError');
+    const restoring = recovery;
+    recovery = partial = null;
+    if (restoring) rootCache = null;
+    if (restoring) storageFailed = '';
+    if (readFailed) { readFailed = ''; saveLabel(); }
+    if (result.revision === revision) {
+      if (restoring) for (const pane of [...editors]) pane.refresh();
+      return;
+    }
     const external = loadWorkspace(result.workspace);
     const previous = state;
     const activity = mergeActivity(external.activity, state.activity);
     const repair = Object.entries(state.activity || {}).some(([day, writers]) =>
       Object.entries(writers).some(([id,n]) => n > (external.activity?.[day]?.[id] || 0)));
-    state = { ...external, activity, active: external.docs.some(f => f.id === previous.active) ? previous.active : external.active };
+    const merged = dirty && mergeWorkspace(base,state,external);
+    if (merged) pendingConflictCopies.push(...merged.conflictCopies);
+    state = merged ? merged.state : { ...external, activity, active: external.docs.some(f => f.id === previous.active) ? previous.active : external.active };
     history.delete(ROOT);
     base = structuredClone(external); disk.revision = result.revision;
     if (repair) scheduleSave();
@@ -12465,10 +13356,21 @@ async function syncWorkspace() {
       if (!next || JSON.stringify(doc.blocks) !== JSON.stringify(next.blocks)) history.delete(doc.id);
     }
     for (const editor of editors) editor.refresh(previous);
-  } catch { /* An incomplete external update leaves the current draft intact. */ }
+  } catch (error) {
+    suspend(error);
+    console.warn('Workspace read failed.',error.name);
+    readFailed = storageError(error) + ' Try again or choose another folder in Workspaces.';
+    saveLabel();
+  }
 }
 if (changes) changes.onmessage = event => { if (!event.data?.notifications) syncWorkspace(); };
 window.addEventListener('focus', syncWorkspace);
+if (store.accessibleFolder) setInterval(async () => {
+  if (reading || diskSaving || recovery === 'lost') return;
+  try {
+    await store.accessibleFolder(disk.name);
+  } catch { syncWorkspace(); }
+},1000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save();
 });
