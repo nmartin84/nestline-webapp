@@ -337,6 +337,8 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .side-scroll { flex:1; overflow-y:auto; padding:11px 13px 20px; }
 #sidebar nav button,.side-search,.doc-link,.side-bottom button { display:flex; align-items:center; gap:10px; width:100%; padding:6px 9px; min-height:32px; border-radius:5px; text-align:left; font-size:.84rem; line-height:1.4; }
 #sidebar nav button + button { margin-top:2px; }
+#workspace-roots { margin-top:2px; }
+#workspace-roots button > .side-label { min-width:0; overflow-wrap:anywhere; }
 #sidebar nav svg,.doc-link svg,.side-bottom svg,.side-search svg { width:17px; height:17px; color:var(--rail-muted); }
 .side-search { color:var(--rail-muted); margin:0 0 24px; }
 .side-search kbd { margin-left:auto; padding:0; background:transparent; color:var(--rail-muted); font:.7rem var(--mono); }
@@ -555,6 +557,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .title-marker > svg { width:1em; height:1em; }
 .system-label { display:flex; align-items:center; gap:8px; text-align:left; min-height:var(--text-line); padding:0 4px; margin-left:-4px; line-height:var(--text-line); }
 .system-label > svg { color:var(--muted); width:1em; height:1em; }
+.system-label > span:last-child { min-width:0; overflow-wrap:anywhere; }
 .diary-badge { display:inline-flex; flex:none; align-items:center; gap:4px; border:1px solid var(--widget-border); border-radius:1em; padding:1px 7px; font-size:.7rem; line-height:1.4; font-weight:600; letter-spacing:0; }
 .diary-badge:has(svg) { background:var(--ink); border-color:var(--ink); color:var(--paper); }
 .diary-badge svg { width:12px; height:12px; }
@@ -592,9 +595,7 @@ markdown-field:empty::before { content:attr(aria-placeholder); color:var(--faint
 .tag, .stat-tile { --tint-ink:color-mix(in srgb,var(--tone) 60%,var(--ink)); --tint-bg:color-mix(in srgb,var(--tone) 12%,var(--paper)); color:var(--tint-ink); background:var(--tint-bg); }
 .tag-directory { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
 .outline > :is(.tag-directory,.attachment-directory) { margin:2px 0 8px calc(var(--indent) + var(--marker)); }
-.outline > .zoom-title + :is(.tag-directory,.attachment-directory) { margin-left:0; }
 .favorite-directory { --depth:1; }
-.zoom-title + .favorite-directory { --depth:0; }
 .favorite-directory [data-jump-block] { cursor:pointer; }
 :is(.favorite-directory,.tag-parent) .code-preview { position:static; display:block; min-height:1lh; max-height:18lh; overflow:auto; }
 .attachment-directory summary { width:fit-content; max-width:100%; padding:3px 5px; border-radius:4px; cursor:pointer; overflow-wrap:anywhere; }
@@ -915,9 +916,7 @@ kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); bord
 .workspace-reading .outline-empty-list { display:none; }
 .outline > :is(.tag-directory,.attachment-directory):has(.outline-empty) { margin:0; }
 :is(.tag-directory,.attachment-directory,.favorite-directory) { --group-depth:1; }
-.zoom-title + :is(.tag-directory,.attachment-directory,.favorite-directory) { --group-depth:0; }
-.task-results { --group-depth:0; }
-.inline-tasks .task-results, .tasks-heading:has(.focus-bullet) + .task-results { --group-depth:1; }
+.task-results { --group-depth:1; }
 .outline-empty { --depth:var(--group-depth); color:var(--muted); line-height:var(--text-line); }
 .outline-empty .bullet { background:transparent; border:1px solid currentColor; }
 .task-group { --depth:var(--group-depth); cursor:pointer; list-style:none; }
@@ -982,7 +981,10 @@ kbd { font: .75rem var(--sans); padding: 2px 5px; background: var(--hover); bord
   .node-repeat { grid-column:2; }
   .node-plan:has(.node-due,.node-priority) > :is(.node-reminder,.node-repeat) { grid-row:2; }
 }
-@container (max-width:420px) { .plan-headings { display:none; } }
+@container (max-width:420px) {
+  .plan-headings { display:none; }
+  .task-results .row-inner:has(> .task-source) > :first-child { flex-basis:5rem; }
+}
 .tag-parent .read-line:empty::before { content:none; }
 .tag-group + .tag-group { margin-top: 22px; }
 .home-view article { --column:1120px; --gutter:clamp(19px,2.6vw,46px); padding-block:clamp(20px,2.4vw,36px) 36px; }
@@ -1151,7 +1153,6 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation:none; }
 }
 .qa-directory, .takeaway-directory { --group-depth:1; }
-.zoom-title + :is(.qa-directory,.takeaway-directory) { --group-depth:0; }
 .qa-filter { align-self:flex-start; max-width:45%; min-height:var(--row-height); padding-inline:4px; border:0; border-radius:4px; background:var(--paper); color:var(--muted); font:.78rem var(--sans); }
 .qa-filter:hover { background:var(--hover); }
 .qa-outline, .qa-outline ul, .linked-outline { margin:0; padding:0; list-style:none; }
@@ -1290,16 +1291,9 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
         <button class="side-search" data-action="search"><i data-icon="search"></i><span class="side-label">Search</span><kbd id="search-key"></kbd></button>
         <nav aria-label="Workspace"><h2>Workspace</h2><button id="home-link" data-action="home" title="Home"><i data-icon="home"></i><span class="side-label">Home</span></button>
           <button id="root-link" data-action="root" title="Workspace outline"><i data-icon="hierarchy"></i><span class="side-label">Workspace outline</span></button>
-          <button id="notes-link" data-action="notes" title="Notes"><i data-icon="file"></i><span class="side-label">Notes</span></button>
-          <button id="diary-link" data-action="diary" title="Diary"><i data-icon="book"></i><span class="side-label">Diary</span></button>
           <button data-action="today" title="Today’s note"><i data-icon="calendar"></i><span class="side-label">Today’s note</span></button>
-          <button id="tasks-link" data-action="tasks" title="Tasks · Right-click for options"><i data-icon="checkSquare"></i><span class="side-label">Tasks</span></button>
-          <button id="questions-link" data-action="questions" title="Questions &amp; answers"><i data-icon="lucide-messages-square"></i><span class="side-label">Questions &amp; answers</span></button>
-          <button id="takeaways-link" data-action="takeaways" title="Takeaways"><i data-icon="lucide-lightbulb"></i><span class="side-label">Takeaways</span><small class="side-label" id="takeaway-count"></small></button>
-          <button id="tags-link" data-action="tags" title="Tags"><i data-icon="tag"></i><span class="side-label">Tags</span></button>
-          <button id="attachments-link" data-action="attachments" title="Attachments"><i data-icon="paperclip"></i><span class="side-label">Attachments</span></button>
-          <button id="scratch-link" data-action="scratch" title="Scratch"><i data-icon="pen"></i><span class="side-label">Scratch</span></button></nav>
-        <section aria-label="Favorites"><button id="favorites-link" class="doc-link" data-action="favorites" title="Favorites"><i data-icon="star"></i><span class="side-label">Favorites</span></button><div id="favorite-list"></div></section>
+          <div id="workspace-roots"></div></nav>
+        <section aria-label="Favorites"><div id="favorite-list"></div></section>
         <section hidden><h2>Tags</h2><div id="tag-list" class="tag-directory"></div></section>
       </div>
       <div class="side-bottom"><button data-action="workspaces" title="Open or create a workspace"><i data-icon="layers"></i><span id="workspace-name" class="side-label"></span></button><button data-action="import" title="Import outlines"><i data-icon="upload"></i><span class="side-label">Import outlines</span></button></div>
@@ -7717,7 +7711,7 @@ const { joinWorkspace, splitWorkspace, systemIcons, userNode } = require("web/sy
 const { uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
 const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, validTaskProgress, copyBlocks, moveBranch, isQuestion, answerTarget, takeawaySources } = require("web/blocks");
 const taskStateLabels = {todo:'Todo', progress:'In-Progress', cancelled:'Canceled', done:'Done'};
-const viewActions = new Set(['home','root','full','branch','branch-item','today','diary-day','diary','notes',
+const viewActions = new Set(['home','root','workspace-node','full','branch','branch-item','today','diary-day','diary','notes',
   'favorites','questions','takeaways','tags','attachments','scratch','tasks','back-to-tag','leave-tag','zoom-tagged','open-task',
   'wiki-backlinks','backlinks','open-side-outline','swap','inspector','sidebar','focus','zoom-out','fold-focus','fold','fold-all','fold-task-row']);
 
@@ -8690,25 +8684,39 @@ function createEditor(scope, kind = 'main', initial = null) {
     const tagList = $('#tag-list');
     tagList.parentElement.hidden = !tags;
     if (tagList.innerHTML !== tags) tagList.innerHTML = tags;
-    for (const [id, destination] of [['#home-link','home'],['#tasks-link','tasks']]) {
-      const link = $(id);
-      if (view === destination) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
-    }
-    const current = view === 'outline' && atRoot ? parsed(root).starts.get(branch)?.id : undefined;
-    for (const [id, link] of [[root.notesId, $('#notes-link')],[root.favoritesId, $('#favorites-link')],
-      [root.questionsId, $('#questions-link')],[root.takeawaysId, $('#takeaways-link')],[root.tagsId, $('#tags-link')],[root.attachmentsId, $('#attachments-link')]]) {
-      if (current === id) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+    if (view === 'home') $('#home-link').setAttribute('aria-current','page');
+    else $('#home-link').removeAttribute('aria-current');
+    const outline = parsed(root);
+    const current = view === 'tasks' ? root.tasksId : view === 'outline' && atRoot ? outline.starts.get(branch)?.id : undefined;
+    const roots = $('#workspace-roots');
+    const links = outline.tree.roots.map(node => {
+      const {kind, block} = root.systems.get(outline.starts.get(node.line).id);
+      const label = escape(block.text), user = kind === 'user';
+      const id = user ? '' : ' id="' + kind + '-link"';
+      const title = label + (kind === 'tasks' ? ' · Right-click for options' : '');
+      const count = kind === 'takeaways' ? '<small class="side-label" id="takeaway-count"></small>' : '';
+      return '<button type="button"' + id + ' data-action="workspace-node" data-root-id="' + escape(block.id) +
+        '" title="' + title + '">' + icon(user ? block.properties.icon : systemIcons[kind]) +
+        '<span class="side-label">' + label + '</span>' + count + '</button>';
+    }).join('');
+    if (roots.renderKey !== links) {
+      const focused = roots.contains(activeElement()) ? activeElement().dataset.rootId : undefined;
+      roots.innerHTML = links;
+      roots.renderKey = links;
+      Array.from(roots.children).find(link => link.dataset.rootId === focused)?.focus({preventScroll:true});
     }
     $('#takeaway-count').textContent = workspaceTakeaways().size;
     if (view === 'outline' && atRoot && branch === null) $('#root-link').setAttribute('aria-current','page');
     else $('#root-link').removeAttribute('aria-current');
-    const positions = parsed(root).positions;
+    const positions = outline.positions;
     const diaryOpen = view === 'outline' && (atRoot ? branch !== null && branch >= positions.get(root.diaryId) &&
       branch < positions.get(root.tasksId) : localDate(doc().dailyDate));
-    if (diaryOpen) $('#diary-link').setAttribute('aria-current','page');
-    else $('#diary-link').removeAttribute('aria-current');
-    if (view === 'outline' && atRoot && branch !== null && branch >= positions.get(root.scratchId)) $('#scratch-link').setAttribute('aria-current','page');
-    else $('#scratch-link').removeAttribute('aria-current');
+    const scratchOpen = view === 'outline' && atRoot && branch !== null && branch >= positions.get(root.scratchId);
+    for (const link of roots.children) {
+      const id = link.dataset.rootId;
+      if (id === current || id === root.diaryId && diaryOpen || id === root.scratchId && scratchOpen) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
     $('#favorite-list').innerHTML = favoriteList(workspaceFavorites(), '<p class="favorite-hint">Right-click a bullet to add a favorite.</p>', ({id,label,trail}) =>
       '<button class="doc-link" data-favorite="' + escape(id) + '" title="' + escape([trail,label].filter(Boolean).join(' / ')) + '"' +
       (id === current ? ' aria-current="page"' : '') + '><i class="bullet" aria-hidden="true"></i><span class="side-label">' + escape(label) + '</span></button>');
@@ -9217,8 +9225,11 @@ function createEditor(scope, kind = 'main', initial = null) {
   function updateUserNode(section, changes) {
     const updated = {...section, ...changes};
     storeSections(doc(), state.docs.map(file => file === section ? updated : file), {line:branch, col:0});
-    page.querySelector('.zoom-root .system-title').outerHTML = systemLabel(systemAt(branch), true);
+    const system = systemAt(branch), row = page.querySelector('.zoom-root');
+    row.querySelector('.system-title').outerHTML = systemLabel(system, true);
+    row.querySelector('.zoom-marker').outerHTML = branchMarker(escape(system.block.text), system);
     updateBreadcrumbs();
+    renderSide();
     refreshInspector();
   }
 
@@ -9442,8 +9453,15 @@ function createEditor(scope, kind = 'main', initial = null) {
       (draggable ? ' draggable="true"' : '') + '><i class="bullet"></i></button>';
   }
 
+  function branchMarker(label, system) {
+    const hint = system ? ' title="Open ' + label + ' · Shift+click to open in the other panel"' :
+      ' draggable="true" title="Zoom in · Shift+click to open in the other panel · Drag to move · Right-click for item actions"';
+    return '<button class="marker zoom-marker" data-action="branch"' + hint + ' aria-label="Zoom into ' + label + '"><i class="bullet"></i></button>';
+  }
+
   function rowHTML(n, depth, taskHeading = false) {
     const system = systemAt(n.line);
+    const systemRoot = system && !n.parent;
     const children = hasOutlineChildren(n, system), closed = children && isFolded(n.line);
     const starts = parsed().starts;
     const headings = !closed && !hasTaskDetails(starts.get(n.line)?.properties.task) &&
@@ -9453,7 +9471,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const title = zoomRoot && outlineLayout === 'title';
     const fold = children && !title ? foldControl(closed, taskHeading ? 'fold-focus' : 'fold') : '';
     const label = escape(branchLabel(n));
-    const dot = title ? '' : zoomRoot && (!system || n.parent) ? focusDot(!system) : '<button class="marker zoom-marker" data-action="branch"' + (system ? ' title="Open ' + label + ' · Shift+click to open in the other panel"' : ' draggable="true" title="Zoom in · Shift+click to open in the other panel · Drag to move · Right-click for item actions"') + ' aria-label="Zoom into ' + label + '"><i class="bullet"></i></button>';
+    const dot = title && !systemRoot ? '' : zoomRoot && !systemRoot ? focusDot(!system) : branchMarker(label, system);
     const row = '<div class="row ' + (zoomRoot || !n.parent || depth === 0 ? 'root' : 'branch-child') + (title ? ' zoom-root zoom-title' : zoomRoot ? ' zoom-root focus-bullet' : '') + (closed ? ' folded' : '') + ' task-' + n.state + '" style="--depth:' + depth + '" data-row="' + n.line + '"' + (zoomRoot ? ' tabindex="-1" aria-current="location"' : '') + (system ? ' data-system="' + system.kind + '"' : '') + '>' + fold + dot + (n.task ? checkButton(n) : '') +
       '<div class="row-inner">' + rowContents(n) + taskCompletion(parsed(),n.line,!closed,branch ?? 0) + '</div>' + headings + '</div>';
     if (filterView || taskHeading) return row;
@@ -9521,9 +9539,11 @@ function createEditor(scope, kind = 'main', initial = null) {
       visible.push({ node: model.parseLine(parsed().lines[blankLine], blankLine), depth: 0 });
       visible.sort((a, b) => a.node.line - b.node.line);
     }
-    const offset = outlineLayout !== 'title' ? context.length : branch === null ? 0 : -1;
+    const system = systemAt(branch);
+    const systemRoot = system && !tree.byLine.get(branch).parent;
+    const offset = outlineLayout !== 'title' ? context.length : branch === null || systemRoot ? 0 : -1;
     const rows = visible.map(({node, depth}) => outlineRow(node,Math.max(0,depth + offset)));
-    const workspace = atRoot && branch === null, system = systemAt(branch);
+    const workspace = atRoot && branch === null;
     const label = workspace ? 'New workspace node' : branch === null ? 'Add item' : 'Add child';
     const action = workspace ? 'new-node' : 'add';
     const childDepth = Math.max(0,offset + (branch === null ? 0 : 1));
@@ -9555,7 +9575,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (isFolded(line)) return;
     for (const block of root.blocks.slice(firstNewBlock)) {
       const node = outline.tree.byLine.get(outline.positions.get(block.id));
-      container.insertAdjacentHTML('beforeend', outlineRow(node, branch === line && outlineLayout === 'title' ? 0 : 1));
+      container.insertAdjacentHTML('beforeend', outlineRow(node, 1));
     }
   }
 
@@ -12835,6 +12855,11 @@ function createEditor(scope, kind = 'main', initial = null) {
       return openLocation(file,line);
     }
     switch (action) {
+      case 'workspace-node': {
+        const id = el.dataset.rootId;
+        if (rootDoc().systems.get(id)?.kind === 'diary') ensureDay(dayKey(new Date()));
+        return openBlock(id);
+      }
       case 'ancestor-list':
         return showDialog('Parent items',outlineAncestors().map(item =>
           '<button class="result ancestor-choice" data-jump-block="' + escape(item.id) + '">' + escape(item.label) + '</button>').join(''));
