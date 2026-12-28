@@ -56,23 +56,37 @@ To start a quote, type `>` and press **Space** in an empty bullet. The quote bar
 
 Click a dot to zoom into its branch. The breadcrumb above the editor takes you back to any parent or the full outline. When the trail is too wide, select `../` to choose a hidden parent. The chevron beside a parent folds its children. Drag a dot to the upper or lower edge of another row to place it before or after that branch. Drop on the middle to nest it as the last child. From the keyboard, **Ctrl+.** zooms in, **Ctrl+,** zooms out, and **Ctrl+Shift+Up/Down** reorders siblings.
 
-Use your browser’s **Back** and **Forward** buttons to revisit pages in the pane you last pointed at or focused. The main editor, **Side Outline**, and **Scratch Notes** each keep their own history of branches, tags, and diary days. **Properties** follows the main editor.
+Use your browser’s **Back** and **Forward** buttons to revisit pages in the pane you last pointed at or focused. The main editor and **Side Outline** each keep their own history of branches, tags, and diary days. **Properties** follows the main editor.
 
-Use the right-panel button in the toolbar to open **Properties**, **Side Outline**, or **Scratch Notes**. Drag a bullet’s dot between Side Outline and the main editor to move the bullet and its children, even across outlines. Drag the divider or focus it and use the arrow keys to resize the panel. All three tabs share the same saved width. On a small screen the panel opens below the main editor.
+### Use the right panel
+
+Use the toolbar’s right-panel button to open **Properties** or **Side Outline**. Use Left and Right on the tab strip to switch tabs. Both tabs share the desktop width. Drag the divider or focus it and use the arrow keys to resize. Home and End select the minimum and maximum widths.
+
+At 1080 pixels or narrower the panel starts closed and opens over the right side of the editor. Press Escape to close an inner menu first, then press it again to dismiss the panel. You can also use the close button, toolbar toggle or dimmed backdrop. Focus returns to the opener. Following a link into the main editor closes the overlay and focuses the destination.
+
+To move a branch between open outlines, drag its dot to the other pane. With the keyboard, focus the dot, press **Shift+F10** and choose **Organize branch → Move to other pane**. Select a destination and placement, then choose **Move branch**. Undo in the destination pane to restore the branch. **Swap outlines** exchanges the main and Side Outline locations.
 
 Use the **+** at the bottom of **Workspace outline** to create a named workspace node. Workspace nodes and notes can share a name. Click the saved node to open it, then use **Add child** to start its outline. To add a note under **Notes**, expand **Notes** and select **New node**. In **Properties**, use **Name** to rename a workspace node or edit the first line of a text or quote bullet.
 
 Select **Properties → Icon** on a workspace node to browse the Nestline icons and the complete Lucide 1.86.0 set. Search by name or keyword, such as “gamepad” or “camera,” then select an icon. The picker works offline. [Lucide icon catalog](https://lucide.dev/icons/)
 
-**Properties** follows the zoomed bullet while you write in its children. Use it to set task status, priority, and due date, or switch between text, quote, fenced code, and table. After setting a due date, you can add a local reminder time and a daily, weekly, monthly, or yearly repeat interval. Fenced code also has a language field. The panel shows the bullet’s parent, outline level, direct child count, and block ID.
+**Properties** follows the zoomed bullet while you write in its children. Select **Edit** in Task details to change status, priority, due date, reminder or repeat interval. **Source** reveals the task in its parent outline. **Linked tasks** opens other tasks it references. Set the language of a code block in Properties.
+
+Under **Turn into**, choose **Text**, **Heading 1**, **Heading 2**, **Heading 3**, **Quote**, **Code block**, or **Table**. Choosing a different heading replaces the previous heading marker. **Text** removes it. **To-do** adds a checkbox or opens the existing task for editing. Formatting a task keeps its status and dates.
+
+Use **Favorite** to add or remove the original from Favorites. **Duplicate branch** inserts a copy with its children immediately below the original. Zoom out to see the copy. Undo reverses the change. These commands are available on ordinary blocks.
+
+**On this page** jumps to a direct child without leaving the branch. Open **Item actions → Content & links → Backlinks** to find referring bullets. **Metadata** includes the parent, level, direct child count and block ID, with word count, reading time and last known edit for text. The main status bar shows save status and offers retry on failure. Close the overlay first on narrow screens. Use **Workspaces** in the sidebar to manage folders.
+
+On **Today**, the panel summarizes open work, shows the next six deadlines and links to today’s Diary entry. In **Tasks**, choose a source outline to narrow both the list and progress summary. Choose **All outlines** to reset. Grouping and status filters affect only the list. Canceled tasks are counted separately. At the main **Scratch** root, the panel counts top-level captures and open tasks at every depth.
 
 Paste a Markdown pipe table or an HTML table into the outline to create an editable table. Pasting a table into an existing cell fills the grid from that cell. Choose **Item actions → Content & links → Turn into table** to convert a bullet. The first line becomes the header. Tab-separated text and Markdown pipe tables keep their columns. Click a cell to edit it, use **Tab** or **Shift+Tab** to move between cells, and press **Enter** to move down or add a row at the bottom. **Shift+Enter** inserts a line break in the cell. The controls beneath the table add or remove rows and columns.
 
 Click a bullet dot, favorite, search result, or internal link to open its item in the panel you clicked. **Shift+click** in the main panel to open the item in **Side Outline**, or **Shift+click** in the side panel to open it in the main panel. The panel you clicked keeps its place when you open an item in the other panel. You can also choose **Open in Side Outline** from a bullet’s item actions.
 
-The main pane, Side Outline, and Scratch Notes use the same editor, including keyboard shortcuts, bullet menus, task controls, Markdown, and code blocks. Edits appear in both panes. Each keeps its own zoom, scroll position, and folds. **Swap outlines** exchanges the two branches.
+The main pane and Side Outline use the same editor, including keyboard shortcuts, bullet menus, task controls, Markdown, and code blocks. Edits appear in both panes. Each keeps its own zoom, scroll position, and folds. **Swap outlines** exchanges the two branches.
 
-**Scratch Notes** opens the workspace’s Scratch system node in the panel. Use **Add child** to capture a note while keeping your place in the main editor. Switching back to **Side Outline** returns to its previous branch.
+Use **Scratch** in the sidebar for quick captures. You can also open the Scratch branch in **Side Outline**.
 
 Bullets show emphasis, headings, and inline code as you type. Markdown markers stay visible in the active block so you can edit them. Open **More options → Colorful mode** to give bold, italic, and struck-through text distinct theme colors. Inline code has its own accent in both light and dark themes. Use headings, **bold**, *italics*, ~~strikethrough~~, inline code, and links. Multiline bullets can also contain lists, block quotes, fenced code, dividers, and pipe tables. For inline markup, try `<kbd>Esc</kbd>`, `<mark>highlight</mark>`, or `H<sub>2</sub>O`. Click the text to edit its original markup. Tags and bullet references work inside formatted prose.
 
@@ -86,7 +100,7 @@ Type `[[` in a note to find another bullet. Use the arrow keys and **Enter**, or
 
 The workspace remembers which branches you collapse. Zooming into a collapsed branch reveals its children for that visit. Returning to **Workspace outline** restores the fold. Workspace JSON backups carry both fold state and the identities of linked bullets.
 
-Task progress bars start hidden. Zoom into a bullet, open **Properties**, and check **Show progress bar**. Under **Apply to**, choose **This item and all descendants**, **This item only**, or **Descendants only**. A child can have its own setting. Each bar counts tasks at every depth beneath its bullet and disappears when there are none. An explicitly enabled parent keeps its bar when expanded. Elsewhere in the branch, identical totals appear once and follow the fold. Canceled tasks appear separately and are excluded from the completion fraction.
+Task progress bars start hidden. Zoom into a bullet, open **Properties**, and check **Show progress bar**. Under **Apply to**, choose **Entire branch** (this item and all descendants), **This item only**, or **Descendants only**. A child can have its own setting. Each bar counts tasks at every depth beneath its bullet and disappears when there are none. An explicitly enabled parent keeps its bar when expanded. Elsewhere in the branch, identical totals appear once and follow the fold. Canceled tasks appear separately and are excluded from the completion fraction.
 
 **Home** opens with **Today’s note** in a new workspace. After you write, **Continue writing** shows your branch and up to three of its bullets. Click the branch title, a bullet’s text, or its dot to zoom into that item. Select **Resume writing** to return to your saved branch and cursor. Each workspace remembers its writing location in this browser. Recent outlines and open tasks appear below the preview. Click a task’s name to zoom into it, or Shift-click to open it in Side Outline. **Today’s note** opens the same daily branch throughout the day.
 

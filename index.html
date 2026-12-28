@@ -149,6 +149,7 @@ SOFTWARE.
   --column:760px; --gutter:32px; --indent:24px; --marker:24px;
   font:16px/1.5 var(--sans); background:var(--side-paper); color:var(--ink);
 }
+
 :root[data-title-font="sans"] { --title-font:var(--sans); }
 :root[data-body-font="serif"] { --body-font:var(--display); }
 :root[data-theme="dark"] {
@@ -398,9 +399,9 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .scroller { flex:1; min-height:0; min-width:0; overflow:auto; scrollbar-gutter:stable; --editor-background:var(--paper); --outline-top:clamp(32px,4vw,58px); background:var(--editor-background); }
 .editor-workbench > .scroller { --editor-background:var(--canvas); container-type:inline-size; }
 #inspector-toggle[aria-expanded="true"] { color:var(--link); background:var(--menu-selection); }
-#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(240px,var(--panel-width,45%),65%); min-width:0; min-height:0; overflow:hidden; background:var(--paper); border:1px solid var(--widget-border); border-radius:12px; }
+#node-inspector { display:flex; flex-direction:column; flex:0 0 clamp(240px,var(--panel-width,45%),65%); min-width:0; min-height:0; overflow:hidden; background:var(--paper); border:1px solid var(--widget-border); border-radius:16px; box-shadow:0 5px 18px #1533610b; container-type:inline-size; }
 #panel-tabs {
-  display:grid; flex:none; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;
+  display:grid; flex:none; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px;
   margin:10px; padding:4px; border-radius:10px; background:var(--code-bg);
 }
 #panel-tabs button {
@@ -429,9 +430,84 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .writing, .tag-input { outline:none; border:0; background:transparent; resize:none; padding:0; }
 #inspector-fields > label > span:first-child, #node-icon-label { display:flex; align-items:center; gap:8px; color:var(--muted); }
 #node-inspector svg { width:14px; height:14px; }
-#properties-detail header { padding-bottom:15px; margin-bottom:8px; border-bottom:1px solid var(--line); }
-#inspector-path { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:.74rem; }
-#inspector-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin:6px 0 0; overflow-wrap:anywhere; }
+#node-inspector #panel-properties {
+  --inset:20px; padding:0; overflow-wrap:anywhere; overscroll-behavior:contain; scrollbar-width:thin;
+  font: .86rem/1.5 var(--sans); color:var(--ink);
+}
+#panel-properties :is(.panel-section, .inspector-metadata, #inspector-fields, #progress-fields, #properties-detail header, #properties-empty) {
+  margin:0; padding:var(--inset); border:0; border-top:1px solid var(--line);
+}
+#panel-properties #properties-detail header { border:0; padding-top:8px; }
+#panel-properties h3, #panel-properties .inspector-metadata summary {
+  display:flex; align-items:center; gap:8px; margin:0 0 12px; font:650 .94rem/1.35 var(--sans); letter-spacing:-.015em;
+}
+#panel-properties h3 svg, #panel-properties summary svg { width:17px; height:17px; color:var(--muted); vertical-align:middle; }
+#panel-properties summary::after { content:'+'; color:var(--muted); }
+#panel-properties details[open] summary::after { content:'−'; }
+#panel-properties h3 button { margin-left:auto; }
+#panel-properties :is(h3 button, .panel-row, .panel-action) {
+  color:var(--link); font:600 .82rem/1.45 var(--sans); text-align:left; overflow-wrap:anywhere;
+}
+#panel-properties :is(h3 button, .panel-action):hover { text-decoration:underline; }
+#block-commands .block-formats {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+}
+#block-commands button {
+  display:flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:7px 10px;
+  border-radius:7px; font:500 .8rem/1.35 var(--sans); white-space:normal; overflow-wrap:anywhere; text-align:left;
+}
+#block-commands svg { flex:none; width:16px; height:16px; color:var(--muted); }
+#block-commands .block-formats button { border:1px solid var(--line); background:var(--paper); }
+#block-commands .block-tools { display:flex; flex-wrap:wrap; gap:2px 8px; margin:10px -8px -6px; color:var(--link); }
+#block-commands button:hover { background:var(--code-bg); }
+#block-commands button[aria-pressed=true] {
+  color:var(--link); background:var(--menu-selection); border-color:var(--link); font-weight:650;
+}
+#block-commands button[aria-pressed=true] svg { color:inherit; }
+#block-favorite[aria-pressed=true] svg { fill:currentColor; }
+@container (min-width:32rem) {
+  #block-commands .block-formats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@container (max-width:17rem) {
+  #block-commands .block-formats button { flex-direction:column; justify-content:center; text-align:center; gap:4px; padding:8px 3px; }
+}
+#node-inspector #panel-properties p.panel-row { color:var(--muted); font-weight:400; }
+#node-inspector #panel-properties p.panel-row { padding-inline:0; }
+#panel-properties :is(.panel-facts,.inspector-metadata dl) {
+  display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.2fr); gap:10px; margin:0; font-size:.82rem;
+}
+#panel-properties dt { color:var(--muted); }
+#panel-properties dd { margin:0; text-align:right; font-weight:550; }
+#panel-properties .overdue { color:var(--item-danger); }
+#panel-source, #panel-linked { margin-top:12px; }
+#panel-overview h3:not(:first-child) { margin-top:22px; }
+#panel-overview .panel-action { margin-top:14px; }
+#panel-overview .panel-row[aria-pressed=true] { background:var(--menu-selection); box-shadow:inset 3px 0 var(--link); }
+.panel-progress { display:flex; align-items:center; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+#panel-ring {
+  flex:none; width:64px; height:64px; border-radius:50%;
+  background:radial-gradient(closest-side,var(--paper) 73%,transparent 75%),
+    conic-gradient(var(--link) var(--portion,0%),var(--line) 0);
+}
+#panel-properties .panel-row {
+  display:block; width:100%; padding:7px 9px; border-radius:6px; margin:0; white-space:normal;
+}
+#panel-properties .panel-row small { display:block; margin-top:2px; color:var(--muted); font-size:.76rem; font-weight:400; }
+#panel-properties button.panel-row:hover { background:var(--menu-selection); }
+#panel-properties #section-rows button {
+  border-radius:0; border-left:2px solid var(--line); padding-left:13px; font-weight:400; color:var(--muted);
+}
+#panel-properties #section-rows button[aria-current] { border-color:var(--link); font-weight:650; color:var(--link); }
+#panel-properties #panel-source .panel-row { padding-inline:0; }
+#scroller [data-row].panel-destination { outline:2px solid var(--ring); outline-offset:-2px; border-radius:5px; }
+#inspector-path { margin:0; color:var(--muted); font-size:.74rem; }
+#inspector-title { margin:6px 0 0; overflow-wrap:anywhere; }
+#panel-tabs button[aria-selected=true] { font-weight:700; }
+#panel-properties :focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+@container (max-width:340px) {
+  #node-inspector #panel-properties { --inset:16px; }
+  #panel-properties #inspector-fields > label, #panel-properties #node-icon-field { grid-template-columns:minmax(0,1fr); margin-block:8px; }
+}
 #inspector-fields, #progress-fields { min-width:0; border:0; padding:0; margin:0; }
 #progress-fields { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
 #progress-fields label { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px; font-size:.77rem; }
@@ -443,7 +519,7 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 #panel-properties { --property-columns:minmax(0,.92fr) minmax(min(7rem,60%),1fr); }
 #inspector-fields > label, #node-icon-field { display:grid; grid-template-columns:var(--property-columns); align-items:center; gap:5px; min-height:36px; font-size:.77rem; }
 #node-icon-choice { display:flex; align-items:center; gap:6px; justify-self:start; max-width:100%; padding:5px; text-align:left; }
-#node-icon-choice span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#node-icon-choice span { min-width:0; overflow-wrap:anywhere; white-space:normal; }
 #node-icon-choice svg:last-child { width:11px; color:var(--muted); }
 #inspector-fields :is(input,select) { width:100%; min-width:0; padding:4px 5px; border:1px solid transparent; border-radius:5px; font:inherit; color:var(--ink); background-color:transparent; }
 #inspector-fields select { width:auto; max-width:100%; justify-self:start; }
@@ -470,11 +546,26 @@ main { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 10
 .inspector-metadata dt { color:var(--muted); }
 .inspector-metadata dd { margin:0; overflow-wrap:anywhere; }
 .inspector-metadata code { user-select:all; padding:1px 4px; border-radius:3px; color:var(--muted); background:var(--code-bg); font:.72rem/1.45 var(--mono); }
-@media (max-width:600px) {
-  .editor-workbench { --panel-gap:8px; flex-direction:column; gap:var(--panel-gap); margin-inline:0; }
-  #node-inspector { flex:0 1 auto; max-height:46%; margin-inline:var(--panel-gap); }
-  #node-inspector[data-editor] { flex-basis:43%; }
+#panel-backdrop { position:fixed; inset:0; z-index:4; background:light-dark(#19305e40,#0008); border-radius:0; }
+@media (max-width:1080px) {
+  .editor-workbench { margin-inline:0; }
+  .topbar:has(#inspector-toggle[aria-expanded=true]) { z-index:5; }
+  #node-inspector {
+    position:fixed; z-index:6; right:2%; top:calc(var(--panel-top,58px) + 6px); bottom:12px;
+    width:min(282px,90vw); box-shadow:var(--shadow);
+  }
+  #panel-close { position:absolute; top:8px; right:6px; width:30px; height:36px; }
+  #panel-tabs { margin:8px 38px 8px 7px; }
+  #panel-tabs button { overflow-wrap:anywhere; font-size:min(.74rem,13px); }
   #panel-divider { display:none; }
+  #panel-properties h3 { flex-wrap:wrap; }
+  #panel-properties #progress-fields label { flex-wrap:wrap; }
+}
+@media (max-width:860px) {
+  #node-inspector { width:min(305px,90vw); }
+}
+@media (max-width:600px) {
+  .editor-workbench:has(#note-finder:not([hidden])) { flex-direction:column; gap:8px; }
 }
 article { padding:var(--outline-top) 0 64px; outline:none; }
 #page { position:relative; }
@@ -1249,6 +1340,63 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
 .backlink-list .reference-path > svg { margin-inline-end:4px; vertical-align:middle; }
 .backlink-list .option { display:block; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; min-height:44px; height:auto; }
 .backlink-list button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+
+/* Today shares Home's frame, heading, card and summary tiles. */
+.today-view .home-heading time { display:block; }
+.today-view .resume-heading h2 { font-size:clamp(1.75rem,3.1cqw,2.15rem); }
+#quick-capture { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:18px clamp(14px,2.6cqw,28px); }
+#quick-capture :is(input,select), #today-filter { color:var(--ink); background:var(--paper); border:1px solid var(--widget-border); padding:8px; border-radius:6px; font:inherit; min-width:0; }
+#quick-capture select { font-size:.875rem; }
+#quick-capture input[type=text] { flex:1 1 200px; background:var(--field); padding:10px; }
+#quick-capture .primary { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:37px; }
+#quick-capture svg { width:16px; height:16px; }
+.capture-date { position:relative; display:grid; place-items:center; color:var(--muted); min-width:30px; min-height:36px; }
+.capture-date:focus-within { outline:2px solid var(--ring); border-radius:5px; }
+#quick-capture .capture-date input { width:100%; min-width:0; padding:6px; font-size:.85rem; }
+.capture-date:not(.dated) input { position:absolute; inset:0; opacity:0; }
+.capture-date:not(.dated):not(:focus-within) input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; cursor:pointer; }
+.capture-date.dated svg { display:none; }
+#quick-capture .date-clear { display:grid; place-items:center; color:var(--muted); width:26px; height:32px; }
+#quick-capture .date-clear[hidden] { display:none; }
+.capture-date:not(.dated):focus-within input { position:static; opacity:1; }
+.capture-date:not(.dated):focus-within svg { display:none; }
+#today-filter { color:var(--link); border-color:transparent; font-size:.83rem; padding:2px; background:var(--paper); }
+.capture-feedback { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-inline:clamp(14px,2.6cqw,28px); color:var(--muted); font-size:.84rem; overflow-wrap:anywhere; }
+.capture-feedback:has([role=status]:not(:empty)) { padding-bottom:14px; }
+.capture-feedback:has(button:not([hidden])) { color:var(--item-danger); }
+.capture-feedback button { color:var(--link); padding:5px; font-weight:600; }
+.capture-pending .today-source::after { content:' · Unsaved'; color:var(--warning); }
+#quick-capture :disabled { opacity:.65; }
+.today-lists { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:24px; }
+.today-lists .home-section { min-width:0; margin:0; }
+.today-lists .section-line { flex-wrap:wrap; }
+.today-lists ul { margin:0; padding:0; list-style:none; }
+.today-lists li { display:flex; align-items:center; gap:9px; min-height:60px; padding:9px 3px; border-bottom:1px solid var(--line); }
+.today-lists .check { margin:0; }
+.today-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+.today-title,.today-source { display:block; text-align:left; font-size:.96rem; line-height:1.45; }
+.today-title[hidden] { display:none; }
+.today-title { width:100%; overflow-wrap:anywhere; }
+.today-title:hover { color:var(--link); }
+.today-editor { display:block; width:100%; overflow-wrap:anywhere; font:.96rem/1.45 var(--body-font); outline:2px solid var(--ring); border-radius:4px; background:var(--paper); }
+.today-source,.today-details,.today-empty { color:var(--muted); font-size:.8rem; }
+.today-source { max-width:100%; overflow-wrap:anywhere; }
+.today-source:hover { color:var(--link); text-decoration:underline; }
+.today-details { max-width:43%; text-align:right; }
+.today-details .overdue { color:var(--item-danger); }
+.today-details .today-due { color:var(--link); }
+@container (max-width: 800px) {
+  .today-lists { grid-template-columns:minmax(0,1fr); }
+  #quick-capture input[type=text] { flex-basis:100%; }
+  #quick-capture select { flex:1; }
+}
+@container (max-width: 460px) {
+  .today-view .home-heading time { margin-left:0; }
+  #quick-capture .primary { flex:1; }
+  .today-lists li { flex-wrap:wrap; gap:4px 8px; }
+  .today-details:not(:empty) { max-width:100%; flex-basis:100%; padding-left:24px; text-align:left; }
+  .today-view .stat-tile { padding-inline:7px; column-gap:6px; }
+}
 </style>
 </head>
 <body>
@@ -1290,6 +1438,7 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
       <div class="side-scroll">
         <button class="side-search" data-action="search"><i data-icon="search"></i><span class="side-label">Search</span><kbd id="search-key"></kbd></button>
         <nav aria-label="Workspace"><h2>Workspace</h2><button id="home-link" data-action="home" title="Home"><i data-icon="home"></i><span class="side-label">Home</span></button>
+          <button id="today-link" data-action="today-view" title="Today (Alt+J)"><i data-icon="sun"></i><span class="side-label">Today</span></button>
           <button id="root-link" data-action="root" title="Workspace outline"><i data-icon="hierarchy"></i><span class="side-label">Workspace outline</span></button>
           <button data-action="today" title="Today’s note"><i data-icon="calendar"></i><span class="side-label">Today’s note</span></button>
           <div id="workspace-roots"></div></nav>
@@ -1348,17 +1497,70 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
           <article id="page" tabindex="-1"></article>
         </div>
         <div id="panel-divider" role="separator" tabindex="0" aria-label="Resize right panel" aria-orientation="vertical" aria-controls="node-inspector" aria-valuemin="25" aria-valuemax="65" aria-valuenow="45" hidden></div>
+        <button type="button" id="panel-backdrop" aria-label="Dismiss right panel" tabindex="-1" hidden></button>
         <aside id="node-inspector" aria-label="Right panel" hidden>
+          <button type="button" id="panel-close" class="icon-btn" aria-label="Close right panel" hidden><i data-icon="lucide-x"></i></button>
           <div id="panel-tabs" role="tablist" aria-label="Right panel">
             <button id="tab-properties" role="tab" aria-controls="panel-properties" aria-selected="true"><i data-icon="sliders" aria-hidden="true"></i>Properties</button>
             <button id="tab-outline" role="tab" aria-controls="panel-outline" aria-selected="false" tabindex="-1"><i data-icon="tree" aria-hidden="true"></i>Side Outline</button>
-            <button id="tab-scratch" role="tab" aria-controls="panel-scratch" aria-selected="false" tabindex="-1"><i data-icon="pen" aria-hidden="true"></i>Scratch Notes</button>
           </div>
           <div id="panel-properties" role="tabpanel" aria-labelledby="tab-properties">
-          <p id="properties-empty" hidden>Zoom into a bullet to see its properties.</p>
+          <div id="panel-overview" hidden>
+            <section id="panel-today" class="panel-section" hidden>
+              <h3><i data-icon="calendar"></i>Today</h3>
+              <dl class="panel-facts"><dt>Critical reminders</dt><dd></dd><dt>Overdue</dt><dd></dd>
+                <dt>Due today</dt><dd></dd><dt>All open</dt><dd></dd></dl>
+              <button type="button" class="panel-action" id="panel-diary">Today’s note</button>
+              <h3><i data-icon="lucide-clock"></i>Next deadlines</h3>
+              <div id="panel-deadlines"></div>
+            </section>
+            <section id="panel-tasks" class="panel-section" hidden>
+              <h3><i data-icon="checkSquare"></i>Task progress</h3>
+              <div class="panel-progress"><div id="panel-ring" aria-hidden="true"></div><strong id="panel-fraction"></strong></div>
+              <dl class="panel-facts"><dt>Open</dt><dd></dd><dt>Completed</dt><dd></dd><dt>Canceled</dt><dd></dd></dl>
+              <h3><i data-icon="folder"></i>By outline</h3>
+              <div id="panel-scopes"></div>
+            </section>
+            <section id="panel-scratch-summary" class="panel-section" hidden>
+              <h3><i data-icon="pen"></i>Scratch</h3>
+              <dl class="panel-facts"><dt>Captures</dt><dd></dd><dt>Open tasks</dt><dd></dd></dl>
+              <p>Use Add child to capture a note in Scratch.</p>
+            </section>
+            <p id="properties-empty">Zoom into a bullet to see its properties.</p>
+          </div>
           <div id="properties-detail">
           <header><p id="inspector-path"></p><h2 id="inspector-title"></h2></header>
+          <section class="panel-section" id="panel-task" hidden>
+            <h3><i data-icon="checkSquare"></i>Task details
+              <button type="button" id="panel-task-edit" aria-expanded="false" aria-controls="inspector-fields">Edit</button>
+            </h3>
+            <dl class="panel-facts">
+              <dt>Status</dt><dd id="panel-state"></dd>
+              <dt>Priority</dt><dd id="panel-priority"></dd>
+              <dt>Due date</dt><dd id="panel-due"></dd>
+            </dl>
+            <div id="panel-source"></div>
+            <div id="panel-linked" hidden><h3><i data-icon="lucide-link"></i>Linked tasks</h3><div id="linked-rows"></div></div>
+          </section>
+          <section class="panel-section" id="block-commands" aria-labelledby="block-commands-title" hidden>
+            <h3 id="block-commands-title"><i data-icon="lucide-blocks"></i>Turn into</h3>
+            <div class="block-formats">
+              <button type="button" data-format="text"><i data-icon="lucide-type"></i>Text</button>
+              <button type="button" data-format="task"><i data-icon="checkSquare"></i>To-do</button>
+              <button type="button" data-format="h1"><i data-icon="lucide-heading-1"></i>Heading 1</button>
+              <button type="button" data-format="h2"><i data-icon="lucide-heading-2"></i>Heading 2</button>
+              <button type="button" data-format="h3"><i data-icon="lucide-heading-3"></i>Heading 3</button>
+              <button type="button" data-format="quote"><i data-icon="lucide-quote"></i>Quote</button>
+              <button type="button" data-format="code"><i data-icon="lucide-square-code"></i>Code block</button>
+              <button type="button" data-format="table"><i data-icon="lucide-table-2"></i>Table</button>
+            </div>
+            <div class="block-tools">
+              <button type="button" id="block-favorite" aria-pressed="false"><i data-icon="star"></i>Favorite</button>
+              <button type="button" id="block-duplicate"><i data-icon="lucide-copy"></i>Duplicate branch</button>
+            </div>
+          </section>
           <fieldset id="inspector-fields" aria-label="Properties">
+            <h3><i data-icon="sliders"></i>Properties</h3>
             <label hidden><span><i data-icon="pen"></i>Name</span><input name="nodeName" type="text" autocomplete="off"></label>
             <div id="node-icon-field" hidden><span id="node-icon-label"><i data-icon="grid"></i>Icon</span>
               <button id="node-icon-choice" type="button" aria-haspopup="dialog" aria-labelledby="node-icon-label node-icon-name"></button></div>
@@ -1369,26 +1571,32 @@ button.day-cell[aria-current],button.day-cell:hover,button.day-cell:focus-visibl
             <label><span><i data-icon="calendar"></i>Due date</span><input name="due" type="date" min="1000-01-01" max="9999-12-31"></label>
             <label><span><i data-icon="lucide-bell"></i>Reminder</span><input name="remind" type="time"></label>
             <label><span><i data-icon="lucide-repeat-2"></i>Repeat interval</span><select name="repeat"></select></label>
-            <label><span><i data-icon="file"></i>Node type</span><select name="type"><option value="text">Text</option><option value="quote">Quote</option><option value="code">Fenced code</option><option value="table">Table</option></select></label>
             <label hidden><span><i data-icon="text"></i>Language</span><input name="language" placeholder="Plain text" spellcheck="false" autocomplete="off"></label>
           </fieldset>
           <fieldset id="progress-fields" aria-label="Task progress">
             <label><span><i data-icon="lucide-chart-no-axes-column"></i>Show progress bar</span><input name="enabled" type="checkbox"></label>
             <label><span>Apply to</span><select name="scope">
-              <option value="branch">This item and all descendants</option>
+              <option value="branch">Entire branch</option>
               <option value="item">This item only</option>
               <option value="descendants">Descendants only</option>
             </select></label>
             <small hidden>Enabled by a parent item</small>
           </fieldset>
-          <details class="inspector-metadata" open><summary>Metadata</summary>
+          <section class="panel-section" id="panel-contents" hidden>
+            <h3><i data-icon="lucide-list"></i>On this page</h3>
+            <div id="section-rows"></div>
+          </section>
+          <details class="inspector-metadata" open><summary><i data-icon="lucide-info"></i>Metadata</summary>
             <dl><dt>Parent</dt><dd id="inspector-parent"></dd><dt>Outline level</dt><dd id="inspector-level"></dd>
-              <dt>Direct children</dt><dd id="inspector-children"></dd><dt>Block ID</dt><dd><code id="inspector-id"></code></dd></dl>
+              <dt>Direct children</dt><dd id="inspector-children"></dd><dt>Block ID</dt><dd><code id="inspector-id"></code></dd>
+              <dt>Words</dt><dd id="panel-words"></dd>
+              <dt>Reading time</dt><dd id="panel-minutes"></dd>
+              <dt>Last edit</dt><dd id="panel-modified"></dd>
+            </dl>
           </details>
           </div>
           </div>
           <div id="panel-outline" class="panel-outline" role="tabpanel" aria-labelledby="tab-outline" hidden></div>
-          <div id="panel-scratch" class="panel-outline" role="tabpanel" aria-labelledby="tab-scratch" hidden></div>
         </aside>
       </div>
       <footer class="statusbar"><span class="save-status" id="save-status" role="status"></span><button type="button" id="retry-save" hidden>Retry save</button><span id="word-count"></span></footer>
@@ -2690,7 +2898,21 @@ function taskDetails(task, now = new Date()) {
   return '<span class="node-plan">' + due + rank + reminder + repeat + '</span>';
 }
 
-module.exports = {taskLabel, taskDetails, hasTaskDetails, dueTime, columnHeadings};
+function todayDetails(task, day) {
+  const labels = [];
+  if (validDate(task.due)) {
+    const due = task.due, late = due < day && task.state !== 'done';
+    const date = new Date(due + 'T00:00:00Z');
+    const label = due === day ? 'Today' : (due.slice(0,4) === day.slice(0,4) ? shortDate : datedYear).format(date);
+    labels.push('<time datetime="' + due + '" class="' + (late ? 'overdue' : due === day ? 'today-due' : '') +
+      '" title="' + fullDate.format(date) + '">' + (late ? 'Overdue · ' : '') + label + '</time>');
+  }
+  if (task.remember === true) labels.push('Remember');
+  if (task.priority === 'high') labels.push('High priority');
+  return labels.join(' · ');
+}
+
+module.exports = {todayDetails, taskLabel, taskDetails, hasTaskDetails, dueTime, columnHeadings};
 
 },
 "web/notifications": function(module, require, exports) {
@@ -5000,6 +5222,7 @@ function decodeOutline(text) {
 function validProperties(props) {
   if (!ownObject(props)) return false;
   if (props.task !== undefined && (!ownObject(props.task) || !model.TASK_STATES.includes(props.task.state) ||
+      (props.task.remember !== undefined && typeof props.task.remember !== 'boolean') ||
       fields.some(key => props.task[key] !== undefined && typeof props.task[key] !== 'string'))) return false;
   return props.language === undefined || typeof props.language === 'string' && !/[\r\n`~]/.test(props.language);
 }
@@ -5523,7 +5746,7 @@ function entries({root,index},id) {
   });
 }
 
-module.exports = {partialIndex,entries};
+module.exports = {partialIndex, entries};
 
 },
 "web/block-references": function(module, require, exports) {
@@ -5571,7 +5794,7 @@ function referenceDraft(value, caret) {
 function buildReferenceIndex(root, view, referenceFile, partial = false) {
   const backlinks = new Map(), unbound = new Set();
   const targets = new Map(), titles = new Map(), addresses = new WeakMap(), incoming = new Map();
-  const anchors = new Map(), originalTitles = new Map(), incomingText = new Map();
+  const anchors = new Map(), originalTitles = new Map(), incomingText = new Map(), outgoingText = new Map();
   const record = (map, title, item) => map.set(title, map.has(title) ? null : item);
   for (const node of view.tree.nodes) {
     const block = view.starts.get(node.line), origin = root.origins.get(block.id), section = origin.file;
@@ -5619,6 +5842,8 @@ function buildReferenceIndex(root, view, referenceFile, partial = false) {
     if (text) {
       if (!incomingText.has(target.id)) incomingText.set(target.id,new Set());
       incomingText.get(target.id).add(source);
+      if (!outgoingText.has(source)) outgoingText.set(source,new Set());
+      outgoingText.get(source).add(target.id);
     }
   }
   for (const [line, block] of view.starts) {
@@ -5648,7 +5873,7 @@ function buildReferenceIndex(root, view, referenceFile, partial = false) {
       addIncoming(source,target,true);
     }
   }
-  return {backlinks, unbound, targets, addresses, incoming, incomingText, resolve, resolveAnchor, lookupTitle};
+  return {backlinks, unbound, targets, addresses, incoming, incomingText, outgoingText, resolve, resolveAnchor, lookupTitle};
 }
 
 // Keep bindings only for tokens still present in prose. A pinned link with
@@ -6284,9 +6509,52 @@ function copySection(file, id, name) {
   return copy;
 }
 
+// Compare submitted content, ignoring timestamps and reference bindings added by the editor.
+function captureStatus(workspace, {day,block}) {
+  for (const file of workspace.docs) {
+    if (file.heading?.id === block.rootId) return 'conflict';
+    const found = file.blocks.find(b => (b.rootId || childId(file,b)) === block.rootId);
+    if (!found) continue;
+    const task = found.properties.task;
+    return file.dailyDate === day && found.text === block.text && found.type === block.type &&
+      task && ['state','remember','priority','due','repeat','remind'].every(k=>task[k] === block.properties.task[k])
+      ? 'saved' : 'conflict';
+  }
+  return 'missing';
+}
+
+// Peel off a provable append before merging. Otherwise the ordinary conflict
+// copy path would duplicate the existing Diary entries as well as the draft.
+function reconcileCapture(base, current, external, pending) {
+  const status = captureStatus(external,pending);
+  const byDay = file => file.dailyDate === pending.day;
+  const before = base.docs.find(byDay), ours = current.docs.find(byDay), theirs = external.docs.find(byDay);
+  if (status === 'conflict' || captureStatus(current,pending) !== 'saved' || before && !theirs) {
+    throw new Error('Capture conflict. Review the Diary and saved copy before retrying.');
+  }
+  if (!theirs) return mergeWorkspace(base,current,external);
+  const added = ours.blocks.find(b=>b.rootId === pending.block.rootId);
+  const prior = {...ours,blocks:ours.blocks.filter(b=>b !== added)};
+  const simple = before ? JSON.stringify(prior) === JSON.stringify(before) : !prior.blocks.length && !prior.heading;
+  if (!simple) {
+    if (status === 'saved' && JSON.stringify(ours) !== JSON.stringify(theirs))
+      throw new Error('Capture conflict. Review both versions of this Diary entry.');
+    return mergeWorkspace(base,current,external);
+  }
+  const docs = before ? current.docs.map(f=>f === ours ? before : f) : current.docs.filter(f=>f !== ours);
+  const result = mergeWorkspace(base,{...current,docs},external);
+  if (status === 'missing') {
+    const target = result.state.docs.find(byDay);
+    const block = target.blocks.some(b=>b.id === added.id) ? {...added,id:uid()} : added;
+    result.state.docs = result.state.docs.map(f=>f === target ? {...f,blocks:f.blocks.concat(block)} : f);
+  }
+  return result;
+}
+
 // Compare against the last shared snapshot. Independent outline edits merge;
 // concurrent edits to the same outline keep both copies.
-function mergeWorkspace(base, current, external) {
+function mergeWorkspace(base, current, external, pending) {
+  if (pending) return reconcileCapture(base,current,external,pending);
   const lookup = state => new Map(state.docs.map(doc => [doc.id, doc]));
   const old = lookup(base), local = lookup(current), remote = lookup(external);
   const docs = [], copies = [];
@@ -6367,7 +6635,7 @@ function mergeWorkspace(base, current, external) {
   return {state, conflicts:copies.length, conflictCopies:copies};
 }
 
-module.exports = { scanDocuments, palette, uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, starter, validWorkspace, loadWorkspace, migrateWorkspace, uniqueName, branchWorkspace, copySection, mergeWorkspace };
+module.exports = { scanDocuments, palette, uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, starter, validWorkspace, loadWorkspace, migrateWorkspace, uniqueName, branchWorkspace, copySection, mergeWorkspace, captureStatus };
 
 },
 "web/root-outline": function(module, require, exports) {
@@ -7087,7 +7355,7 @@ class SharedStore {
   constructor(db) { this.db = db; }
   static open(key) {
     return new Promise((resolve,reject) => {
-      const request = indexedDB.open('nestline-share-' + key,1);
+      const request = indexedDB.open('nestline-share-' + key);
       request.onupgradeneeded = () => {
         request.result.createObjectStore('workspaces');
         request.result.createObjectStore('assets');
@@ -7526,7 +7794,7 @@ module.exports = {start};
 
 const {icon} = require("web/icons");
 
-// Each pane has its own controls and ID namespace. All three editors use the
+// Each pane has its own controls and ID namespace. All editors use the
 // same stylesheet and shell fragments, including their dialogs and popovers.
 let stylesheet;
 function createPanelHost(host, name, template) {
@@ -7670,6 +7938,249 @@ function createPaneHistory(browser, workspace, newId) {
 module.exports = {createPaneHistory};
 
 },
+"web/today": function(module, require, exports) {
+'use strict';
+
+const {validDate} = require("src/planning");
+const {escapeHtml:escape} = require("web/inline");
+const {icon} = require("web/icons");
+const {localDate} = require("web/diary");
+const {taskLabel,todayDetails} = require("web/task-details");
+
+const filters = {daily:'Due & daily', upcoming:'Upcoming', all:'All open', done:'Done'};
+
+function projectToday(tasks, day) {
+  const result = {day, critical:[], daily:[], upcoming:[], all:[], done:[], overdue:0, due:0};
+  const seen = new Set(), later = [];
+  for (const entry of tasks) {
+    const {address, block, section} = entry, task = block.properties.task;
+    if (!task || seen.has(address)) continue;
+    seen.add(address);
+    if (task.state === 'done') result.done.push(entry);
+    if (task.state !== 'todo' && task.state !== 'progress') continue;
+    result.all.push(entry);
+    const due = validDate(task.due) ? task.due : '';
+    const overdue = due && due < day;
+    if (overdue) result.overdue++;
+    if (due === day) result.due++;
+    if (task.remember === true || task.priority === 'high') {
+      (overdue ? result.critical : later).push(entry);
+    } else if (due > day) result.upcoming.push(entry);
+    else if (due || validDate(section.dailyDate) && section.dailyDate <= day) result.daily.push(entry);
+  }
+  result.critical = result.critical.concat(later);
+  return result;
+}
+
+function filterOptions(selected) {
+  return Object.entries(filters).map(([key,label]) =>
+    '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + label + '</option>').join('');
+}
+
+const shortDay = new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric'});
+const fullDay = new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',day:'numeric'});
+const headingDay = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+function dashboardHTML({draft,filter}) {
+  return `<div class="today-view">
+    <header class="home-heading"><h1>Today</h1><time id="today-date"></time>
+      <button class="today-button" data-action="today">${icon('calendar')}Today’s note</button></header>
+    <section class="resume-card" aria-labelledby="capture-heading">
+      <div class="resume-heading"><div class="home-path">${icon('book')}<span id="capture-day"></span></div>
+        <h2 id="capture-heading">Quick capture</h2></div>
+      <form id="quick-capture" aria-label="Quick capture">
+        <select name="kind" aria-label="Capture kind">${Object.entries({remember:'Remember',task:'Task',critical:'Critical task'})
+          .map(([key,label])=>`<option value="${key}"${draft.kind === key ? ' selected' : ''}>${label}</option>`).join('')}</select>
+        <input type="text" name="title" autocomplete="off" aria-label="Capture text" placeholder="What do you need to remember?" value="${escape(draft.text)}">
+        <label class="capture-date" title="Due date">${icon('calendar')}<input type="date" name="due" aria-label="Due date" value="${escape(draft.due)}"></label>
+        <button type="button" class="date-clear" data-action="clear-capture-date" aria-label="Clear due date" hidden>${icon('close')}</button>
+        <button type="submit" class="primary">${icon('plus')}Capture</button>
+      </form>
+      <div class="capture-feedback"><span role="status"></span><button type="button" data-action="retry-capture" hidden>Retry save</button></div>
+    </section>
+    <div class="home-stats" aria-label="Task totals"></div>
+    <div class="today-lists">
+      <section class="home-section" aria-labelledby="critical-heading">
+        <h2 id="critical-heading" tabindex="-1">Critical reminders</h2><ul id="today-critical"></ul></section>
+      <section class="home-section" aria-labelledby="today-tasks-heading">
+        <div class="section-line"><h2 id="today-tasks-heading">Tasks</h2>
+          <select id="today-filter" aria-label="Filter tasks">${filterOptions(filter)}</select></div>
+        <ul id="today-tasks"></ul></section>
+    </div></div>`;
+}
+
+function updateHeading(page,result) {
+  const date = localDate(result.day), time = page.querySelector('#today-date');
+  time.dateTime = result.day;
+  time.textContent = headingDay.format(date);
+  page.querySelector('#capture-day').textContent = 'Diary / ' + shortDay.format(date);
+  page.querySelector('.home-stats').innerHTML = [
+    ['flag',result.critical.length,'Critical reminders'], ['clock',result.overdue,'Overdue'],
+    ['calendar',result.due,'Due today'], ['checkSquare',result.all.length,'All open']
+  ].map(([glyph,count,label],i)=>`<div class="stat-tile tint-${i}"><i>${icon(glyph)}</i><strong>${count}</strong><span>${label}</span></div>`).join('');
+}
+
+function rowHTML({block,address,section,node},day,check) {
+  const date = localDate(section.dailyDate);
+  const format = section.dailyDate?.slice(0,4) === day.slice(0,4) ? shortDay : fullDay;
+  const parents = [];
+  for (let parent = node.parent; parent; parent = parent.parent) parents.unshift(parent.label);
+  const source = [date ? 'Diary · ' + format.format(date) : section.name, ...parents].join(' › ');
+  const title = taskLabel(block) || 'Untitled task';
+  return `${check(node,address,source)}<div class="today-copy">
+    <button type="button" class="today-title" data-action="edit-today" aria-label="Edit ${escape(title)} in ${escape(source)}">${escape(title)}</button>
+    <button type="button" class="today-source" data-jump-block="${escape(address)}" aria-label="Open ${escape(title)} in ${escape(source)}">${escape(source)}</button>
+    </div><span class="today-details">${todayDetails(block.properties.task,day)}</span>`;
+}
+
+// Reuse unchanged rows so a peer edit cannot displace the focused control.
+function updateList(list,entries,day,check,empty) {
+  const existing = new Map(Array.from(list.children,row=>[row.dataset.address,row]));
+  let cursor = list.firstElementChild;
+  for (const entry of entries) {
+    const row = existing.get(entry.address) || document.createElement('li');
+    existing.delete(entry.address);
+    row.dataset.address = entry.address;
+    const html = rowHTML(entry,day,check);
+    if (row.lastHTML !== html && !row.querySelector('.today-editor')) {
+      row.innerHTML = html;
+      row.lastHTML = html;
+    }
+    if (row !== cursor) list.insertBefore(row,cursor);
+    cursor = row.nextElementSibling;
+  }
+  for (const row of existing.values()) row.remove();
+  if (!entries.length) list.innerHTML = '<li class="today-empty">' + escape(empty) + '</li>';
+}
+
+function captureBlock({text,kind,due},id) {
+  if (!text.trim()) throw new Error('Enter something to capture.');
+  if (!['remember','task','critical'].includes(kind)) throw new Error('Choose a capture kind.');
+  if (due && !validDate(due)) throw new Error('Choose a valid due date.');
+  const task = {state:'todo'};
+  if (kind === 'remember') task.remember = true;
+  if (kind === 'critical') task.priority = 'high';
+  if (due) task.due = due;
+  return {id,rootId:id,type:'text',text,indent:'',properties:{task},format:{bullet:'- ',taskMarker:'[ ] '}};
+}
+
+module.exports = {captureBlock, projectToday, dashboardHTML, updateHeading, updateList};
+
+},
+"web/side-panel": function(module, require, exports) {
+'use strict';
+
+const {setBlockProperty} = require("web/blocks");
+
+const heading = /^(#{1,6})(?:[ \t]+|$)/;
+function blockFormat(block) {
+  const match = block.type === 'text' && heading.exec(block.text);
+  return match ? 'h' + match[1].length : block.type;
+}
+
+// Tasks are independent of Markdown formatting. Never remove planning fields
+// when changing the presentation or reset an existing task's state.
+function turnInto(block, format) {
+  if (format === 'task') return block.properties.task ? block : setBlockProperty(block,'status','todo');
+  if (format === blockFormat(block)) return block;
+  const level = /^h([1-3])$/.exec(format);
+  if (!level && !['text','quote','code','table'].includes(format)) return block;
+  const item = block.type === 'text' ? {...block,text:block.text.replace(heading,'')} : block;
+  const next = setBlockProperty(item,'type',level ? 'text' : format);
+  return level ? {...next,text:'#'.repeat(Number(level[1])) + ' ' + next.text} : next;
+}
+
+// Projections take current editor snapshots and never own workspace state.
+function context(view, address, root) {
+  if (view === 'today' || view === 'tasks') return {kind:view};
+  if (view === 'outline' && address && root.origins.has(address)) {
+    return {kind:address === root.scratchId ? 'scratch' : 'item', address};
+  }
+  return {kind:'fallback'};
+}
+
+function details(block, node, system, label, day) {
+  const ancestors = [];
+  for (let parent = node.parent; parent; parent = parent.parent) ancestors.push(label(parent));
+  const task = block.properties.task, custom = system?.kind === 'user';
+  return {
+    ancestors, custom, task, title:label(node),
+    named:custom || (!system && ['text','quote'].includes(block.type)),
+    progress:!['favorites','tasks','questions','takeaways','tags','attachments'].includes(system?.kind),
+    overdue:!!(task?.due && task.due < day && ['todo','progress'].includes(task.state)),
+    fields:{status:task?.state, priority:task?.priority, due:task?.due, remind:task?.remind,
+      repeat:task?.repeat?.split(':')[0], language:block.properties.language}
+  };
+}
+
+function statistics(outline, node) {
+  const blocks = [];
+  let latest = -Infinity;
+  for (let line = node.line; line <= node.end; line++) {
+    const block = outline.starts.get(line);
+    if (!block) continue;
+    blocks.push(block);
+    const date = Date.parse(block.modifiedAt);
+    if (date > latest) latest = date;
+  }
+  const words = require("web/home").wordCount({blocks});
+  return {words, minutes:Math.ceil(words / 210), modified:Number.isFinite(latest) ? new Date(latest) : null};
+}
+
+function sections(rows, parent, address, label) {
+  const children = rows.filter(row => row.node.parent === parent).map(({node}, index) =>
+    ({key:address(node), line:node.line, label:label(node) || 'Untitled item', ordinal:index+1}));
+  const counts = new Map();
+  for (const {label} of children) counts.set(label,(counts.get(label) || 0) + 1);
+  return children.map(row => ({...row, repeated:counts.get(row.label) > 1}));
+}
+
+function today(entries, day, projection = require("web/today").projectToday(entries,day)) {
+  const {validDate} = require("src/planning");
+  const {all, critical, overdue, due} = projection;
+  const deadlines = all.filter(e => validDate(e.block.properties.task.due))
+    .sort((a,b) => a.block.properties.task.due.localeCompare(b.block.properties.task.due)).slice(0,6);
+  return {day,counts:[critical.length,overdue,due,all.length],deadlines};
+}
+
+function totals(items) {
+  let open = 0, completed = 0, canceled = 0;
+  for (const {block} of items) {
+    const state = block.properties.task?.state;
+    if (state === 'todo' || state === 'progress') open++;
+    if (state === 'done') completed++;
+    if (state === 'cancelled') canceled++;
+  }
+  const total = open + completed;
+  return {open,completed,canceled,total,percent:total ? Math.round(100 * completed / total) : null};
+}
+
+function tasks(entries, scope) {
+  const seen = new Set(), bySection = new Map(), all = [];
+  for (const entry of entries) {
+    if (seen.has(entry.address)) continue;
+    seen.add(entry.address);
+    all.push(entry);
+    const {section} = entry;
+    if (!bySection.has(section.id)) bySection.set(section.id,{section,items:[]});
+    bySection.get(section.id).items.push(entry);
+  }
+  const items = scope == null ? all : bySection.get(scope)?.items || [];
+  const sources = [...bySection.values()].map(({section,items}) => ({id:section.id, name:section.name, ...totals(items)}));
+  return {items, sources, ...totals(items)};
+}
+
+function scratch(captures, entries, section) {
+  const open = new Set();
+  for (const {address,block,section:source} of entries) {
+    if (source.id === section && ['todo','progress'].includes(block.properties.task?.state)) open.add(address);
+  }
+  return {captures,open:open.size};
+}
+
+module.exports = {blockFormat, turnInto, context, details, statistics, sections, today, tasks, scratch};
+
+},
 "web/app": function(module, require, exports) {
 'use strict';
 
@@ -7702,16 +8213,18 @@ const {syncLinkedRows} = require("web/linked-outlines");
 const { createPanelHost } = require("web/panel-outline");
 const profile = require("web/profile");
 const { dayKey, mergeActivity } = require("web/activity");
+const todayView = require("web/today");
+const panelView = require("web/side-panel");
 const { renderHome, writingPreview, wordCount } = require("web/home");
 const { ROOT, joinRoot } = require("web/root-outline");
 const { createPaneHistory } = require("web/pane-history");
 const {fadeView} = require("web/motion");
 const { localDate, offsetDay, diaryWeek, longDate, organizeSystemFiles } = require("web/diary");
 const { joinWorkspace, splitWorkspace, systemIcons, userNode } = require("web/system-nodes");
-const { uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, palette } = require("web/workspace");
+const { uid, makeDoc, dateBlock, dateBlocks, withWorkspaceDates, uniqueName, branchWorkspace, copySection, loadWorkspace, mergeWorkspace, captureStatus, palette } = require("web/workspace");
 const { project, capture, blocksFromLines, writingPrefix, taskSuffix, setBlockProperty, encodeOutline, decodeOutline, spliceOrigins, transformOrigins, validBlock, validProperties, validTaskProgress, copyBlocks, moveBranch, isQuestion, answerTarget, takeawaySources } = require("web/blocks");
 const taskStateLabels = {todo:'Todo', progress:'In-Progress', cancelled:'Canceled', done:'Done'};
-const viewActions = new Set(['home','root','workspace-node','full','branch','branch-item','today','diary-day','diary','notes',
+const viewActions = new Set(['home','today-view','root','workspace-node','full','branch','branch-item','today','diary-day','diary','notes',
   'favorites','questions','takeaways','tags','attachments','scratch','tasks','back-to-tag','leave-tag','zoom-tagged','open-task',
   'wiki-backlinks','backlinks','open-side-outline','swap','inspector','sidebar','focus','zoom-out','fold-focus','fold','fold-all','fold-task-row']);
 
@@ -7851,6 +8364,7 @@ function saveLabel() {
   if (el.textContent !== message) el.textContent = message;
   el.classList.toggle('warn', Boolean(failure));
   retry.hidden = !failure;
+  mainEditor?.captureFeedback();
   retry.textContent = storageFailed ? 'Retry save' : 'Retry reading';
   retry.setAttribute('aria-disabled',String(Boolean(diskSaving || retryingStorage)));
 }
@@ -7974,14 +8488,18 @@ async function flushWorkspace() {
   while (dirty) {
     const importCount = pendingImports.length;
     const snapshot = structuredClone(workspaceSnapshot());
+    const pending = mainEditor.pendingCapture();
+    if (pending && (pending.workspace !== storageKey || captureStatus(snapshot,pending) !== 'saved')) {
+      throw new Error('The pending capture changed or was removed. Review the Diary before retrying.');
+    }
     state.activity = snapshot.activity;
     pendingWriting.clear();
     dirty = false;
     const result = await store.save(name,snapshot,disk.revision);
-    disk.revision = result.revision;
     if (result.conflict) {
       const remote = loadWorkspace(result.workspace);
-      const merged = mergeWorkspace(base, state, remote);
+      const merged = mergeWorkspace(base, state, remote, mainEditor.pendingCapture());
+      disk.revision = result.revision;
       const previous = state;
       state = merged.state;
       base = structuredClone(remote);
@@ -7990,7 +8508,9 @@ async function flushWorkspace() {
       for (const editor of editors) editor.refresh(previous);
       pendingConflictCopies.push(...merged.conflictCopies);
     } else {
+      disk.revision = result.revision;
       base = snapshot;
+      mainEditor.captureSaved(snapshot);
       changes?.postMessage(result.revision);
       for (const editor of editors) editor.saved();
       for (const batch of pendingImports.splice(0,importCount)) {
@@ -8033,9 +8553,15 @@ function createEditor(scope, kind = 'main', initial = null) {
   let view = panel ? 'outline' : 'home', branch = null, editLine = null;
   const outlineFilter = !inset && createOutlineFilter($('.outline-filter-bar'),$('#outline-filter-builder'),() => render());
   let filterView = null;
+  // A workspace has one main editor. Drafts never enter page history or workspace snapshots.
+  const dashboard = panel ? null : {
+    filter:'daily', draft:{kind:'remember',text:'',due:''}, pending:null, message:''
+  };
   let activityOpen = false, writingField;
   let desktopNavigation = true, drawerOpen = false, displayedDay = '', midnightTimer;
   const narrowNavigation = matchMedia('(max-width: 760px)');
+  const narrowPanel = matchMedia('(max-width: 1080px)');
+  let overlayOpen = false, panelOpener = null;
   const inspector = $('#node-inspector'), inspectorToggle = $('#inspector-toggle'), inspectorFields = $('#inspector-fields');
   let inspectorOpen = true, panelPinned = false, panelTab = 'properties', sideTarget = null, panelWidth = 45;
   if (!panel) {
@@ -8055,7 +8581,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       inspectorOpen = panelPreference !== 'closed';
       panelPinned = panelPreference === 'open';
       const tab = sessionStorage.getItem(storageKey + '.panelTab');
-      if (['outline','scratch'].includes(tab)) panelTab = tab;
+      if (tab === 'outline') panelTab = tab;
       sideTarget = sessionStorage.getItem(storageKey + '.sideOutline');
       panelWidth = Number(localStorage.getItem(storageKey + '.panelWidth')) || 45;
       readVisits();
@@ -8126,6 +8652,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         rootCache.references.backlinks.clear();
         rootCache.references.incoming.clear();
         rootCache.references.incomingText.clear();
+        rootCache.references.outgoingText.clear();
       }
     }
     return rootCache.references;
@@ -8187,6 +8714,14 @@ function createEditor(scope, kind = 'main', initial = null) {
     }
   }
 
+  function currentTask(address) {
+    const root = rootDoc(), origin = root.origins.get(address);
+    if (!origin?.item?.properties.task) return;
+    const line = parsed(root).positions.get(address);
+    if (line === undefined) return;
+    return {root, line, block:origin.item, section:origin.file};
+  }
+
   function workspaceTasks() {
     const root = rootDoc();
     const outline = parsed(root);
@@ -8235,6 +8770,13 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
   function refresh(previousState) {
     if (panel && (!scope.host.isConnected || scope.host.closest('[hidden]'))) return;
+    if (view === 'today') {
+      rememberProjection();
+      renderSide();
+      refreshToday();
+      refreshInspector();
+      return;
+    }
     const relayout = layoutChanged();
     const foldsChanged = !panel && previousState &&
       JSON.stringify(previousState.collapsed || []) !== JSON.stringify(state.collapsed || []);
@@ -8257,7 +8799,6 @@ function createEditor(scope, kind = 'main', initial = null) {
     const field = spot?.fence === undefined ? 'line' : 'fence';
     const oldBlock = spot && renderedOutline?.starts.get(spot[field]);
     branch = outline.positions.get(renderedBranch) ?? null;
-    if (kind === 'scratch' && branch === null) branch = outline.positions.get(rootDoc().scratchId);
     if (kind === 'outline' && view === 'outline' && renderedBranch && branch === null) view = 'choose';
     if (!panel && previousState) folded = new Set(state.collapsed);
     const line = oldBlock && outline.positions.get(oldBlock.id);
@@ -8271,6 +8812,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     refreshTakeaways();
     if (inset) { refreshQuestions(); return; }
     renderSide(); stats(); refreshBacklinks(); refreshDiaryCalendar(); refreshTaskResults(); refreshQuestions();
+    if (view === 'today') refreshToday();
     if (finder?.owner === editor) finder.refresh?.();
   }
   function storeBlocks(file, blocks, spot = null, group = null) {
@@ -8322,7 +8864,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function undo(redo = false) {
-    const workspaceEdit = view === 'tag';
+    const workspaceEdit = view === 'tag' || view === 'today';
     const file = workspaceEdit ? rootDoc() : doc(), book = bookHistory(file);
     const mainBranch = workspaceEdit && parsed().starts.get(branch)?.id;
     const stack = redo ? book.redo : book.undo;
@@ -8333,11 +8875,12 @@ function createEditor(scope, kind = 'main', initial = null) {
     const previous = parsed(file), rootId = previous.starts.get(branch)?.id;
     if (file.id === ROOT) {
       state.systemProgress = snap.systemProgress;
-      replaceSections(dateBlocks(state.docs,snap.docs));
+      // Undo restores the original block metadata, including its modification time.
+      replaceSections(snap.docs);
     } else {
       history.delete(ROOT);
       noteEdited(file);
-      file.blocks = dateBlocks(state.docs,[{...file,blocks:snap.blocks}])[0].blocks;
+      file.blocks = snap.blocks;
       rootCache = null;
       if (snap.scratch) {
         const {expected, restore} = snap.scratch;
@@ -8367,14 +8910,14 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function stats() {
     if (panel) return;
-    if (view === 'home') { $('#word-count').textContent = ''; return; }
+    if (view === 'home' || view === 'today') { $('#word-count').textContent = ''; return; }
     if (view === 'tag') {
       const count = workspaceTags().get(tagKey(activeTag))?.count || 0;
       $('#word-count').textContent = count + (count === 1 ? ' matching note' : ' matching notes');
       return;
     }
     if (view === 'tasks') {
-      const count = workspaceTasks().length;
+      const count = panel ? workspaceTasks().length : taskSummary().items.length;
       $('#word-count').textContent = count + (count === 1 ? ' task' : ' tasks');
       return;
     }
@@ -8684,6 +9227,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     const tagList = $('#tag-list');
     tagList.parentElement.hidden = !tags;
     if (tagList.innerHTML !== tags) tagList.innerHTML = tags;
+    if (view === 'today') $('#today-link').setAttribute('aria-current','page');
+    else $('#today-link').removeAttribute('aria-current');
     if (view === 'home') $('#home-link').setAttribute('aria-current','page');
     else $('#home-link').removeAttribute('aria-current');
     const outline = parsed(root);
@@ -8904,10 +9449,10 @@ function createEditor(scope, kind = 'main', initial = null) {
     return node.done ? icon('check') : node.state === 'progress' ? icon('dash') : node.state === 'cancelled' ? icon('close') : '';
   }
 
-  function checkButton(node, file = doc(), id = parsed(file).starts.get(node.line).id) {
-    return '<button class="check ' + node.state + '" data-action="task-status" data-status-id="' + id + '" data-file="' + file.id +
+  function checkButton(node, file = doc(), id = parsed(file).starts.get(node.line).id, source = '') {
+    return '<button class="check ' + node.state + '" data-action="task-status" data-status-id="' + escape(id) + '" data-file="' + escape(file.id) +
       '" aria-haspopup="menu" aria-controls="task-status-menu" aria-expanded="false" aria-label="' +
-      escape(taskStateLabels[node.state] + ' — change status of ' + (nodeTitle(node) || 'empty task')) + '">' + taskGlyph(node) + '</button>';
+      escape(taskStateLabels[node.state] + ' — change status of ' + (nodeTitle(node) || 'empty task') + (source ? ' in ' + source : '')) + '">' + taskGlyph(node) + '</button>';
   }
 
   function wikiMarkup(label, raw, target) {
@@ -9106,7 +9651,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const pane = createPanelHost($('#panel-' + name), name, profile.session.template);
       // Focus moves within a shadow root do not always reach the document.
       pane.addEventListener('focusin', () => { sideActive = true; });
-      const child = createEditor(pane, name, name === 'outline' ? sideTarget : rootDoc().scratchId);
+      const child = createEditor(pane, name, sideTarget);
       panels.set(name, child);
     }
     return panels.get(name);
@@ -9121,8 +9666,14 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
   function showPanelTab(name) {
     if (finder && (finder.owner === editor || panelTab !== name)) closeFinder();
-    panelTab = name; inspectorOpen = true; panelPinned = true;
-    rememberPanel('.inspector','open'); rememberPanel('.panelTab',name,true);
+    panelTab = name;
+    if (narrowPanel.matches) {
+      if (!overlayOpen) startPanelOverlay();
+    } else {
+      inspectorOpen = panelPinned = true;
+      rememberPanel('.inspector','open');
+    }
+    rememberPanel('.panelTab',name,true);
     refreshInspector();
   }
   function sideOutline() {
@@ -9142,18 +9693,157 @@ function createEditor(scope, kind = 'main', initial = null) {
     divider.setAttribute('aria-valuenow',String(panelWidth));
     divider.setAttribute('aria-valuetext',panelWidth + '% right panel');
   }
+  function panelContext() {
+    const address = branch !== null && view === 'outline' ? workspaceBlockId(parsed().starts.get(branch)) : null;
+    return panelView.context(view, address, rootDoc());
+  }
+
+  function panelRows(list, rows) {
+    const focused = list.contains(activeElement()) && activeElement().dataset.key;
+    const existing = new Map([...list.children].map(row => [row.dataset.key,row]));
+    rows.forEach(({key,label,detail,activate},index) => {
+      let row = existing.get(key);
+      if (!row || !!activate !== (row.tagName === 'BUTTON')) {
+        row = document.createElement(activate ? 'button' : 'p');
+        if (activate) row.type = 'button';
+        row.className = 'panel-row';
+        row.dataset.key = key;
+        row.append(document.createElement('span'),document.createElement('small'));
+      }
+      existing.delete(key);
+      if (row.firstChild.textContent !== label) row.firstChild.textContent = label;
+      if (row.lastChild.textContent !== (detail || '')) row.lastChild.textContent = detail || '';
+      row.lastChild.hidden = !detail;
+      row.onclick = activate || null;
+      if (list.children[index] !== row) list.insertBefore(row,list.children[index] || null);
+    });
+    while (list.children.length > rows.length) list.lastChild.remove();
+    if (focused && !list.contains(activeElement())) {
+      const next = [...list.children].find(row => row.dataset.key === focused && row.onclick);
+      (next || list.querySelector('button') || $('#tab-properties')).focus({preventScroll:true});
+    }
+  }
+
+  function panelDestination(address, valid, go) {
+    const owner = panelContext(), workspace = storageKey;
+    return () => {
+      const current = panelContext(), root = rootDoc();
+      if (workspace !== storageKey || owner.kind !== current.kind || owner.address !== current.address ||
+          !root.origins.has(address) || !parsed(root).positions.has(address) || !valid(root)) {
+        notify('This destination is no longer available.');
+        return;
+      }
+      focusPanelDestination(() => go(root));
+    };
+  }
+
+  function startPanelOverlay(opener = activeElement()) {
+    if (drawerOpen) { drawerOpen = false; syncNavigation(); }
+    panelOpener = opener;
+    overlayOpen = true;
+    inspector.style.setProperty('--panel-top',$('.topbar').getBoundingClientRect().bottom + 'px');
+  }
+
+  function dismissPanel(restore = true) {
+    if (panel || !overlayOpen || inspector.hidden) return false;
+    overlayOpen = false;
+    const opener = panelOpener;
+    panelOpener = null;
+    refreshInspector();
+    if (restore) {
+      const target = opener?.isConnected && opener !== document.body && opener.getClientRects().length ? opener : inspectorToggle;
+      target.focus({preventScroll:true});
+    }
+    return true;
+  }
+
+  function syncPanelOverlay() {
+    const shown = narrowPanel.matches && !inspector.hidden;
+    if ($('#panel-backdrop').hidden === !shown) return;
+    $('#panel-backdrop').hidden = $('#panel-close').hidden = !shown;
+    for (const el of [scroller, $('#sidebar'),breadcrumbs,$('.statusbar'),...scope.querySelectorAll('.topbar .top-actions > :not(#inspector-toggle)')]) {
+      el.inert = shown;
+    }
+  }
+
+  function focusPanelDestination(go) {
+    dismissPanel(false);
+    sideActive = false;
+    go();
+    if (!page.contains(activeElement())) page.focus({preventScroll:true});
+  }
+
+  let taskScope = null, taskSummaryCache;
+  function taskSummary() {
+    const entries = workspaceTasks();
+    if (taskScope && !rootDoc().sections.has(taskScope)) taskScope = null;
+    if (taskSummaryCache?.entries !== entries || taskSummaryCache.scope !== taskScope) {
+      taskSummaryCache = {entries,scope:taskScope,value:panelView.tasks(entries,taskScope)};
+    }
+    return taskSummaryCache.value;
+  }
+
+  function renderOverview(kind, projection) {
+    const regions = {today:'panel-today',tasks:'panel-tasks',scratch:'panel-scratch-summary',fallback:'properties-empty'};
+    for (const [key,id] of Object.entries(regions)) $('#' + id).hidden = key !== kind;
+    const counts = values => $('#' + regions[kind]).querySelectorAll('dd').forEach((el,i) => el.textContent = values[i]);
+    if (kind === 'today') {
+      const {day,counts:values,deadlines} = panelView.today(workspaceTasks(),dayKey(new Date()),projection);
+      counts(values);
+      const rows = deadlines.map(({address,block,section}) => {
+        const due = block.properties.task.due;
+        return {key:address,label:taskLabel(block) || 'Untitled task',detail:(due < day ? 'Overdue · ' : '') + due + ' · ' + section.name,
+          activate:panelDestination(address,() => panelView.today(workspaceTasks(),dayKey(new Date())).deadlines.some(e=>e.address === address),
+            () => openReferencedBlock(address))};
+      });
+      panelRows($('#panel-deadlines'),rows.length ? rows : [{key:'empty',label:'Add a due date to an open task to see it here.'}]);
+    } else if (kind === 'tasks') {
+      const summary = taskSummary();
+      counts([summary.open,summary.completed,summary.canceled]);
+      const fraction = s => s.total ? s.completed + ' of ' + s.total + ' complete (' + s.percent + '%)' : 'No open or completed tasks';
+      $('#panel-fraction').textContent = fraction(summary);
+      $('#panel-ring').hidden = !summary.total;
+      $('#panel-ring').style.setProperty('--portion',(summary.percent || 0) + '%');
+      const list = $('#panel-scopes');
+      const choices = [{id:null,name:'All outlines'}, ...summary.sources];
+      // Keep a selected outline visible when its last task is removed.
+      if (taskScope && !summary.items.length) {
+        const root = rootDoc(), file = root.origins.get(root.sections.get(taskScope)).file;
+        choices.push({id:file.id,name:file.name,total:0});
+      }
+      panelRows(list,choices.map(source => ({key:source.id === null ? 'all' : 'section:' + source.id,
+        label:source.name,detail:source.id === null ? '' : fraction(source),activate:() => {
+          if (view !== 'tasks' || source.id && !rootDoc().sections.has(source.id)) return;
+          taskScope = source.id;
+          displayedTasks = null;
+          if (page.querySelector('.task-results')) refreshTaskResults(true);
+          else refreshInspector();
+          stats();
+        }})));
+      choices.forEach(({id},i) => list.children[i].setAttribute('aria-pressed',String(id === taskScope)));
+    } else if (kind === 'scratch') {
+      const root = rootDoc(), outline = parsed(root);
+      const heading = outline.tree.byLine.get(outline.positions.get(root.scratchId));
+      const result = panelView.scratch(heading?.children.length || 0,workspaceTasks(),root.scratch.id);
+      counts([result.captures,result.open]);
+    }
+  }
+
   function refreshInspector() {
     if (panel) return;
     const eligible = (view === 'outline' || view === 'tasks') && branch !== null && !document.body.classList.contains('focus-mode');
     const outline = eligible && parsed(), node = outline && outline.tree.byLine.get(branch);
     const block = node && node.line === branch && outline.starts.get(branch);
     inspectorToggle.hidden = document.body.classList.contains('focus-mode');
-    inspector.hidden = (finder && finder.owner === mainEditor) || inspectorToggle.hidden || !inspectorOpen || !panelPinned && !block;
+    inspector.hidden = finder?.owner === editor || inspectorToggle.hidden ||
+      (narrowPanel.matches ? !overlayOpen : !inspectorOpen || !panelPinned && !block);
+    syncPanelOverlay();
     inspector.toggleAttribute('data-editor',panelTab !== 'properties');
-    divider.hidden = inspector.hidden;
+    divider.hidden = inspector.hidden || narrowPanel.matches;
     inspectorToggle.setAttribute('aria-expanded', String(!inspector.hidden));
     inspectorToggle.title = inspector.hidden ? 'Show right panel' : 'Hide right panel';
     inspectorToggle.setAttribute('aria-label', inspectorToggle.title);
+    if (inspector.hidden || panelTab !== 'properties') clearSectionMarker();
     if (inspector.hidden) return;
     for (const tab of panelTabs) {
       const active = tab.id === 'tab-' + panelTab;
@@ -9167,12 +9857,32 @@ function createEditor(scope, kind = 'main', initial = null) {
       child.setSwapEnabled(view === 'outline' || view === 'tasks');
       return;
     }
-    $('#properties-empty').hidden = !!block;
-    $('#properties-detail').hidden = !block;
-    if (!block) return;
-    const system = systemAt(branch), custom = system?.kind === 'user', task = block.properties.task;
+    const context = panelContext();
+    const item = context.kind === 'item' && block;
+    const changed = inspector.dataset.kind !== context.kind || item && inspector.dataset.address !== context.address;
+    inspector.dataset.kind = context.kind;
+    if (changed) {
+      clearSectionMarker();
+      $('#panel-properties').scrollTop = 0;
+    }
+    $('#panel-overview').hidden = !!item;
+    $('#properties-detail').hidden = !item;
+    if (!item) {
+      delete inspector.dataset.block;
+      delete inspector.dataset.address;
+      renderOverview(context.kind);
+      return;
+    }
+    inspector.dataset.address = context.address;
+    const system = systemAt(branch);
+    const {custom, task, title, fields, named, progress:showProgress, overdue, ancestors} =
+      panelView.details(block,node,system,branchLabel,dayKey(new Date()));
     const name = inspectorFields.elements.nodeName;
-    name.closest('label').hidden = !custom && (!!system || !['text','quote'].includes(block.type));
+    name.closest('label').hidden = !named;
+    const edit = $('#panel-task-edit');
+    if (changed || !task) edit.setAttribute('aria-expanded','false');
+    $('#panel-task').hidden = !task;
+    const editing = edit.getAttribute('aria-expanded') === 'true';
     if (activeElement() !== name || inspector.dataset.block !== block.id) {
       name.value = custom ? block.text : refs.withoutAnchor(block.text.split('\n',1)[0]);
     }
@@ -9187,24 +9897,37 @@ function createEditor(scope, kind = 'main', initial = null) {
     inspector.dataset.block = block.id;
     inspectorFields.disabled = !!system && !custom;
     const progressFields = $('#progress-fields'), progress = progressByBlock().get(block);
-    progressFields.hidden = ['favorites','tasks','questions','takeaways','tags','attachments'].includes(system?.kind);
+    progressFields.hidden = !showProgress;
     progressFields.elements.enabled.checked = progress?.own?.enabled ?? !!progress?.here;
     progressFields.elements.scope.value = progress?.own?.scope ?? 'branch';
     progressFields.elements.scope.disabled = !progressFields.elements.enabled.checked;
     progressFields.querySelector('small').hidden = !progress || !!progress.own;
-    inspectorFields.elements.type.disabled = !!system;
-    const values = {status:task?.state, priority:task?.priority, due:task?.due, remind:task?.remind,
-      repeat:task?.repeat?.split(':')[0], type:block.type, language:block.properties.language};
-    for (const [name, value] of Object.entries(values)) {
-      const field = inspectorFields.elements[name];
-      if (field.value !== (value || '')) field.value = value || '';
-      field.closest('label').hidden = name === 'language' ? block.type !== 'code' : !!system && name !== 'type';
+    $('#block-commands').hidden = !!system;
+    if (!system) {
+      const format = panelView.blockFormat(block);
+      for (const button of scope.querySelectorAll('#block-commands [data-format]')) {
+        const selected = button.dataset.format === 'task' ? !!task : button.dataset.format === format;
+        button.setAttribute('aria-pressed',String(selected));
+      }
+      $('#block-favorite').setAttribute('aria-pressed',String(block.properties.favorite === true));
     }
-    const title = custom ? block.text : inspectorLabel(block);
+    for (const [name, value] of Object.entries(fields)) {
+      const field = inspectorFields.elements[name];
+      if ((changed || activeElement() !== field) && field.value !== (value || '')) field.value = value || '';
+      field.closest('label').hidden = name === 'language' ? block.type !== 'code' :
+        !!system || !!task && !editing;
+    }
+    inspectorFields.hidden = !!system && !custom;
+    if (task) {
+      edit.textContent = editing ? 'Done' : 'Edit';
+      $('#panel-state').textContent = inspectorFields.elements.status.selectedOptions[0]?.text || 'No status';
+      $('#panel-priority').textContent = task.priority ? inspectorFields.elements.priority.selectedOptions[0]?.text || task.priority : 'No priority';
+      $('#panel-due').textContent = (overdue ? 'Overdue · ' : '') + (task.due || 'No due date');
+      $('#panel-due').classList.toggle('overdue',overdue);
+      renderTaskLinks(context.address);
+    }
     $('#inspector-title').textContent = title;
     $('#inspector-title').title = title;
-    const ancestors = [];
-    for (let parent = node.parent; parent; parent = parent.parent) ancestors.push(branchLabel(parent));
     $('#inspector-parent').textContent = ancestors[0] ?? doc().name;
     $('#inspector-level').textContent = ancestors.length + (atRoot ? 1 : 2);
     if (!atRoot || !ancestors.length) ancestors.push(doc().name);
@@ -9220,6 +9943,96 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (system?.kind === 'attachments') children = workspaceAttachments().size;
     $('#inspector-children').textContent = children;
     $('#inspector-id').textContent = doc().origins?.get(block.id)?.block?.id || block.id;
+    const stats = !system && ['text','quote'].includes(block.type) && panelView.statistics(outline,node);
+    for (const [id,value] of [['words',stats && stats.words.toLocaleString()],['minutes',stats && stats.minutes + ' min'],
+      ['modified',stats && stats.modified?.toLocaleString()]]) {
+      const cell = $('#panel-' + id);
+      cell.hidden = cell.previousElementSibling.hidden = !value;
+      cell.textContent = value || '';
+    }
+    renderDestinations(node);
+  }
+
+  function renderTaskLinks(address) {
+    const index = referenceIndex(), target = index.targets.get(address);
+    const links = [...(index.outgoingText.get(address) || [])].filter(id => id !== address && currentTask(id));
+    panelRows($('#panel-source'),[{key:address,label:'Source',detail:target?.trail,
+      activate:panelDestination(address,() => !!currentTask(address),root => {
+        const source = referenceIndex().targets.get(address);
+        openDoc(ROOT,undefined,{blockId:address,within:source.parentId || root.sections.get(source.section.id),cursor:{col:0}});
+      })}]);
+    $('#panel-linked').hidden = !links.length;
+    panelRows($('#linked-rows'),links.map(id => ({key:id,label:index.targets.get(id).label,
+      activate:panelDestination(id,() => currentTask(id) && referenceIndex().outgoingText.get(address)?.has(id),
+        () => openReferencedBlock(id))})));
+  }
+
+  let sectionTargets = [], markerFrame = 0, currentMarker;
+  function clearSectionMarker() {
+    cancelAnimationFrame(markerFrame);
+    markerFrame = 0;
+    sectionTargets = [];
+    currentMarker?.removeAttribute('aria-current');
+    currentMarker = null;
+  }
+
+  function scheduleMarker() {
+    if (!sectionTargets.length || markerFrame) return;
+    markerFrame = requestAnimationFrame(() => {
+      markerFrame = 0;
+      if (!sectionTargets.length || inspector.hidden || panelTab !== 'properties') return;
+      const top = scroller.getBoundingClientRect().top + ($('#scroller > .outline-filter-bar')?.offsetHeight || 0) + 1;
+      // Section rows follow document order. Find the last heading above the reading edge.
+      let lo = 0, hi = sectionTargets.length;
+      while (lo + 1 < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (sectionTargets[mid].row.getBoundingClientRect().top > top) hi = mid;
+        else lo = mid;
+      }
+      const selected = sectionTargets[lo];
+      if (currentMarker !== selected.button) {
+        currentMarker?.removeAttribute('aria-current');
+        currentMarker = selected.button;
+        currentMarker.setAttribute('aria-current','location');
+      }
+    });
+  }
+
+  function renderDestinations(node) {
+    const outline = parsed();
+    const rows = panelView.sections(visibleRows(),node,n => workspaceBlockId(outline.starts.get(n.line)),branchLabel);
+    $('#panel-contents').hidden = !rows.length;
+    const list = $('#section-rows');
+    const byLine = new Map();
+    if (rows.length) {
+      for (const row of page.querySelectorAll('[data-row]')) byLine.set(+row.dataset.row,row);
+    } else clearSectionMarker();
+    panelRows(list,rows.map(({key,line,label,ordinal,repeated}) => ({
+      key,label:repeated ? ordinal + '. ' + label : label,
+      activate:panelDestination(key,() => {
+        const row = byLine.get(line);
+        return row?.isConnected && workspaceBlockId(parsed().starts.get(line)) === key &&
+          parsed().tree.byLine.get(line)?.parent === parsed().tree.byLine.get(branch);
+      },() => {
+        const row = byLine.get(line);
+        row.scrollIntoView({block:'start'});
+        focusRow(row);
+        row.classList.add('panel-destination');
+        setTimeout(() => row.classList.remove('panel-destination'),1200);
+        scheduleMarker();
+      })
+    })));
+    sectionTargets = rows.map(({line,label,ordinal},i) => {
+      const button = list.children[i];
+      button.setAttribute('aria-label',ordinal + '. ' + label);
+      return {button,row:byLine.get(line)};
+    }).filter(entry => entry.row);
+    scheduleMarker();
+  }
+
+  function currentInspectorBlock(block) {
+    return !inspector.hidden && panelTab === 'properties' && block && block.id === inspector.dataset.block &&
+      panelContext().address === inspector.dataset.address;
   }
 
   function updateUserNode(section, changes) {
@@ -9233,11 +10046,66 @@ function createEditor(scope, kind = 'main', initial = null) {
     refreshInspector();
   }
 
+  function runBlockCommand(event) {
+    const button = event.target.closest('button');
+    const file = doc(), outline = parsed(file), block = outline.starts.get(branch);
+    if (!button || !currentInspectorBlock(block) || systemAt(branch)) return;
+    const format = button.dataset.format;
+    if (format === 'task' && block.properties.task) {
+      if ($('#panel-task-edit').getAttribute('aria-expanded') !== 'true') $('#panel-task-edit').click();
+      else inspectorFields.elements.status.focus();
+      return;
+    }
+    try {
+      let blocks;
+      if (button.id === 'block-duplicate') {
+        const node = outline.tree.byLine.get(branch);
+        const start = file.blocks.indexOf(block);
+        let end = start + 1;
+        while (end < file.blocks.length && outline.positions.get(file.blocks[end].id) <= node.end) end++;
+        blocks = file.blocks.slice();
+        blocks.splice(end,0,...copyBlocks(blocks.slice(start,end)));
+      } else {
+        const next = button.id === 'block-favorite'
+          ? setBlockProperty(block,'favorite',!block.properties.favorite)
+          : panelView.turnInto(block,format);
+        if (next === block) return;
+        blocks = file.blocks.map(item => item === block ? next : item);
+      }
+      if (!storeBlocks(file,blocks,{line:branch,col:0})) return;
+      render();
+      if (button.id === 'block-duplicate') notify('Branch duplicated below the original.');
+      if (format === 'task') $('#panel-task-edit').click();
+      else button.focus({preventScroll:true});
+    } catch (error) { notify(error.message); }
+  }
+
   function setupInspector() {
+    $('#panel-close').onclick = $('#panel-backdrop').onclick = () => dismissPanel();
+    narrowPanel.addEventListener('change',() => {
+      const hadFocus = inspector.contains(activeElement()) || activeElement() === divider;
+      overlayOpen = false;
+      panelOpener = null;
+      refreshInspector();
+      if (hadFocus && inspector.hidden) inspectorToggle.focus({preventScroll:true});
+    },{signal});
+    scroller.addEventListener('scroll',scheduleMarker,{passive:true,signal});
+    const layoutObserver = new ResizeObserver(scheduleMarker);
+    layoutObserver.observe(page);
+    layoutObserver.observe(scroller);
+    signal.addEventListener('abort',() => { layoutObserver.disconnect(); clearSectionMarker(); });
+    $('#block-commands').onclick = runBlockCommand;
+    $('#panel-diary').onclick = () => focusPanelDestination(() => openDay(dayKey(new Date())));
+    $('#panel-task-edit').onclick = function () {
+      const expand = this.getAttribute('aria-expanded') !== 'true';
+      this.setAttribute('aria-expanded',String(expand));
+      refreshInspector();
+      if (expand) inspectorFields.elements.status.focus();
+    };
     const progressFields = $('#progress-fields');
     progressFields.onchange = () => {
       const file = doc(), block = parsed(file).starts.get(branch);
-      if (inspector.hidden || progressFields.hidden || !block || block.id !== inspector.dataset.block) return;
+      if (progressFields.hidden || !currentInspectorBlock(block)) return;
       const setting = {enabled:progressFields.elements.enabled.checked, scope:progressFields.elements.scope.value};
       const system = systemAt(branch), spot = {line:branch, col:0};
       if (!system) {
@@ -9259,7 +10127,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       openIconPicker(dialog, showDialog, system.block.properties.icon, glyph => {
         closeDialog();
         const current = systemAt(branch);
-        if (current?.block.id !== system.block.id || current.block.properties.icon === glyph || !iconLabels.has(glyph)) return;
+        if (!currentInspectorBlock(current?.block) || current.block.id !== system.block.id || current.block.properties.icon === glyph || !iconLabels.has(glyph)) return;
         updateUserNode(doc().origins.get(current.block.id).file, {icon:glyph});
       });
     };
@@ -9291,7 +10159,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     };
     inspectorFields.addEventListener('change', event => {
       const field = event.target, file = doc(), block = parsed(file).starts.get(branch);
-      if (inspector.hidden || inspectorFields.disabled || !block || block.id !== inspector.dataset.block) return;
+      if (inspectorFields.disabled || !currentInspectorBlock(block)) return;
       const system = systemAt(branch);
       if (system?.kind === 'user') {
         if (field.name !== 'nodeName') return;
@@ -9636,8 +10504,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     } else {
       if (activeTag) crumbs.push({label:'#' + activeTag, action:'back-to-tag'});
       if (!panel && view !== 'home' && !activeTag) crumbs.push({label:'Home', action:'home'});
-      if (view === 'tasks' || view === 'outline' && !atRoot) crumbs.push({label:rootDoc().name, action:'root'});
-      crumbs.push({ label:view === 'home' ? 'Home' : view === 'tasks' ? 'Tasks' : doc().name, action:'full' });
+      if (view === 'today' || view === 'tasks' || view === 'outline' && !atRoot) crumbs.push({label:rootDoc().name, action:'root'});
+      crumbs.push({ label:view === 'today' ? 'Today' : view === 'home' ? 'Home' : view === 'tasks' ? 'Tasks' : doc().name, action:'full' });
     }
     if (view === 'outline' && branch !== null) {
       const path = [];
@@ -9657,7 +10525,12 @@ function createEditor(scope, kind = 'main', initial = null) {
   function refreshDateLabels() {
     const now = new Date();
     if (displayedDay === dayKey(now)) return;
+    if (!panel && view === 'outline' && panelTab === 'properties') refreshInspector();
     if (view === 'home') return render();
+    if (view === 'today') {
+      refreshToday();
+      return scheduleDateRefresh();
+    }
     for (const time of page.querySelectorAll('time.node-due')) time.outerHTML = dueTime(time.dateTime, now);
     if (taskGrouping === 'due' && page.querySelector('.task-results')) {
       displayedTasks = null;
@@ -9683,7 +10556,7 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function rememberPage(navigating, spot) {
     const destination = {view};
-    if (view !== 'home') {
+    if (view !== 'home' && view !== 'today') {
       destination.file = doc().id;
       destination.branch = parsed().starts.get(branch)?.id ?? null;
       if (activeTag) destination.tag = activeTag;
@@ -9708,15 +10581,14 @@ function createEditor(scope, kind = 'main', initial = null) {
     branch = file ? parsed(file).positions.get(destination.branch) ?? null : null;
     if (panel && view === 'outline' && destination.branch && branch === null) {
       atRoot = true;
-      if (kind === 'scratch') branch = parsed().positions.get(rootDoc().scratchId) ?? null;
-      else view = 'choose';
+      view = 'choose';
     }
     activeTag = destination.tag ?? null;
     previousTagView = destination.previousView ?? 'outline';
     previousTagScroll = entry.previousScroll ?? 0;
     revealed.clear();
     blankLine = null;
-    if (view === 'home' || view === 'tasks') setFocusMode(false);
+    if (view === 'home' || view === 'today' || view === 'tasks') setFocusMode(false);
     const line = view === 'outline' && file ? parsed(file).positions.get(entry.target) : undefined;
     if (line !== undefined) {
       revealLocation(line);
@@ -9759,7 +10631,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         }
       }
       replaceOutlinePage(outlineMarkup(),keepRow);
-      refreshBacklinks(); refreshQuestions(); refreshTakeaways();
+      refreshBacklinks(); refreshQuestions(); refreshTakeaways(); refreshInspector();
     }
     highlightFilter(page,outline,filterView,kind);
   }
@@ -9813,7 +10685,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     resetPaneDrag();
     updateBreadcrumbs();
     renderSide();
-    frame.classList.toggle('home-view', view === 'home');
+    frame.classList.toggle('home-view', view === 'home' || view === 'today');
     if (kind === 'outline') setSwapEnabled(mainCanSwap);
     if (kind === 'outline' && view === 'outline') rememberPanel('.sideOutline',mainOutlineTarget() || '',true);
     if (!panel) try {
@@ -9836,6 +10708,9 @@ function createEditor(scope, kind = 'main', initial = null) {
         const block = parsed().starts.get(n.line), glyph = systemAt(n.line)?.kind === 'user' ? block.properties.icon : 'tree';
         return '<button class="panel-pick" data-jump-block="' + block.id + '">' + icon(glyph) + escape(branchLabel(n)) + '</button>';
       }).join('');
+    } else if (view === 'today') {
+      page.innerHTML = todayView.dashboardHTML(dashboard);
+      refreshToday();
     } else if (view === 'home') {
       const now = new Date();
       const tasks = workspaceTasks().filter(({node}) => ['todo','progress'].includes(node.state));
@@ -9895,16 +10770,11 @@ function createEditor(scope, kind = 'main', initial = null) {
     save();
     const file = id === ROOT ? rootDoc() : state.docs.find(item => item.id === id);
     if (!file) return;
-    if (id !== ROOT && (kind === 'scratch' || localDate(file.dailyDate) || file.system === 'scratch' || file.system === 'user')) {
+    if (id !== ROOT && (localDate(file.dailyDate) || file.system === 'scratch' || file.system === 'user')) {
       const root = rootDoc(), section = root.sections.get(id);
       const local = blockId ? file.blocks.find(b => b.id === blockId) : parsed(file).starts.get(line);
       const address = workspaceBlockId(local,file);
       return openDoc(ROOT, undefined, {fromTag, blockId:address || section, within:zoom && address ? address : section});
-    }
-    if (kind === 'scratch') {
-      const root = rootDoc(), address = blockId || parsed(root).starts.get(line)?.id;
-      if (address && root.origins.get(address)?.file.system !== 'scratch') return mainEditor.openSide(address);
-      if (!address) return openDoc(ROOT, undefined, {blockId:root.scratchId, zoom:true});
     }
     if (file.heading && line === undefined && !blockId) return openDoc(ROOT, undefined, {fromTag, blockId:rootDoc().sections.get(id), zoom:true});
     if (blockId) {
@@ -10022,7 +10892,26 @@ function createEditor(scope, kind = 'main', initial = null) {
     return field;
   }
 
-  function beginTaskEditing({task, col, end, direction}) {
+  function beginTaskEditing({task, col, end, direction, occurrence}) {
+    if (occurrence) {
+      const current = currentTask(task);
+      if (!current || !occurrence.isConnected) {
+        refreshToday();
+        return notify('This task is no longer available.');
+      }
+      const {root,block} = current, button = occurrence.querySelector('.today-title');
+      const field = blockField(root,block);
+      field.className = 'today-editor markdown';
+      field.setAttribute('aria-label',button.getAttribute('aria-label'));
+      if (block.type === 'code' || block.type === 'table') field.dataset.syntax = 'true';
+      field.value = field.sourceText = block.text;
+      button.hidden = true;
+      button.after(field);
+      bookHistory(root).group = null;
+      field.focus();
+      field.setSelectionRange(col ?? block.text.length,end ?? block.text.length,direction);
+      return field;
+    }
     if (!task) return;
     const row = page.querySelector('[data-task-source="' + task + '"]');
     const root = rootDoc(), block = root.origins.get(task)?.item;
@@ -10126,7 +11015,16 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function toggleTask(file, line, options = {}, focusSource = true) {
-    const { lines, tree } = parsed(file);
+    const { lines, tree, starts } = parsed(file);
+    // Structured status changes must not reinterpret a literal title suffix as a reminder.
+    const block = starts.get(line);
+    if (options.state && block?.properties.task && (view === 'today' || block.rootId?.startsWith('capture-') || block.id.startsWith('capture-'))) {
+      const updated = setBlockProperty(block,'status',options.state);
+      if (storeBlocks(file,file.blocks.map(b=>b === block ? updated : b),caret())) {
+        if (view === 'today') refreshToday(); else render();
+      }
+      return;
+    }
     const plan = model.toggle(lines, line, line, { ...options, tree });
     if (!plan) return;
     planning.advanceCompleted(lines, plan.lines);
@@ -10151,6 +11049,19 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function changeTaskCheck(trigger, options) {
+    const occurrence = trigger.closest('.today-lists [data-address]');
+    if (occurrence) {
+      const id = occurrence.dataset.address, current = currentTask(id);
+      const list = occurrence.parentElement, index = [...list.children].indexOf(occurrence);
+      if (!current) {
+        refreshToday();
+        notify('This task is no longer available.');
+      } else if (current.block.properties.task.state !== options.state) {
+        toggleTask(current.root,current.line,options,false);
+      }
+      focusTodayRow(list,id,index,'.check');
+      return;
+    }
     const file = fileById(trigger.dataset.file);
     const line = file && parsed(file).positions.get(trigger.dataset.statusId);
     const task = file && parsed(file).starts.get(line)?.properties.task;
@@ -10238,7 +11149,6 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (system?.kind === 'diary') return openDiary();
     if (system?.kind === 'day') return openDay(system.key);
     const spot = caret();
-    if (kind === 'scratch' && rootDoc().origins.get(parsed().starts.get(node.line).id)?.file.system !== 'scratch') return;
     branch = node.line; revealed.clear();
     render(spot && parsed().tree.byLine.get(spot.fence ?? spot.line) === node ? spot : { line:branch, col:0 }, true);
     scroller.scrollTop = 0;
@@ -10246,10 +11156,6 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function widenBranch() {
     if (inset) return inset.parent.open(inset.source);
-    if (kind === 'scratch' && mainOutlineTarget() === rootDoc().scratchId) {
-      if (outlineLayout !== 'title') mainEditor.openDoc(ROOT);
-      return;
-    }
     if (branch === null) {
       if (!atRoot) openDoc(ROOT,undefined,outlineLayout !== 'title' ? {blockId:outlineAncestors().at(-1)?.id,zoom:true,fromTag:activeTag} : {});
       return;
@@ -10314,6 +11220,21 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function saveInput(e) {
     const field = e.target;
+    if (field.matches('.today-editor')) {
+      const current = currentTask(field.blockId);
+      if (!current || current.block.text !== field.sourceText) {
+        notify('This task changed elsewhere. Copy your text and reopen the source.');
+        return;
+      }
+      const {root,block} = current;
+      if (field.value === block.text) return;
+      const updated = {...block,text:field.value};
+      if (storeBlocks(root,root.blocks.map(b=>b === block ? updated : b),null,'task-' + block.id)) {
+        field.sourceText = updated.text;
+        refreshToday();
+      }
+      return;
+    }
     if (field.matches('.cell-editor')) return saveCell(field);
     if (field.matches('.tag-input')) {
       const root = rootDoc(), id = field.closest('.tagged-item').dataset.tagSource;
@@ -10406,6 +11327,11 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (field && e.newState === 'closed') finishBlurredWriting(field);
   });
   page.addEventListener('focusout', e => {
+    if (e.target.matches('.today-editor')) {
+      const field = e.target;
+      setTimeout(()=>{ if (field.isConnected && field !== activeElement()) finishTodayEdit(field,false); },0);
+      return;
+    }
     if (filterView) setTimeout(syncEditedFilter,0);
     const tagged = e.target.closest('.tagged-item');
     if (e.target.matches('.cell-editor')) finishCell(e.target);
@@ -10540,12 +11466,21 @@ function createEditor(scope, kind = 'main', initial = null) {
     const rect = row.getBoundingClientRect(), y = e.clientY - rect.top;
     const edge = Math.min(10, rect.height / 3);
     const placement = line === branch ? 'child' : y < edge ? 'before' : y > rect.height - edge ? 'after' : 'child';
+    return moveTarget(draggedBlock,row,placement);
+  }
+
+  function moveTarget(drag,row,placement) {
+    if (drag.root !== rootDoc() || !page.contains(row)) return null;
+    const local = parsed(), line = row.dataset.taskSource ? local.positions.get(row.dataset.taskSource) : +row.dataset.row;
+    const node = local.tree.byLine.get(line);
+    if (!node || node.line !== line || line === branch && placement !== 'child') return null;
     const system = systemAt(line);
     if (system && !(acceptsSystemChildren(system) && placement === 'child')) return null;
 
     // A file view and the workspace can display the same block at different lines.
     // Move within the destination file when possible, or edit both files together.
-    const {root, id} = draggedBlock, origin = root.origins.get(id);
+    const {root, id} = drag, origin = root.origins.get(id);
+    if (!origin || root.systems.has(id)) return null;
     const file = origin?.file === doc() && origin.block ? origin.file : root;
     const outline = parsed(file);
     const from = outline.positions.get(file === root ? id : origin.block.id);
@@ -10587,7 +11522,10 @@ function createEditor(scope, kind = 'main', initial = null) {
     e.preventDefault();
     const target = dropTarget(e), source = draggedBlock;
     clearDrop(); draggedBlock = null;
-    if (!target) return;
+    if (target) applyPaneMove(source,target);
+  });
+
+  function applyPaneMove(source,target) {
     const {file, from, to, placement} = target, previous = parsed(file);
     const blocks = moveBranch(file.blocks, previous, from, to, placement);
     if (!blocks) return;
@@ -10606,7 +11544,51 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (target.row.dataset.taskSource) return renderTaskChange(previous, line, 0, id);
     restoreStructure(previous, line);
     render({line, col:0});
-  });
+  }
+
+  function moveChoices(source) {
+    const choices = [];
+    if (view !== 'outline' && view !== 'tasks') return choices;
+    for (const row of page.querySelectorAll('[data-row], [data-task-source]')) {
+      if (row.closest('details:not([open])') || row.closest('[hidden]')) continue;
+      const placements = ['child','before','after'].filter(p => moveTarget(source,row,p));
+      if (!placements.length) continue;
+      const node = parsed().tree.byLine.get(row.dataset.taskSource ?
+        parsed().positions.get(row.dataset.taskSource) : +row.dataset.row);
+      choices.push({row,placements,label:branchLabel(node)});
+    }
+    return choices;
+  }
+
+  function choosePaneMove(id) {
+    const other = panel ? mainEditor : panels.get(panelTab);
+    const source = {page,root:rootDoc(),id};
+    const choices = other?.moveChoices(source) || [];
+    if (!choices.length) return notify('Open another outline with an available destination first.');
+    showDialog('Move branch to ' + (panel ? 'main outline' : 'Side Outline'),
+      '<form id="move-pane-form"><label>Destination<select class="field" name="destination"></select></label>' +
+      '<label>Placement<select class="field" name="placement"></select></label>' +
+      '<button type="submit" class="primary">Move branch</button><button type="button">Cancel</button></form>');
+    const form = $('#move-pane-form'), {destination,placement} = form.elements;
+    choices.forEach(({label},i) => destination.add(new Option((i+1) + '. ' + label,i)));
+    destination.onchange = () => {
+      placement.replaceChildren();
+      for (const p of choices[destination.value].placements) {
+        placement.add(new Option({child:'As last child',before:'Before',after:'After'}[p],p));
+      }
+    };
+    destination.onchange();
+    form.querySelector('[type=button]').onclick = closeDialog;
+    form.onsubmit = event => {
+      event.preventDefault();
+      const choice = choices[destination.value];
+      const target = choice && other.moveTarget(source,choice.row,placement.value);
+      closeDialog();
+      if (!target) return notify('The destination changed. Choose it again.');
+      if (panel) mainEditor.dismissPanel(false);
+      other.applyPaneMove(source,target);
+    };
+  }
 
   function adjacentEditor(field, up) {
     if (field.dataset.task) {
@@ -10814,6 +11796,11 @@ function createEditor(scope, kind = 'main', initial = null) {
     if (field.matches('markdown-field') && !e.isComposing && e.cancelable && e.inputType === 'insertText' && /[\r\n]/.test(e.data || '')) {
       e.preventDefault();
       return replaceWritingSelection(field,e.data.replace(/\r\n?/g,'\n'));
+    }
+    if (field.matches('.today-editor') && !e.isComposing && e.cancelable &&
+        (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak')) {
+      e.preventDefault();
+      return e.inputType === 'insertParagraph' ? finishTodayEdit(field,true) : insertSoftBreak(field);
     }
     if (field.matches('.tag-input')) {
       field.tagSelection = caret();
@@ -11248,6 +12235,7 @@ function createEditor(scope, kind = 'main', initial = null) {
     const blocks = root.blocks.slice();
     blocks.splice(root.notesEnd, 0, task);
     if (!storeBlocks(root, blocks, caret() || {newTask:true})) return;
+    taskScope = null;
     if (taskFilter === 'done' || taskFilter === 'cancelled') taskFilter = 'all';
     branch = parsed().positions.get(rootDoc().tasksId);
     render({task:task.id, col:0});
@@ -11308,7 +12296,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     displayedTasks = workspaceTasks();
     const nodes = [], groups = [];
     const bySection = new Map();
-    for (const {node, file, section, address, block} of displayedTasks) {
+    const scoped = !panel && view === 'tasks' ? taskSummary().items : displayedTasks;
+    for (const {node, file, section, address, block} of scoped) {
       if (!(taskFilter === 'all' || (taskFilter === 'open' ? ['todo','progress'].includes(node.state) : node.state === taskFilter))) continue;
       const task = {...node, uri:file.id, section, address, block};
       nodes.push(task);
@@ -12347,7 +13336,8 @@ function createEditor(scope, kind = 'main', initial = null) {
     const outline = parsed(rootDoc()), sideLine = outline.positions.get(sideId);
     const shareable = sideLine !== undefined && outline.tree.byLine.get(sideLine)?.line === sideLine;
     const quick = (editable && !task ? '<button data-action="branch-item" aria-label="Focus branch">' + icon('focus') + 'Focus</button>' : '') +
-      (shareable ? '<button data-action="open-side-outline" data-block="' + escape(sideId) + '" aria-label="Open in Side Outline">' + icon('panelRight') + 'Side Outline</button>' : '');
+      (shareable ? '<button data-action="open-side-outline" data-block="' + escape(sideId) + '" aria-label="Open in ' +
+        (panel && !inset ? 'main outline' : 'Side Outline') + '">' + icon('panelRight') + (panel && !inset ? 'Main outline' : 'Side Outline') + '</button>' : '');
     const favorite = button('favorite',block.properties.favorite === true ? 'Remove from favorites' : 'Add to favorites','star');
     const groups = [];
     if (shareable && !attachment && !rootDoc().systems.has(sideId)) {
@@ -12371,7 +13361,10 @@ function createEditor(scope, kind = 'main', initial = null) {
         button('plan','Plan task…','clock') + button('row-checkbox','Add or remove checkbox','checkSquare') + button('cycle','Cycle task state','lucide-rotate-cw')]);
       groups.push(['organize','Organize branch','tree',
         button('nest','Indent branch','lucide-list-indent-increase') + button('unnest','Outdent branch','lucide-list-indent-decrease') +
-        button('up','Move branch up','lucide-arrow-up') + button('down','Move branch down','lucide-arrow-down') + button('duplicate','Duplicate branch','lucide-copy')]);
+        button('up','Move branch up','lucide-arrow-up') + button('down','Move branch down','lucide-arrow-down') +
+        (shareable && !inset && !rootDoc().systems.has(sideId) ? '<button class="option" data-action="move-pane" data-block="' +
+          escape(sideId) + '">' + icon('panelRight') + 'Move to other pane…</button>' : '') +
+        button('duplicate','Duplicate branch','lucide-copy')]);
     }
     const content = (['text','quote'].includes(block.type) ? button('attach-file','Attach file…','paperclip') : '') +
       (editable && !task ? button('link','Insert item reference…','link') + button('backlinks','Show referring bullets','tree') : '') + button('wiki-backlinks','Backlinks','tree') +
@@ -12750,6 +13743,7 @@ function createEditor(scope, kind = 'main', initial = null) {
 
   function toggleWorkspace(show) {
     if (show && document.body.classList.contains('focus-mode')) setFocusMode(false);
+    if (show) dismissPanel(false);
     if (narrowNavigation.matches) drawerOpen = show;
     else {
       desktopNavigation = show;
@@ -12771,14 +13765,20 @@ function createEditor(scope, kind = 'main', initial = null) {
     } else if ($('#export-menu').contains(activeElement())) trigger.focus();
   }
 
+  function newDay(key, first) {
+    const file = makeDoc(uniqueName(longDate.format(localDate(key)), state.docs), '- ', 3);
+    const id = 'diary-' + key;
+    if (!state.docs.some(f => f.id === id)) file.id = id;
+    file.dailyDate = key;
+    if (first) file.blocks = [first];
+    else file.blocks[0].id = 'entry';
+    return file;
+  }
+
   function ensureDay(key) {
     let file = state.docs.find(f => f.dailyDate === key);
     if (!file) {
-      file = makeDoc(uniqueName(longDate.format(localDate(key)), state.docs), '- ', 3);
-      const id = 'diary-' + key;
-      if (!state.docs.some(f => f.id === id)) file.id = id;
-      file.dailyDate = key;
-      file.blocks[0].id = 'entry';
+      file = newDay(key);
       state.docs = state.docs.concat(file);
       history.delete(ROOT);
       // A new day shifts workspace rows in every pane, including the one that opened it.
@@ -12786,6 +13786,157 @@ function createEditor(scope, kind = 'main', initial = null) {
       for (const pane of [...editors]) pane.refresh();
     }
     return file;
+  }
+
+  function focusTodayRow(list,id,index,selector) {
+    const row = [...list.children].find(item=>item.dataset.address === id) || list.children[index];
+    const fallback = list.id === 'today-critical' ? $('#critical-heading') : $('#today-filter');
+    (row?.querySelector(selector) || fallback).focus({preventScroll:true});
+  }
+
+  function finishTodayEdit(field,focus) {
+    const row = field.closest('[data-address]');
+    if (!row) return;
+    const title = row.querySelector('.today-title');
+    title.hidden = false;
+    field.remove();
+    refreshToday();
+    if (focus) (row.querySelector('.today-title') || page).focus({preventScroll:true});
+  }
+
+  function refreshToday(tasksOnly = false) {
+    if (view !== 'today') return;
+    const active = activeElement(), origin = active.closest('.today-lists [data-address]');
+    const list = origin?.parentElement, index = list && [...list.children].indexOf(origin);
+    const root = rootDoc(), check = (node,address,source) => checkButton(node,root,address,source);
+    const result = todayView.projectToday(workspaceTasks(),dayKey(new Date()));
+    if (!inspector.hidden && panelTab === 'properties') renderOverview('today',result);
+    if (!tasksOnly) {
+      todayView.updateHeading(page,result);
+      todayView.updateList($('#today-critical'),result.critical,result.day,check,'No critical reminders');
+    }
+    if ($('#today-filter').value !== dashboard.filter) $('#today-filter').value = dashboard.filter;
+    todayView.updateList($('#today-tasks'),result[dashboard.filter],result.day,check,'No tasks in this view');
+    $('#quick-capture .capture-date').classList.toggle('dated',!!dashboard.draft.due);
+    $('#quick-capture .date-clear').hidden = !dashboard.draft.due;
+    captureFeedback();
+    if (list && !active.isConnected) {
+      const selector = active.matches('.check') ? '.check' : active.matches('.today-source') ? '.today-source' : '.today-title';
+      focusTodayRow(list,origin.dataset.address,index,selector);
+    }
+  }
+
+  page.addEventListener('change', e => {
+    if (e.target.id !== 'today-filter') return;
+    dashboard.filter = e.target.value;
+    refreshToday(true);
+  });
+  page.addEventListener('input', e => {
+    if (e.target.form?.id !== 'quick-capture') return;
+    const {kind,title,due} = e.target.form.elements;
+    if (dashboard.pending) return;
+    dashboard.draft = {kind:kind.value,text:title.value,due:due.value};
+    if (dashboard.message) { dashboard.message = ''; captureFeedback(); }
+    due.parentElement.classList.toggle('dated',!!due.value);
+    $('#quick-capture .date-clear').hidden = !due.value;
+  });
+  page.addEventListener('submit', e => {
+    if (e.target.id !== 'quick-capture') return;
+    e.preventDefault();
+    if (dashboard.pending || e.isComposing || dashboard.composing) return;
+    const {title,kind,due} = e.target.elements;
+    const draft = dashboard.draft = {text:title.value,kind:kind.value,due:due.value};
+    const day = dayKey(new Date()), root = rootDoc();
+    let id, block;
+    do { id = 'capture-' + uid(); } while (root.origins.has(id));
+    try {
+      block = todayView.captureBlock(draft,id);
+    } catch (error) {
+      dashboard.message = error.message;
+      captureFeedback();
+      title.focus();
+      return;
+    }
+    const existing = state.docs.find(f=>f.dailyDate === day);
+    const next = existing ? state.docs.map(f=>f === existing ? {...f,blocks:f.blocks.concat(block)} : f)
+      : state.docs.concat(newDay(day,block));
+    dashboard.pending = {day,block,workspace:storageKey};
+    dashboard.message = '';
+    storeSections(root,next,null);
+    refreshToday();
+    save();
+  });
+
+  function captureFeedback() {
+    if (view !== 'today') return;
+    const form = $('#quick-capture');
+    if (!form) return;
+    const {kind,title,due} = form.elements;
+    const busy = !!dashboard.pending;
+    const failure = busy && (storageFailed || readFailed);
+    title.readOnly = busy;
+    kind.disabled = due.disabled = form.querySelector('.date-clear').disabled = form.querySelector('[type=submit]').disabled = busy;
+    form.setAttribute('aria-busy',String(busy && !failure));
+    const message = failure || (busy ? 'Saving to Diary…' : dashboard.message);
+    const live = $('.capture-feedback [role=status]');
+    if (live.textContent !== message) live.textContent = message;
+    const retry = $('[data-action="retry-capture"]');
+    retry.hidden = !failure;
+    retry.disabled = !!(diskSaving || retryingStorage);
+    retry.textContent = storageFailed ? 'Retry save' : 'Retry reading';
+    const rows = busy ? '.today-lists [data-address]' : '.today-lists .capture-pending';
+    for (const row of page.querySelectorAll(rows)) {
+      const pending = row.dataset.address === dashboard.pending?.block.rootId;
+      row.classList.toggle('capture-pending',pending);
+      row.querySelector('.check').disabled = row.querySelector('.today-title').disabled = pending;
+    }
+  }
+
+  function captureSaved(snapshot) {
+    const pending = dashboard?.pending;
+    if (!pending || pending.workspace !== storageKey || captureStatus(snapshot,pending) !== 'saved') return;
+    const {kind,due} = dashboard.draft;
+    dashboard.pending = null;
+    dashboard.draft = {kind,text:'',due:''};
+    dashboard.message = 'Saved to Diary · ' + longDate.format(localDate(pending.day));
+    if (kind === 'task') dashboard.filter = due > dayKey(new Date()) ? 'upcoming' : 'daily';
+    if (view !== 'today') return;
+    const form = $('#quick-capture');
+    form.elements.title.value = form.elements.due.value = '';
+    refreshToday();
+    if (form.contains(activeElement()) || activeElement() === document.body || activeElement().closest('.capture-feedback')) {
+      form.elements.title.focus({preventScroll:true});
+    }
+  }
+
+  if (!panel) {
+    for (const event of ['compositionstart','compositionend']) page.addEventListener(event,e=>{
+      if (e.target.form?.id === 'quick-capture') dashboard.composing = event === 'compositionstart';
+    });
+    document.addEventListener('keydown', e=>{
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.key.toLowerCase() !== 'j' ||
+          e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open]') ||
+          e.composedPath().some(el=>el.matches?.('dialog[open]'))) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (drawerOpen) closeDrawer();
+      dismissPanel(false);
+      openToday();
+      $('#quick-capture').elements.title.focus();
+    },{capture:true,signal});
+  }
+
+  function openToday() {
+    if (panel) return;
+    if (view !== 'today') {
+      activeElement().blur();
+      save();
+      view = 'today'; atRoot = true; branch = activeTag = null;
+      setFocusMode(false);
+      render(null,true);
+      page.focus({preventScroll:true});
+      scroller.scrollTop = 0;
+    }
   }
 
   function openDiary() {
@@ -12804,7 +13955,9 @@ function createEditor(scope, kind = 'main', initial = null) {
     function destination() {
       closeDialog();
       if (!otherPanel) return sourcePane;
-      return sourcePane === mainEditor ? mainEditor.sideOutline() : mainEditor;
+      if (sourcePane === mainEditor) return mainEditor.sideOutline();
+      mainEditor.dismissPanel(false);
+      return mainEditor;
     }
     function openBlock(id, fromTag = null) {
       const pane = destination();
@@ -12830,6 +13983,10 @@ function createEditor(scope, kind = 'main', initial = null) {
       return destination().openDoc(ROOT,undefined,{blockId,within,cursor:cursor || {col:0}});
     }
     if (el.dataset.firstBlock) return destination().openDoc(el.dataset.firstBlock,0);
+    if (jumpBlock && el.closest('.today-lists') && !currentTask(jumpBlock)) {
+      refreshToday();
+      return notify('This task is no longer available.');
+    }
     if (jumpBlock) return openBlock(jumpBlock, el.matches('.block-reference,.ancestor-bullet,.ancestor-choice,.note-parent button') ? activeTag : null);
     if (favorite) return openBlock(favorite);
     if (docId) return openLocation(fileById(docId),undefined,el.closest('.tagged-item') ? activeTag : null);
@@ -12902,6 +14059,7 @@ function createEditor(scope, kind = 'main', initial = null) {
   }
 
   function handleAction(action, el) {
+    if (action === 'move-pane') return choosePaneMove(el.dataset.block);
     if (action === 'task-help') return findTaskHelp(el.dataset.block);
     if (action === 'findBacklinks') return findNoteLinks(el.dataset.block,'backlinks');
     if (action === 'view-image') return viewImage(el);
@@ -12960,6 +14118,19 @@ function createEditor(scope, kind = 'main', initial = null) {
         focusRow(resultRow || page.querySelector('[data-row="' + parsed().positions.get(target.id) + '"]'));
         return;
       }
+      case 'today-view': return openToday();
+      case 'edit-today': {
+        const occurrence = el.closest('[data-address]');
+        return beginTaskEditing({task:occurrence.dataset.address,occurrence});
+      }
+      case 'clear-capture-date': {
+        const {due,title} = $('#quick-capture').elements;
+        due.value = '';
+        due.dispatchEvent(new Event('input',{bubbles:true}));
+        title.focus();
+        return;
+      }
+      case 'retry-capture': return $('#retry-save').click();
       case 'home':
         if (panel) return openDoc(ROOT);
         save(); view = 'home'; activeTag = null; setFocusMode(false);
@@ -12975,8 +14146,20 @@ function createEditor(scope, kind = 'main', initial = null) {
       case 'swap': return mainEditor.swap();
       case 'open-side-outline':
         closeDialog();
+        if (panel && !inset) {
+          mainEditor.dismissPanel(false);
+          return mainEditor.open(el.dataset.block);
+        }
         return mainEditor.openSide(el.dataset.block);
       case 'inspector': {
+        if (narrowPanel.matches) {
+          if (dismissPanel()) return;
+          closeFinder();
+          startPanelOverlay(inspectorToggle);
+          refreshInspector();
+          $('#tab-' + panelTab).focus({preventScroll:true});
+          return;
+        }
         inspectorOpen = inspector.hidden;
         closeFinder();
         panelPinned = inspectorOpen;
@@ -13013,7 +14196,7 @@ function createEditor(scope, kind = 'main', initial = null) {
         setFolds(parents, !expand);
         return render();
       }
-      case 'full': if (kind === 'scratch') return openDoc(ROOT); branch = null; revealed.clear(); render(null, true); scroller.scrollTop = 0; return;
+      case 'full': branch = null; revealed.clear(); render(null, true); scroller.scrollTop = 0; return;
       case 'branch-item': closeDialog(); return focusBranch(line);
       case 'task-status': return showTaskStatus(el);
       case 'code-language': {
@@ -13153,11 +14336,17 @@ function createEditor(scope, kind = 'main', initial = null) {
       e.preventDefault(); return;
     }
     if (mod && (key === 'k' || e.shiftKey && key === 'o')) { e.preventDefault(); return searchBox(); }
+    if (view === 'today' && e.target.matches('.today-editor') && (key === 'enter' || key === 'escape')) {
+      e.preventDefault();
+      if (key === 'enter' && e.shiftKey) return insertSoftBreak(e.target);
+      return finishTodayEdit(e.target,true);
+    }
     if (mod && key === 's') { e.preventDefault(); save(); if (view === 'outline' && !e.target.dataset.task) exportOutline(); return; }
     if (e.key === 'Escape') {
       if ($('#export-menu')?.hidden === false) { toggleExport(false); $('[data-action="export-menu"]').focus(); return; }
       if (drawerOpen) { fadeView(closeDrawer); return; }
       if (finder) { e.preventDefault(); closeFinder(true); return; }
+      if (!e.defaultPrevented && mainEditor.dismissPanel()) { e.preventDefault(); return; }
       if (page.contains(e.target)) {
         e.preventDefault();
         closeReferencePicker();
@@ -13173,7 +14362,7 @@ function createEditor(scope, kind = 'main', initial = null) {
       const steps = {ArrowLeft:-7, ArrowRight:7, ArrowUp:-1, ArrowDown:1, Home:-i, End:cells.length-i-1};
       if (Object.hasOwn(steps,e.key)) { e.preventDefault(); cells[Math.min(cells.length-1, Math.max(0, i + steps[e.key]))].focus(); }
     }
-    if (mod && (key === 'z' || key === 'y') && (view === 'outline' || (view === 'tasks' || view === 'tag') && page.contains(e.target))) {
+    if (mod && (key === 'z' || key === 'y') && (view === 'outline' || (view === 'tasks' || view === 'tag' || view === 'today' && !e.target.closest('form')) && page.contains(e.target))) {
       e.preventDefault();
       return undo(key === 'y' || e.shiftKey);
     }
@@ -13260,13 +14449,15 @@ function createEditor(scope, kind = 'main', initial = null) {
     render(spot);
     if (!page.contains(activeElement())) page.focus({preventScroll:true});
   }
-  const editor = {refresh, saved, open:openBranch, openSide:openSideOutline, sideOutline, swap:swapOutlines, setSwapEnabled,
-    updateList, target:mainOutlineTarget, page, scroller, openDoc, openReferencedBlock, openTag, workspaceTasks, revisit, findTaskHelp, findNoteLinks, refreshInspector,
-    dispose() { resetPaneDrag(); itemActions.close(); caretMenu.close(); lifetime.abort(); editors.delete(editor); clearTimeout(midnightTimer); },
+  const editor = {refresh, saved, captureFeedback, captureSaved, pendingCapture:()=>dashboard?.pending, open:openBranch, openSide:openSideOutline, sideOutline, swap:swapOutlines, setSwapEnabled,
+    updateList, target:mainOutlineTarget, page, scroller, openDoc, openReferencedBlock, openTag, workspaceTasks, revisit, findTaskHelp, findNoteLinks, refreshInspector, dismissPanel,
+    moveChoices, moveTarget, applyPaneMove,
+    dispose() { if (dashboard) { dashboard.draft = dashboard.pending = null; } resetPaneDrag(); itemActions.close(); caretMenu.close(); lifetime.abort(); editors.delete(editor); clearTimeout(midnightTimer); },
     refreshVisits() { if (view === 'home') render(); }};
   editors.add(editor);
   profile.watchAssets(store,disk.name,signal,scroller,dialog);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDateLabels(); },{signal});
+  if (!panel) window.addEventListener('focus', refreshDateLabels,{signal});
   for (const placeholder of scope.querySelectorAll('[data-icon]')) placeholder.innerHTML = icon(placeholder.dataset.icon);
   if (inset) {
     // Composed editor events have already been handled in this pane. Keep the
@@ -13275,7 +14466,6 @@ function createEditor(scope, kind = 'main', initial = null) {
       'pointerdown','dragstart','dragover','drop','dragend']) scope.addEventListener(event,e => e.stopPropagation());
   } else if (panel) {
     branch = parsed().positions.get(initial) ?? null;
-    if (kind === 'scratch' && branch === null) branch = parsed().positions.get(rootDoc().scratchId);
     if (kind === 'outline' && branch === null && initial !== '') view = 'choose';
     if (systemAt(branch)?.kind === 'tasks') view = 'tasks';
   } else {
@@ -13370,11 +14560,12 @@ async function readWorkspace() {
     const activity = mergeActivity(external.activity, state.activity);
     const repair = Object.entries(state.activity || {}).some(([day, writers]) =>
       Object.entries(writers).some(([id,n]) => n > (external.activity?.[day]?.[id] || 0)));
-    const merged = dirty && mergeWorkspace(base,state,external);
+    const merged = dirty && mergeWorkspace(base,state,external,mainEditor.pendingCapture());
     if (merged) pendingConflictCopies.push(...merged.conflictCopies);
     state = merged ? merged.state : { ...external, activity, active: external.docs.some(f => f.id === previous.active) ? previous.active : external.active };
     history.delete(ROOT);
     base = structuredClone(external); disk.revision = result.revision;
+    mainEditor.captureSaved(external);
     if (repair) scheduleSave();
     for (const doc of previous.docs) {
       const next = state.docs.find(file => file.id === doc.id);
@@ -13430,7 +14621,7 @@ const reminders = createTaskReminders({
     }
   },
   getNodes() {
-    return mainEditor.workspaceTasks().filter(({node}) => node.content.includes('@remind('))
+    return mainEditor.workspaceTasks().filter(({block}) => planning.validTime(block.properties.task.remind))
       .map(({node,file,address,section}) => ({...node,uri:file.id,address,sectionName:section.name}));
   },
   enabled: () => !document.hidden,
